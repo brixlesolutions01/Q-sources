@@ -28,5 +28,5 @@ jobs:
             **/.git*/**
             **/node_modules/**
             .github/**
-          dry-run: true
+          dry-run: false
           dangerous-clean-slate: false
