@@ -1,3 +1,4 @@
+
 name: Deploy to Staging
 
 on:
@@ -8,13 +9,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Prepare test file
-        run: |
-          mkdir -p deploy-test
-          echo "Staging connection test" > deploy-test/test.txt
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-      - name: Test FTP Connection
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Deploy website to staging
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -22,7 +21,12 @@ jobs:
           protocol: ftps
           port: 21
           security: strict
-          local-dir: ./deploy-test/
+          local-dir: ./
           server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .github/**
           dry-run: true
           dangerous-clean-slate: false
