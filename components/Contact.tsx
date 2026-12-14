@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CATEGORIES } from "@/lib/data";
+import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite, type FormState } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
 
-export const CONTACT_EMAIL = "QuantumResource@comcast.net";
 const INTENTS = ["Buy equipment", "Sell equipment", "Project management"];
 
 /* No server yet: "Send request" opens an email draft to Q with the request
@@ -49,6 +48,10 @@ export function Contact() {
             <h2>{t("contact_title")}</h2>
             <p>
               Many wireline items are never publicly listed. Tell us what you need or what you want to sell, and we will reply within one business day.
+            </p>
+            <p className="contact-links">
+              <a href={CONTACT_PHONE.href} dir="ltr">{CONTACT_PHONE.label}</a>
+              <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
             </p>
             <div className="contact-points">
               <div className="cp">
@@ -150,9 +153,9 @@ export function CtaBand() {
     <section className="ctaband">
       <Reveal className="wrap row">
         <h2>
-          Got iron to move?
-          <br />
-          <span>Talk to Q.</span>
+          What can Q do
+          <br />{" "}
+          <span>for you?</span>
         </h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <IntentLink className="btn-o" intent="Sell equipment">

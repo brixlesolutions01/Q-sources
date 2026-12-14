@@ -29,7 +29,6 @@ const SERVICES: Service[] = [
       "List your equipment on multiple platforms",
       "Search out multiple potential buyers",
       "Negotiate the best price for you",
-      "List your products on our live auction site",
       "Protect your privacy and interests",
     ],
     intent: "Sell equipment",
@@ -131,16 +130,6 @@ export default function Services() {
         {SERVICES.map((s) => (
           <ServiceCard key={s.no} s={s} />
         ))}
-
-        <Reveal className="lease-strip">
-          <div>
-            <h3>Lease program for buyers</h3>
-            <p>One monthly payment covers your equipment costs.</p>
-          </div>
-          <a className="btn-y" href="https://www.q-resources.com/home-1/oilfield-equipment-auction/" target="_blank" rel="noopener">
-            Ask about leasing
-          </a>
-        </Reveal>
       </div>
     </section>
   );

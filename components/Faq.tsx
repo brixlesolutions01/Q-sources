@@ -7,7 +7,7 @@ import { IntentLink, Reveal } from "./ui";
 const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: "faq_q1",
-    a: "We list your equipment on multiple platforms and on our live auction site, search out multiple potential buyers, and negotiate the best price for you — while protecting your privacy and interests. Your idle assets become usable cash flow, and you deal with us directly throughout.",
+    a: "We list your equipment on multiple platforms, search out multiple potential buyers, and negotiate the best price for you — while protecting your privacy and interests. Your idle assets become usable cash flow, and you deal with us directly throughout.",
   },
   {
     q: "faq_q2",

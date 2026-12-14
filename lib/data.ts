@@ -32,13 +32,15 @@ export type Spot = {
 };
 
 export const ALL_URL = "https://www.q-resources.com/product-category/all-items/";
+export const CONTACT_EMAIL = "QuantumResource@comcast.net";
+export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+
 export const CATEGORIES: Category[] = [
   {key:"companies", label:"Oilfield Companies for Sale"},
   {key:"slickline", label:"Slickline"},
   {key:"cased-hole", label:"Cased Hole"},
   {key:"swab-rigs", label:"Swab Rigs"},
   {key:"downhole-tooling", label:"Downhole Tooling"},
-  {key:"drilling", label:"Drilling Rigs"},
   {key:"support", label:"Oilfield Support Equipment"}
 ];
 
@@ -49,9 +51,7 @@ export const CAT_IMGS: Record<string, string> = {
   "cased-hole":"assets/images/cased-hole-wireline-truck.jpg",
   "coiled-tubing":"assets/images/coiled-tubing-unit.jpg",
   "swab-rigs":"assets/images/swab-rig-2015-kenworth-t800.jpg",
-  "downhole-tooling":"assets/images/perforating-guns.jpg",
   "frac":"assets/images/frac-equipment.jpg",
-  "drilling":"assets/images/drilling-rig.jpg",
   "support":"assets/images/warrior-logging-system.jpg"
 };
 export const CAT_ALTS: Record<string, string> = {
@@ -60,9 +60,7 @@ export const CAT_ALTS: Record<string, string> = {
   "cased-hole":"Cased hole wireline truck outdoors",
   "coiled-tubing":"Coiled tubing unit in the field",
   "swab-rigs":"2015 Kenworth T800 swab rig",
-  "downhole-tooling":"Perforating guns in their shipping crate — downhole tooling",
   "frac":"Frac equipment on location",
-  "drilling":"Drilling rig silhouetted at sunset",
   "support":"Warrior logging system panel and power supply — support equipment"
 };
 
@@ -77,16 +75,10 @@ export const ITEMS: Item[] = [
   {t:"Slickline Truck with Crane, 2003 International 4400", cat:"slickline", catLabel:"Slickline", status:"available", price:"Inquire for price", spec:"Versatile slickline truck with crane — International 4400", img:"assets/images/slickline-service-truck.jpg", alt:"Slickline service truck parked outdoors", url:ALL_URL},
   {t:"Slickline Truck with Crane, 2005 International 4400", cat:"slickline", catLabel:"Slickline", status:"available", price:"Inquire for price", spec:"Versatile slickline truck with crane — International 4400", img:"assets/images/slickline-service-truck.jpg", alt:"International 4400 slickline truck with crane", url:ALL_URL},
   {t:"Slickline Company Assets", cat:"companies", catLabel:"Companies for Sale · Slickline", status:"available", price:"Inquire for price", spec:"Complete slickline operation offered as company assets", img:"assets/images/oilfield-truck-at-sunset.jpg", alt:"Slickline company equipment in a yard at sunset", url:ALL_URL},
-  {t:"Drilling Company Assets", cat:"drilling", catLabel:"Drilling Rigs · Companies for Sale", status:"available", price:"Inquire — negotiable", spec:"Rocky Mountains · 10,000 sq ft shop · 3 rigs incl. 2011 Longyear LF70 · Owner retiring", img:"assets/images/drilling-rig.jpg", alt:"Drilling rig silhouetted at sunset", url:"https://www.q-resources.com/product/drilling-company-assets/"},
   {t:"2 Warrior 7 System Panels", cat:"support", catLabel:"Support Equipment", status:"available", price:"Inquire for price", spec:"Warrior 7 logging system panels — pair", img:null, panel:"Warrior 7", url:"https://www.q-resources.com/product/warrior-sds-logging-panel/"},
   {t:"BenchMark AM3K Measuring Head", cat:"support", catLabel:"Support Equipment", status:"available", price:"Inquire for price", spec:"BenchMark wireline measuring head", img:null, panel:"BenchMark AM3K", url:ALL_URL},
   {t:"BenchMark AMS4A047-1 Winchman Panels", cat:"support", catLabel:"Support Equipment", status:"available", price:"Inquire for price", spec:"BenchMark winchman panels", img:null, panel:"Winchman Panels", url:ALL_URL},
-  {t:"Tooling – Perforating Guns", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"Perforating gun tooling — view products on the live listing", img:null, panel:"Perforating Guns", url:"https://www.q-resources.com/product/tooling-perforating-guns/"},
-  {t:"Tooling: 2 Used Probe 40 Arm Calipers", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"Pair of used Probe 40 arm calipers", img:null, panel:"Probe Calipers", url:ALL_URL},
   {t:"Tooling: 2 — 2-3/4″ 3×5 Bond Tools with Gamma Ray", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"Bond tools with gamma ray — pair", img:null, panel:"Bond Tools", url:ALL_URL},
-  {t:"Tooling: 2 — 2-3/4″ Teckco Bond Tools", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"Teckco bond tools — pair", img:null, panel:"Teckco Tools", url:ALL_URL},
-  {t:"Tooling: 2-3/4″ Probe Radials and Gamma CCL’s", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"Probe radials with gamma CCLs", img:null, panel:"Probe Radials", url:"https://www.q-resources.com/product/probe-radial-gamma-ray-ccls/"},
-  {t:"Tooling: Probe 2-3/4″ 6 Magnet Collar Locator for Big Pipe", cat:"downhole-tooling", catLabel:"Downhole Tooling", status:"available", price:"Inquire for price", spec:"6 magnet collar locator for big pipe", img:null, panel:"Collar Locator", url:"https://www.q-resources.com/product/probe-2-3-4-6-magnet-collar-locator-big-pipe/"},
   {t:"Cased Hole Truck – 2013 Peterbilt", cat:"cased-hole", catLabel:"Cased Hole", status:"sold", price:"Sold", spec:"2013 Peterbilt · Extreme Wireline build · Warrior System · 63,783 miles / 8,128 hrs (as listed)", img:"assets/images/cased-hole-2013-peterbilt.jpg", alt:"2013 Peterbilt cased hole truck with white X livery", url:ALL_URL},
   {t:"Cased Hole Truck #107", cat:"cased-hole", catLabel:"Cased Hole", status:"sold", price:"$115,000", was:"$165,000", spec:"Sale price as listed on Q-Resources", img:"assets/images/cased-hole-wireline-truck.jpg", alt:"Cased hole truck number 107", url:"https://www.q-resources.com/product/cased-hole-truck-107/"},
   {t:"Cased Hole Truck — 2015 Kenworth T800", cat:"cased-hole", catLabel:"Cased Hole", status:"sold", price:"$225,000", was:"$265,000", spec:"Sale price as listed on Q-Resources", img:"assets/images/wireline-truck-at-sunset.jpg", alt:"2015 Kenworth T800 cased hole truck", url:"https://www.q-resources.com/product/cased-hole-truck-2015-kenworth-t800/"},

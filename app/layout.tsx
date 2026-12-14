@@ -6,9 +6,9 @@ import "./globals.css";
 
 /* Staging site: it must never be indexed by search engines (see CLAUDE.md). */
 export const metadata: Metadata = {
-  title: "Quantum Resource Facilities — Oilfield Equipment",
+  title: "Quantum Resource Facilius — Oilfield Equipment",
   description:
-    "Quantum Resource Facilius, LLC — broker for new and used oilfield equipment. Sell, find, and project-manage energy equipment.",
+    "Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment. Sell, find, and project-manage energy equipment.",
   robots: {
     index: false,
     follow: false,
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     baiduspider: "noindex, nofollow, noarchive",
   },
   icons: {
-    icon: { url: "assets/images/q-resources-logo.png", type: "image/png" },
-    shortcut: { url: "assets/images/q-resources-logo.png", type: "image/png" },
+    icon: { url: "assets/images/q-resources-favicon.png", type: "image/png" },
+    shortcut: { url: "assets/images/q-resources-favicon.png", type: "image/png" },
     apple: "assets/images/q-resources-logo.png",
   },
 };

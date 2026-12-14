@@ -84,13 +84,6 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M12 9v2.2c0 2.8-4.6 3-4.6 6.3" />
     </>
   ),
-  drilling: (
-    <>
-      <path d="M9 21l3-17.5L15 21" />
-      <path d="M6.8 21h10.4" />
-      <path d="M10.2 13.5l3.6 4M13.8 13.5l-3.6 4" />
-    </>
-  ),
   support: (
     <>
       <circle cx="12" cy="12" r="3.4" />

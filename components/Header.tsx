@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, countFor } from "@/lib/data";
+import { CATEGORIES, CONTACT_PHONE, countFor } from "@/lib/data";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
-import { FacebookIcon, LinkedInIcon } from "./icons";
+import { LinkedInIcon, PhoneIcon } from "./icons";
 import { IntentLink } from "./ui";
 
 export function TopStrip() {
@@ -12,17 +12,19 @@ export function TopStrip() {
     <div className="topstrip">
       <div className="wrap">
         <span className="ts-left">
-          Quantum Resource Facilius, LLC — <b>Equipment Broker</b>
+          Quantum Resource Facilius, LLC — <b>Used Oilfield and Wireline Equipment.</b>{" "}
+          <span className="ts-tagline">“What can Q do for you?”</span>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">
-            <a href="https://www.facebook.com/OilfieldEquipmentAuctions" target="_blank" rel="noopener" aria-label="Facebook">
-              <FacebookIcon />
-            </a>
             <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
               <LinkedInIcon />
             </a>
           </div>
+          <a className="ts-phone" href={CONTACT_PHONE.href} dir="ltr">
+            <PhoneIcon />
+            {CONTACT_PHONE.label}
+          </a>
         </div>
       </div>
     </div>
@@ -91,10 +93,10 @@ export function Header() {
     <header className="site">
       <div className="wrap nav">
         <a className="brand" href="#top" aria-label="Q-Resources home">
-          <img className="blogo" src="assets/images/q-resources-logo.png" alt="Quantum Resource Facilities — Q logo" width={44} height={44} />
+          <img className="blogo" src="assets/images/q-resources-logo.png" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
-              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilities</span>
+              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilius</span>
             </span>
           </span>
         </a>

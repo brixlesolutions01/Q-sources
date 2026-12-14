@@ -169,11 +169,11 @@ export default function Hero() {
         <div className="hero-statsbar">
           <div className="hero-meta">
             <div>
-              <b>25</b>
+              <b>{countFor("all")}</b>
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>7</b>
+              <b>{CATEGORIES.length}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>

@@ -21,11 +21,9 @@
   /* ============ TOP STRIP + HEADER ============ */
   .topstrip{background:var(--matte-3);color:var(--grey-250)}
   .topstrip .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:6px;padding-bottom:6px}
-  /* left side keeps its original company line, untouched; the social
-     icons and the phone number sit together on the right, where the
-     "New & used oilfield equipment" / "25 listings tracked" texts were */
-  .ts-left{font-family:var(--font-m);font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-250);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ts-left{font-family:var(--font-m);font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-250);min-width:0;line-height:1.5}
   .ts-left b{color:var(--orange);font-weight:600}
+  .ts-tagline{display:inline-block;max-width:100%;text-transform:none;letter-spacing:.03em}
   .ts-right{display:flex;align-items:center;gap:16px;flex:none}
   .ts-social{display:flex;align-items:center;gap:8px}
   .ts-social a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid rgba(var(--paper-rgb),.28);color:var(--grey-250);text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease}
@@ -299,9 +297,6 @@
   .svc-strip .spts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .svc-strip .spts span{font-family:var(--font-m);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--grey-700);color:var(--white);padding:6px 11px;background:rgba(var(--paper-rgb),.05)}
   .svc-strip .sarrow{font-family:var(--font-d);font-size:2rem;color:var(--orange);line-height:1}
-  .lease-strip{margin-top:14px;background:var(--white);border:1px solid rgba(var(--matte-rgb),.25);border-left:8px solid var(--orange);padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-  .lease-strip h3{font-size:1.45rem}
-  .lease-strip p{margin:4px 0 0;color:var(--grey-850);font-weight:600}
 
   /* ============ PROCESS — storm grey, staggered matte-black step cards ============ */
   .process{background:var(--matte-2);color:var(--white)}
@@ -371,6 +366,7 @@
   .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:start}
   .contact-left h2{font-size:clamp(2.4rem,4.6vw,3.8rem);color:var(--white);line-height:1.02;text-transform:none;font-family:var(--font-d)}
   .contact-left>p{margin:16px 0 0;color:var(--grey-250);font-weight:600;font-size:1.05rem;line-height:1.6;max-width:46ch}
+  .contact-links{display:flex;flex-wrap:wrap;gap:6px 18px;overflow-wrap:anywhere}
   .contact-points{margin-top:30px;display:flex;flex-direction:column;gap:24px}
   .contact-points .cp{border-left:3px solid var(--orange);padding-left:18px}
   .contact-points .cp b{display:block;font-size:1.08rem;font-weight:800;color:var(--white)}
@@ -436,7 +432,7 @@
     .burger{display:block}
     .mobile-menu.open{display:block}
     .topstrip .wrap{flex-direction:row;align-items:center;gap:8px 10px;flex-wrap:wrap}
-    .ts-left{font-size:.62rem;letter-spacing:.1em;flex:1 1 100%}
+    .ts-left{font-size:.62rem;letter-spacing:.08em;flex:1 1 100%}
     .ts-right{gap:12px}
     /* hero on phones: video still covers the hero; the headline and
        buttons sit at the top, the stat cards span the bottom full-width,
@@ -602,7 +598,6 @@
     .brand{border-right:0}
     .brand .bname{white-space:normal;max-width:210px;line-height:1.14;font-size:1.05rem;letter-spacing:.02em}
     .brand .bname .bl1,.brand .bname .bl2{display:block}
-    .ts-left{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;letter-spacing:.08em}
     .hero-ctas{margin-top:26px}
     .hcta{padding:0 16px;min-height:46px;font-size:.9rem}
     .lang-wrap{margin-left:8px}
@@ -617,7 +612,7 @@
   [dir="rtl"] .hero h1,[dir="rtl"] .hero-sub{text-align:right}
   [dir="rtl"] .mrow .mright{text-align:left}
   /* --- Brand name: locked to exactly TWO lines on phones — "Quantum
-     Resource" / "Facilities". Each line is nowrap so it can never split
+     Resource" / "Facilius". Each line is nowrap so it can never split
      into three; the brand is never flex-shrunk (that squeeze was what
      wrapped line 1); the language button sheds its "EN" text, then its
      globe icon, on small screens so the bigger name fits beside the

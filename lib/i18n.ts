@@ -26,22 +26,22 @@ export const I18N: Record<string, Dict> = {
 /* Category names per language; English uses the CATEGORIES labels as-is. */
 export const CAT_I18N: Record<string, Dict> = {
   en:{}, /* English uses the CATEGORIES labels as-is */
-  ur:{"companies":"تیل کمپنیاں برائے فروخت","slickline":"سلک لائن","cased-hole":"کیسڈ ہول","swab-rigs":"سواب رگز","downhole-tooling":"ڈاؤن ہول ٹولنگ","drilling":"ڈرلنگ رگز","support":"آئل فیلڈ سپورٹ سامان"},
-  es:{"companies":"Compañías petroleras en venta","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Equipos de swab","downhole-tooling":"Herramientas de fondo","drilling":"Plataformas de perforación","support":"Equipos de apoyo petrolero"},
-  ar:{"companies":"شركات نفطية للبيع","slickline":"سليكلاين","cased-hole":"كيْسد هول","swab-rigs":"أجهزة السواب","downhole-tooling":"أدوات قاع البئر","drilling":"حفارات","support":"معدات دعم حقول النفط"},
-  fr:{"companies":"Entreprises pétrolières à vendre","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Appareils de swab","downhole-tooling":"Outillage de fond","drilling":"Appareils de forage","support":"Équipements de support pétrolier"},
-  de:{"companies":"Ölfirmen zu verkaufen","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab-Anlagen","downhole-tooling":"Bohrlochwerkzeuge","drilling":"Bohranlagen","support":"Ölfeld-Supportausrüstung"},
-  pt:{"companies":"Empresas petrolíferas à venda","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Equipamentos de swab","downhole-tooling":"Ferramentas de fundo de poço","drilling":"Sondas de perfuração","support":"Equipamentos de apoio petrolífero"},
-  ru:{"companies":"Нефтяные компании на продажу","slickline":"Сликлайн","cased-hole":"Кейсед-хол","swab-rigs":"Сваб-установки","downhole-tooling":"Забойный инструмент","drilling":"Буровые установки","support":"Вспомогательное нефтепромысловое оборудование"},
-  zh:{"companies":"待售石油公司","slickline":"钢丝作业","cased-hole":"套管井","swab-rigs":"抽汲设备","downhole-tooling":"井下工具","drilling":"钻机","support":"油田支持设备"},
-  ja:{"companies":"売却中の石油会社","slickline":"スリックライン","cased-hole":"ケースドホール","swab-rigs":"スワブ装置","downhole-tooling":"ダウンホールツール","drilling":"掘削リグ","support":"油田サポート機器"},
-  ko:{"companies":"매물로 나온 유전 회사","slickline":"슬릭라인","cased-hole":"케이스드홀","swab-rigs":"스와브 장비","downhole-tooling":"다운홀 툴링","drilling":"시추 리그","support":"유전 지원 장비"},
-  tr:{"companies":"Satılık Petrol Şirketleri","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab Üniteleri","downhole-tooling":"Kuyu İçi Aletler","drilling":"Sondaj Kuleleri","support":"Petrol Sahası Destek Ekipmanı"},
-  hi:{"companies":"बिक्री के लिए तेल कंपनियाँ","slickline":"स्लिकलाइन","cased-hole":"केस्ड होल","swab-rigs":"स्वैब रिग","downhole-tooling":"डाउनहोल टूलिंग","drilling":"ड्रिलिंग रिग","support":"ऑयलफ़ील्ड सहायता उपकरण"},
-  bn:{"companies":"বিক্রির জন্য তেল কোম্পানি","slickline":"স্লিকলাইন","cased-hole":"কেসড হোল","swab-rigs":"সোয়াব রিগ","downhole-tooling":"ডাউনহোল টুলিং","drilling":"ড্রিলিং রিগ","support":"তেলক্ষেত্র সহায়তা সরঞ্জাম"},
-  nl:{"companies":"Oliemaatschappijen te koop","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab-installaties","downhole-tooling":"Boorgatgereedschap","drilling":"Boorinstallaties","support":"Olieveld-ondersteuningsmaterieel"},
-  it:{"companies":"Compagnie petrolifere in vendita","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Impianti swab","downhole-tooling":"Utensili da fondo foro","drilling":"Impianti di perforazione","support":"Attrezzature di supporto petrolifero"},
-  pl:{"companies":"Firmy naftowe na sprzedaż","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Urządzenia swab","downhole-tooling":"Narzędzia wiertnicze","drilling":"Wiertnice","support":"Sprzęt pomocniczy naftowy"}
+  ur:{"companies":"تیل کمپنیاں برائے فروخت","slickline":"سلک لائن","cased-hole":"کیسڈ ہول","swab-rigs":"سواب رگز","downhole-tooling":"ڈاؤن ہول ٹولنگ","support":"آئل فیلڈ سپورٹ سامان"},
+  es:{"companies":"Compañías petroleras en venta","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Equipos de swab","downhole-tooling":"Herramientas de fondo","support":"Equipos de apoyo petrolero"},
+  ar:{"companies":"شركات نفطية للبيع","slickline":"سليكلاين","cased-hole":"كيْسد هول","swab-rigs":"أجهزة السواب","downhole-tooling":"أدوات قاع البئر","support":"معدات دعم حقول النفط"},
+  fr:{"companies":"Entreprises pétrolières à vendre","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Appareils de swab","downhole-tooling":"Outillage de fond","support":"Équipements de support pétrolier"},
+  de:{"companies":"Ölfirmen zu verkaufen","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab-Anlagen","downhole-tooling":"Bohrlochwerkzeuge","support":"Ölfeld-Supportausrüstung"},
+  pt:{"companies":"Empresas petrolíferas à venda","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Equipamentos de swab","downhole-tooling":"Ferramentas de fundo de poço","support":"Equipamentos de apoio petrolífero"},
+  ru:{"companies":"Нефтяные компании на продажу","slickline":"Сликлайн","cased-hole":"Кейсед-хол","swab-rigs":"Сваб-установки","downhole-tooling":"Забойный инструмент","support":"Вспомогательное нефтепромысловое оборудование"},
+  zh:{"companies":"待售石油公司","slickline":"钢丝作业","cased-hole":"套管井","swab-rigs":"抽汲设备","downhole-tooling":"井下工具","support":"油田支持设备"},
+  ja:{"companies":"売却中の石油会社","slickline":"スリックライン","cased-hole":"ケースドホール","swab-rigs":"スワブ装置","downhole-tooling":"ダウンホールツール","support":"油田サポート機器"},
+  ko:{"companies":"매물로 나온 유전 회사","slickline":"슬릭라인","cased-hole":"케이스드홀","swab-rigs":"스와브 장비","downhole-tooling":"다운홀 툴링","support":"유전 지원 장비"},
+  tr:{"companies":"Satılık Petrol Şirketleri","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab Üniteleri","downhole-tooling":"Kuyu İçi Aletler","support":"Petrol Sahası Destek Ekipmanı"},
+  hi:{"companies":"बिक्री के लिए तेल कंपनियाँ","slickline":"स्लिकलाइन","cased-hole":"केस्ड होल","swab-rigs":"स्वैब रिग","downhole-tooling":"डाउनहोल टूलिंग","support":"ऑयलफ़ील्ड सहायता उपकरण"},
+  bn:{"companies":"বিক্রির জন্য তেল কোম্পানি","slickline":"স্লিকলাইন","cased-hole":"কেসড হোল","swab-rigs":"সোয়াব রিগ","downhole-tooling":"ডাউনহোল টুলিং","support":"তেলক্ষেত্র সহায়তা সরঞ্জাম"},
+  nl:{"companies":"Oliemaatschappijen te koop","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Swab-installaties","downhole-tooling":"Boorgatgereedschap","support":"Olieveld-ondersteuningsmaterieel"},
+  it:{"companies":"Compagnie petrolifere in vendita","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Impianti swab","downhole-tooling":"Utensili da fondo foro","support":"Attrezzature di supporto petrolifero"},
+  pl:{"companies":"Firmy naftowe na sprzedaż","slickline":"Slickline","cased-hole":"Cased Hole","swab-rigs":"Urządzenia swab","downhole-tooling":"Narzędzia wiertnicze","support":"Sprzęt pomocniczy naftowy"}
 };
 
 export const LANG_CODES: Dict = {en:"EN", ur:"UR", es:"ES", ar:"AR", fr:"FR", de:"DE", pt:"PT", ru:"RU", zh:"ZH", ja:"JA", ko:"KO", tr:"TR", hi:"HI", bn:"BN", nl:"NL", it:"IT", pl:"PL"};
