@@ -586,9 +586,10 @@
   /* --- Footer contact column --- */
   footer.site .cols{grid-template-columns:1.3fr .85fr .85fr 1.1fr}
   .f-social{display:flex;gap:8px;margin:12px 0 14px}
-  .f-social a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid rgba(var(--paper-rgb),.3);color:var(--grey-250);padding:0}
-  /* "footer.site .f-social" so the general footer link hover (orange text)
-     cannot win and paint the icon orange on its orange background */
+  footer.site .f-social a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid rgba(var(--paper-rgb),.3);color:var(--grey-250);padding:0}
+  /* "footer.site .f-social" so the general footer link rules (inline-block,
+     padding, no border, orange hover text) cannot override the icon box
+     and push the icon off-centre or paint it orange on orange */
   footer.site .f-social a:hover{background:var(--orange);border-color:var(--orange);color:var(--matte)}
   .f-social svg{width:16px;height:16px;fill:currentColor;display:block}
   .f-contact-line{display:flex;align-items:center;gap:9px;margin:7px 0;font-weight:600}
