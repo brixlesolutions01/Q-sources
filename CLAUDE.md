@@ -2,7 +2,22 @@
 
 This is the **staging** website, not the live one. It must never be indexed by search engines.
 
-- Keep the noindex/nofollow robots meta tags (robots, googlebot, bingbot, etc.) in the `<head>` of `index.html`, and add the same tags to every new HTML page.
-- Keep `.htaccess`, which sends the `X-Robots-Tag: noindex, nofollow` header on every response.
+## Stack
+
+- Next.js (App Router) + React + TypeScript, built as a static export: `npm run build` writes the site to `out/`.
+- The "Deploy to Staging" GitHub Actions workflow (run by hand) builds and uploads `out/` over FTP.
+- `npm run dev` for local development.
+- Layout: `app/` (layout, page, CSS), `components/` (one file per page section), `lib/data.ts` (categories, listings, featured units), `lib/i18n.ts` (17 languages).
+- A backend comes later: listings in `lib/data.ts` and the contact form (`components/Contact.tsx`, now an email draft) are where it will plug in.
+
+## Colors
+
+- Every color lives in `app/colors.css` as a CSS variable. Never write a hex or rgb() value anywhere else (CSS or components); add it to `colors.css` and use `var(--name)`.
+- For see-through shades use the matching channel variable: `rgba(var(--matte-rgb), .2)`.
+
+## No indexing
+
+- Keep the noindex/nofollow robots metadata (robots, googlebot, bingbot, etc.) in `app/layout.tsx`; every page inherits it.
+- Keep `public/.htaccess`, which sends the `X-Robots-Tag: noindex, nofollow` header on every response.
 - Never add a sitemap, and never remove or weaken these tags.
 - Don't add `Disallow: /` to a robots.txt: it stops crawlers from reading the noindex tags, so pages already indexed would stay in search results.

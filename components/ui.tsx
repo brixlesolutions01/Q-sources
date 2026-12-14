@@ -1,0 +1,85 @@
+"use client";
+
+import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
+import { useSite } from "./SiteContext";
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Fade-and-rise once when the element scrolls into view (CSS: .rv / .rv.in).
+   Reduced motion or no IntersectionObserver shows it at once; a 5s safety
+   net makes sure nothing stays hidden. Returns a ref callback + "in" flag. */
+export function useReveal(): [(node: Element | null) => void, boolean] {
+  const [node, setNode] = useState<Element | null>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!node || shown) return;
+    if (reducedMotion() || !("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -4% 0px" },
+    );
+    io.observe(node);
+    const safety = window.setTimeout(() => setShown(true), 5000);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(safety);
+    };
+  }, [node, shown]);
+
+  const ref = useCallback((n: Element | null) => setNode(n), []);
+  return [ref, shown];
+}
+
+export const rvClass = (base: string, shown: boolean) => `${base ? base + " " : ""}rv${shown ? " in" : ""}`;
+
+/* Any element that reveals on scroll: <Reveal as="div" className="sec-head">…</Reveal> */
+export function Reveal({
+  as: Tag = "div",
+  className = "",
+  children,
+  ...rest
+}: { as?: ElementType; className?: string; children?: ReactNode } & Record<string, unknown>) {
+  const [ref, shown] = useReveal();
+  return (
+    <Tag ref={ref} className={rvClass(className, shown)} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+/* Link to the contact form that presets "I want to" (and optional details). */
+export function IntentLink({
+  intent,
+  details,
+  onClick,
+  href = "#contact",
+  ...rest
+}: { intent: string; details?: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const { presetIntent } = useSite();
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        presetIntent(intent, details);
+        onClick?.(e);
+      }}
+      {...rest}
+    />
+  );
+}
+
+/* Text that follows the selected language. */
+export function T({ k }: { k: string }) {
+  const { t } = useSite();
+  return <>{t(k)}</>;
+}

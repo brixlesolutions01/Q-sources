@@ -1,0 +1,91 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { SPOTLIGHT } from "@/lib/data";
+import { useSite } from "./SiteContext";
+import { IntentLink, Reveal } from "./ui";
+
+/* Featured units: photo + detail sheet. Desktop picks a unit from the
+   thumbnails under the photo; phones/tablets get arrows, dots and swipe. */
+export default function Spotlight() {
+  const { t } = useSite();
+  const [idx, setIdx] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const s = SPOTLIGHT[idx];
+  const stepBy = (d: number) => setIdx((i) => (i + d + SPOTLIGHT.length) % SPOTLIGHT.length);
+
+  return (
+    <section className="block spotlight on-dark" id="spotlight">
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <div>
+            <h2>{t("feat_title")}</h2>
+          </div>
+          <p>{t("feat_desc")}</p>
+        </Reveal>
+
+        <Reveal className="spot-grid">
+          <div className="spot-right">
+            <div
+              className="spot-media"
+              onTouchStart={(e) => {
+                touchX.current = e.changedTouches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                if (touchX.current === null) return;
+                const dx = e.changedTouches[0].clientX - touchX.current;
+                touchX.current = null;
+                if (Math.abs(dx) > 42) stepBy(dx < 0 ? 1 : -1);
+              }}
+            >
+              <img src={s.img} alt={s.alt} />
+              <span className={`pill spot-badge ${s.badge === "Available" ? "avail" : "sold"}`}>{s.badge}</span>
+              <span className="spot-sku">{s.sku}</span>
+              <button type="button" className="spot-nav prev" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
+                ←
+              </button>
+              <button type="button" className="spot-nav next" aria-label="Next featured unit" onClick={() => stepBy(1)}>
+                →
+              </button>
+            </div>
+            <div className="spot-under">
+              <div className="spot-dots" role="group" aria-label="Choose featured unit">
+                {SPOTLIGHT.map((u, i) => (
+                  <button key={u.title} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={u.thumbLabel} onClick={() => setIdx(i)}>
+                    <img src={u.img} alt="" loading="lazy" />
+                    <span>{u.thumbLabel}</span>
+                  </button>
+                ))}
+              </div>
+              <span className="spot-count">
+                {idx + 1} / {SPOTLIGHT.length}
+              </span>
+            </div>
+          </div>
+          <div className="spot-sheet">
+            <span className="ss-cat">{s.cat}</span>
+            <h3>{s.title}</h3>
+            <p className="ss-sub">{s.sub}</p>
+            <dl className="spec-list">
+              {s.specs.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="spot-foot">
+              <div className="spot-price">
+                <span>{s.price}</span>
+                <small>{t("feat_aslisted")}</small>
+              </div>
+              <IntentLink className="btn-o" intent="Buy equipment" details={s.title}>
+                {t("feat_enquire")}
+              </IntentLink>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

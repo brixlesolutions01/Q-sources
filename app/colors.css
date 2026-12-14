@@ -1,0 +1,59 @@
+/* ==========================================================================
+   COLORS — the single source of every color on the site.
+   Never write a hex or rgb() value anywhere else: add it here as a variable
+   and use var(--name). For a see-through shade use the matching "-rgb"
+   channels: rgba(var(--matte-rgb), .2).
+   ========================================================================== */
+:root {
+  /* Brand */
+  --orange: #F47B20;
+  --orange-hot: #FF8B36;   /* hover state of orange */
+  --orange-deep: #8A4306;  /* dark orange text on light backgrounds */
+  --orange-tint: #FFF6EC;  /* very light orange hover background */
+
+  /* Dark surfaces */
+  --matte: #1C1D20;
+  --matte-2: #26282C;
+  --matte-3: #101114;
+
+  /* Storm greys (cool slate) */
+  --storm: #5A6068;
+  --storm-dark: #4B5158;
+  --storm-deep: #3F444B;
+  --storm-pale: #E8EAEC;
+
+  /* Light surfaces + text */
+  --paper: #F4F3F0;
+  --ink-soft: #3E4248;
+  --white: #FFFFFF;
+  --black: #000000;
+
+  /* Neutral grey scale (light → dark) */
+  --grey-50: #EDEEF0;
+  --grey-100: #E8E9EB;
+  --grey-150: #E6E8EB;
+  --grey-200: #E3E5E8;
+  --grey-250: #DDE0E3;
+  --grey-300: #D8DBDE;
+  --grey-400: #C9CCD1;
+  --grey-500: #AEB3BA;
+  --grey-600: #8A8F98;
+  --grey-700: #5A5E64;
+  --grey-800: #3A3D42;
+  --grey-850: #2F3338;
+  --grey-870: #2E3034;
+  --grey-900: #2B2F34;
+
+  /* RGB channels, for see-through versions: rgba(var(--x-rgb), alpha) */
+  --matte-rgb: 28, 29, 32;
+  --matte-3-rgb: 16, 17, 20;
+  --shade-rgb: 13, 14, 16;   /* near-black used by the hero overlays */
+  --paper-rgb: 244, 243, 240;
+  --orange-rgb: 244, 123, 32;
+  --white-rgb: 255, 255, 255;
+  --black-rgb: 0, 0, 0;
+
+  /* Hairlines */
+  --line-d: rgba(var(--paper-rgb), .16);  /* on dark backgrounds */
+  --line-l: rgba(var(--matte-rgb), .2);   /* on light backgrounds */
+}
