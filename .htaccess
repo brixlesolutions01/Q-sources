@@ -1,0 +1,4 @@
+# Keep this site out of search engines: send noindex/nofollow on every response
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate"
+</IfModule>
