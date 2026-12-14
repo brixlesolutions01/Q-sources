@@ -1,28 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, countFor } from "@/lib/data";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { CATEGORIES, CONTACT_PHONE, LOGIN_URL, countFor } from "@/lib/data";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
-import { FacebookIcon, LinkedInIcon } from "./icons";
-import { IntentLink } from "./ui";
+import { LinkedInIcon, PhoneIcon } from "./icons";
 
 export function TopStrip() {
   return (
     <div className="topstrip">
       <div className="wrap">
         <span className="ts-left">
-          Quantum Resource Facilius, LLC — <b>Equipment Broker</b>
+          Quantum Resource Facilius, LLC — <b>Used Oilfield and Wireline Equipment.</b>{" "}
+          <span className="ts-tagline">“What can Q do for you?”</span>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">
-            <a href="https://www.facebook.com/OilfieldEquipmentAuctions" target="_blank" rel="noopener" aria-label="Facebook">
-              <FacebookIcon />
-            </a>
             <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
               <LinkedInIcon />
             </a>
           </div>
+          <a className="ts-phone" href={CONTACT_PHONE.href} dir="ltr">
+            <PhoneIcon />
+            {CONTACT_PHONE.label}
+          </a>
         </div>
       </div>
     </div>
@@ -85,42 +88,64 @@ function LangSwitcher() {
 }
 
 export function Header() {
-  const { t, catLabel, goCategory, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
+  const { t, catLabel, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  /* close the menus after moving to another page */
+  useEffect(() => {
+    setMegaOpen(false);
+    setMobileOpen(false);
+  }, [pathname, setMegaOpen, setMobileOpen]);
+
+  /* a click outside the Categories menu closes it */
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".has-drop")) setMegaOpen(false);
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [setMegaOpen]);
+
+  /* a category opens its own page */
+  const openCategory = (key: string) => {
+    setMobileOpen(false);
+    setMegaOpen(false);
+    router.push(`/category/${key}/`);
+  };
 
   return (
     <header className="site">
       <div className="wrap nav">
-        <a className="brand" href="#top" aria-label="Q-Resources home">
-          <img className="blogo" src="assets/images/q-resources-logo.png" alt="Quantum Resource Facilities — Q logo" width={44} height={44} />
+        <Link className="brand" href="/" aria-label="Q-Resources home">
+          <img className="blogo" src="/assets/images/q-resources-logo.png" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
-              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilities</span>
+              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilius</span>
             </span>
           </span>
-        </a>
+        </Link>
         <nav className="navlinks" aria-label="Main">
+          <Link href="/">{t("nav_home")}</Link>
+          <Link href="/all-equipment/">{t("nav_all")}</Link>
           <div className="has-drop">
             <a
               className="dropbtn"
-              href="#yard"
+              href="/all-equipment/"
               aria-expanded={megaOpen ? "true" : "false"}
               aria-haspopup="true"
               onClick={(e) => {
-                /* touch screens: first tap opens the menu, second follows the link */
-                if (window.matchMedia("(hover: none)").matches && !megaOpen) {
-                  e.preventDefault();
-                  setMegaOpen(true);
-                } else {
-                  setMegaOpen(false);
-                }
+                /* the button only opens the list; touch screens toggle it */
+                e.preventDefault();
+                setMegaOpen(!megaOpen);
               }}
             >
-              <span>{t("nav_inventory")}</span> <span className="caret" aria-hidden="true"></span>
+              <span>{t("nav_categories")}</span> <span className="caret" aria-hidden="true"></span>
             </a>
-            <div className={`mega${megaOpen ? " open" : ""}`} role="menu" aria-label="Inventory categories">
+            <div className={`mega${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
               <div className="mega-grid">
                 {CATEGORIES.map((c) => (
-                  <button key={c.key} type="button" role="menuitem" onClick={() => goCategory(c.key)}>
+                  <button key={c.key} type="button" role="menuitem" onClick={() => openCategory(c.key)}>
                     {catLabel(c.key)}
                     <span className="cnt">{countFor(c.key)}</span>
                   </button>
@@ -128,13 +153,12 @@ export function Header() {
               </div>
             </div>
           </div>
-          <a href="#services">{t("nav_pm")}</a>
-          <a href="#dealers">{t("nav_dealers")}</a>
-          <a href="#spotlight">{t("nav_featured")}</a>
-          <a href="#about">{t("nav_about")}</a>
-          <IntentLink className="cta" intent="Sell equipment">
-            {t("nav_sell")}
-          </IntentLink>
+          <Link href="/companies-for-sale/">{t("nav_companies")}</Link>
+          <Link href="/about/">{t("nav_about")}</Link>
+          <Link href="/contact/">{t("nav_contact")}</Link>
+          <a className="cta" href={LOGIN_URL}>
+            {t("nav_login")}
+          </a>
         </nav>
         <LangSwitcher />
         <button
@@ -152,26 +176,27 @@ export function Header() {
         className={`mobile-menu${mobileOpen ? " open" : ""}`}
         id="mobileMenu"
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a[href^='#']")) setMobileOpen(false);
+          if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
       >
+        <Link href="/">{t("nav_home")}</Link>
+        <Link href="/all-equipment/">{t("nav_all")}</Link>
         <details>
-          <summary>Inventory — all categories</summary>
+          <summary>{t("nav_categories")}</summary>
           <div className="m-cats">
             {CATEGORIES.map((c) => (
-              <button key={c.key} type="button" onClick={() => goCategory(c.key)}>
+              <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
                 {catLabel(c.key)} ({countFor(c.key)})
               </button>
             ))}
           </div>
         </details>
-        <a href="#services">Project Management</a>
-        <a href="#dealers">Dealers</a>
-        <a href="#spotlight">Featured</a>
-        <a href="#about">About</a>
-        <IntentLink className="m-cta" intent="Sell equipment">
-          Sell Your Equipment
-        </IntentLink>
+        <Link href="/companies-for-sale/">{t("nav_companies")}</Link>
+        <Link href="/about/">{t("nav_about")}</Link>
+        <Link href="/contact/">{t("nav_contact")}</Link>
+        <a className="m-cta" href={LOGIN_URL}>
+          {t("nav_login")}
+        </a>
       </div>
     </header>
   );

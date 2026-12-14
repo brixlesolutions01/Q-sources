@@ -1,25 +1,25 @@
 "use client";
 
-import { CATEGORIES } from "@/lib/data";
+import Link from "next/link";
+import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { CONTACT_EMAIL } from "./Contact";
-import { FacebookIcon, LinkedInIcon, MailIcon } from "./icons";
+import { LinkedInIcon, MailIcon, PhoneIcon } from "./icons";
 import { IntentLink, Reveal } from "./ui";
 
 export default function Footer() {
-  const { t, catLabel, goCategory } = useSite();
+  const { t, catLabel } = useSite();
   return (
     <footer className="site" id="dealers">
       <div className="wrap">
         <Reveal className="cols">
           <div>
             <div className="fbrand-wrap">
-              <img className="flogo" src="assets/images/q-resources-logo.png" alt="Quantum Resource Facilities — Q logo" width={44} height={44} loading="lazy" />
+              <img className="flogo" src="/assets/images/q-resources-logo.png" alt="Quantum Resource Facilius — Q logo" width={44} height={44} loading="lazy" />
               <div className="fbrand">
                 Q<i>.</i> RESOURCES
               </div>
             </div>
-            <p style={{ margin: "10px 0 0", maxWidth: "32ch" }}>Quantum Resource Facilius, LLC — new &amp; used oilfield equipment.</p>
+            <p style={{ margin: "10px 0 0", maxWidth: "32ch" }}>Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment.</p>
             <p style={{ margin: "10px 0 0" }}>
               <a href="https://www.q-resources.com/" target="_blank" rel="noopener">
                 www.q-resources.com ↗
@@ -31,9 +31,7 @@ export default function Footer() {
             <ul>
               {CATEGORIES.slice(0, 7).map((c) => (
                 <li key={c.key}>
-                  <button type="button" onClick={() => goCategory(c.key)}>
-                    {catLabel(c.key)}
-                  </button>
+                  <Link href={`/category/${c.key}/`}>{catLabel(c.key)}</Link>
                 </li>
               ))}
             </ul>
@@ -51,7 +49,7 @@ export default function Footer() {
                 <IntentLink intent="Project management">Project Management</IntentLink>
               </li>
               <li>
-                <a href="#spotlight">Featured Equipment</a>
+                <Link href="/#spotlight">Featured Equipment</Link>
               </li>
               <li>
                 <a href="https://www.q-resources.com/product-category/all-items/" target="_blank" rel="noopener">
@@ -63,9 +61,6 @@ export default function Footer() {
           <div>
             <h4>{t("foot_contact")}</h4>
             <div className="f-social" aria-label="Q-Resources on social media">
-              <a href="https://www.facebook.com/OilfieldEquipmentAuctions" target="_blank" rel="noopener" aria-label="Facebook">
-                <FacebookIcon />
-              </a>
               <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
                 <LinkedInIcon />
               </a>
@@ -73,6 +68,10 @@ export default function Footer() {
             <p className="f-contact-line">
               <MailIcon />
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </p>
+            <p className="f-contact-line">
+              <PhoneIcon />
+              <a href={CONTACT_PHONE.href} dir="ltr">{CONTACT_PHONE.label}</a>
             </p>
           </div>
         </Reveal>

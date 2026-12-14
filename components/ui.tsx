@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSite } from "./SiteContext";
 
 const reducedMotion = () =>
@@ -57,18 +59,20 @@ export function Reveal({
   );
 }
 
-/* Link to the contact form that presets "I want to" (and optional details). */
+/* Link to the request form that presets "I want to" (and optional details).
+   On the home page it jumps to the form below; elsewhere it opens /contact/. */
 export function IntentLink({
   intent,
   details,
   onClick,
-  href = "#contact",
+  href,
   ...rest
 }: { intent: string; details?: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const { presetIntent } = useSite();
+  const onHome = usePathname() === "/";
   return (
-    <a
-      href={href}
+    <Link
+      href={href ?? (onHome ? "#contact" : "/contact/")}
       onClick={(e) => {
         presetIntent(intent, details);
         onClick?.(e);

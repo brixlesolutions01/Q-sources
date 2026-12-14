@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, ITEMS, countFor } from "@/lib/data";
+import { ListingRow } from "./Listing";
 import { useSite, type Status } from "./SiteContext";
 import { IntentLink, Reveal, rvClass, useReveal } from "./ui";
 
@@ -130,50 +131,8 @@ export default function Yard() {
 
         <div ref={manRef} className={rvClass("manifest", manShown)} role="list" style={list.length === 0 ? { display: "none" } : undefined}>
           {show.map((it, i) => (
-            <a
-              /* new key on every filter change, so the row-in animation replays like the original */
-              key={`${renderKey}-${i}`}
-              className="mrow"
-              role="listitem"
-              style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }}
-              href={it.url}
-              target="_blank"
-              rel="noopener"
-            >
-              <span className="idx">{String(i + 1).padStart(2, "0")}</span>
-              {it.img ? (
-                <span className="mthumb">
-                  <img className="thumb" src={it.img} alt={it.alt || it.t} loading="lazy" />
-                </span>
-              ) : (
-                <span className="thumb-panel">
-                  <b>{it.panel || it.t}</b>
-                  <span>Photo on listing</span>
-                </span>
-              )}
-              <span className="mmain">
-                <span className="mcat">{it.catLabel}</span>
-                <h3>{it.t}</h3>
-                <p className="mspec">{it.spec}</p>
-                <span className="mdetail">
-                  <span>
-                    {t("lbl_status")} <b>{statusText(it.status)}</b>
-                  </span>
-                  <span>
-                    {t("lbl_category")} <b>{catLabel(it.cat)}</b>
-                  </span>
-                  <span className="md-open">{t("open_listing")} →</span>
-                </span>
-              </span>
-              <span className="mright">
-                <span className={`pill ${it.status === "available" ? "avail" : "sold"}`}>{statusText(it.status)}</span>
-                <span className="mprice">
-                  {it.was ? <s>{it.was}</s> : null}
-                  {it.price}
-                </span>
-                <span className="mgo">View →</span>
-              </span>
-            </a>
+            /* new key on every filter change, so the row-in animation replays */
+            <ListingRow key={`${renderKey}-${i}`} it={it} i={i} />
           ))}
         </div>
 

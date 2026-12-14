@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, countFor } from "@/lib/data";
+import { CATEGORIES, ITEMS, countFor } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { IntentLink } from "./ui";
@@ -141,11 +141,11 @@ export default function Hero() {
         loop
         playsInline
         preload="auto"
-        poster="assets/images/oilfield-truck-at-sunset.jpg"
+        poster="/assets/images/oilfield-truck-at-sunset.jpg"
         aria-hidden="true"
         tabIndex={-1}
       >
-        <source src="assets/video/oilfield-hero.mp4" type="video/mp4" />
+        <source src="/assets/video/oilfield-hero.mp4" type="video/mp4" />
       </video>
       <div className="hero-shade" aria-hidden="true"></div>
       <div className="wrap hero-inner">
@@ -169,11 +169,11 @@ export default function Hero() {
         <div className="hero-statsbar">
           <div className="hero-meta">
             <div>
-              <b>25</b>
+              <b>{ITEMS.length}</b>
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>7</b>
+              <b>{CATEGORIES.length}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>

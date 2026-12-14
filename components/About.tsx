@@ -5,7 +5,7 @@ import { Reveal } from "./ui";
 
 const STEPS = [
   { no: "1", title: "Tell us", text: "Send what you want to sell, or what you need to find." },
-  { no: "2", title: "We search", text: "We list or source across multiple platforms, our live auction site and our industry network." },
+  { no: "2", title: "We search", text: "We list or source equipment across multiple platforms and through our industry network." },
   { no: "3", title: "We negotiate", text: "We work to get the best price, protecting your privacy and interests." },
   { no: "4", title: "We deliver", text: "Supplier audits and progress reporting keep delivery on track, even remotely." },
 ];

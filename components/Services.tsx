@@ -19,7 +19,7 @@ type Service = {
 const SERVICES: Service[] = [
   {
     no: "01",
-    img: "assets/images/slickline-service-truck.jpg",
+    img: "/assets/images/slickline-service-truck.jpg",
     alt: "Slickline service truck parked outdoors — sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
     intro:
@@ -29,7 +29,6 @@ const SERVICES: Service[] = [
       "List your equipment on multiple platforms",
       "Search out multiple potential buyers",
       "Negotiate the best price for you",
-      "List your products on our live auction site",
       "Protect your privacy and interests",
     ],
     intent: "Sell equipment",
@@ -37,7 +36,7 @@ const SERVICES: Service[] = [
   },
   {
     no: "02",
-    img: "assets/images/pumpjack-at-sunset.jpg",
+    img: "/assets/images/pumpjack-at-sunset.jpg",
     alt: "Pumpjack silhouetted against an orange sunset — find your equipment with Q-Resources",
     title: "Find Your Equipment",
     intro:
@@ -55,7 +54,7 @@ const SERVICES: Service[] = [
   },
   {
     no: "03",
-    img: "assets/images/project-management.jpg",
+    img: "/assets/images/project-management.jpg",
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
     title: "Project Management",
     intro:
@@ -131,16 +130,6 @@ export default function Services() {
         {SERVICES.map((s) => (
           <ServiceCard key={s.no} s={s} />
         ))}
-
-        <Reveal className="lease-strip">
-          <div>
-            <h3>Lease program for buyers</h3>
-            <p>One monthly payment covers your equipment costs.</p>
-          </div>
-          <a className="btn-y" href="https://www.q-resources.com/home-1/oilfield-equipment-auction/" target="_blank" rel="noopener">
-            Ask about leasing
-          </a>
-        </Reveal>
       </div>
     </section>
   );
