@@ -25,10 +25,35 @@ $base = $root . '/uploads';
 $dir = $base . '/' . gmdate('Y/m');
 if (!is_dir($dir) && !mkdir($dir, 0755, true)) fail('Could not create the uploads folder on the server.', 500);
 
-/* nothing in /uploads may ever run as a script */
+/* nothing in /uploads may ever run as a script: the deploy puts
+   uploads/.htaccess there; if it is missing, write the same rules */
 $guard = $base . '/.htaccess';
 if (!is_file($guard)) {
-  file_put_contents($guard, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$\">\n  Require all denied\n</FilesMatch>\n");
+  file_put_contents($guard, <<<'HTACCESS'
+# Product photos uploaded from the admin panel.
+# Only image files can be opened here; nothing in this folder may ever run
+# as a script, and browsers must treat every file as the image it says it is.
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar .pl .py .cgi .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+Require all denied
+<FilesMatch "(?i)^[a-f0-9]+\.(jpe?g|png|webp|gif)$">
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+</IfModule>
+HTACCESS
+  );
 }
 
 $name = bin2hex(random_bytes(10)) . '.' . $ext;

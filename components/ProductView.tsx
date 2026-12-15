@@ -5,6 +5,7 @@ import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, altFor, type Product } from
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { sized } from "@/lib/img";
+import { cleanHtml } from "@/lib/sanitize";
 import { useSite } from "./SiteContext";
 import { IntentLink } from "./ui";
 
@@ -184,7 +185,7 @@ export default function ProductView({ p }: { p: Product }) {
         <div className="wrap pd-more">
           {p.description_html ? (
             /* formatted text from the admin editor, already cleaned by the API */
-            <div className="pd-desc rich" dangerouslySetInnerHTML={{ __html: p.description_html }} />
+            <div className="pd-desc rich" dangerouslySetInnerHTML={{ __html: cleanHtml(p.description_html) }} />
           ) : p.description.length ? (
             <div className="pd-desc">
               {p.description.map((l, i) => (

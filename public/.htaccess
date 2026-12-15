@@ -3,6 +3,21 @@
     Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate"
 </IfModule>
 
+# Security: no folder listings, no hidden files (such as the deploy tool's
+# .ftp-deploy-sync-state.json) and safe browser headers on every response.
+Options -Indexes
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
 # CMS: a listing added in the admin panel after the last build has no
 # pre-built page, so /equipment/<slug>/ falls back to the page that loads
 # any listing from the CMS by its address.

@@ -21,7 +21,7 @@ if (method() === 'DELETE') {
 
 if (method() !== 'POST') fail('Method not allowed.', 405);
 
-/* at most 8 failed logins per IP in 15 minutes */
+/* at most 8 failed logins per IP, and 40 in all, in 15 minutes */
 $pdo = db();
 $ip = client_ip();
 $since = time() - 900;
@@ -29,6 +29,9 @@ $pdo->prepare('DELETE FROM login_attempts WHERE at < ?')->execute([$since]);
 $q = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at >= ?');
 $q->execute([$ip, $since]);
 if ((int) $q->fetchColumn() >= 8) fail('Too many failed logins. Try again in 15 minutes.', 429);
+$q = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE at >= ?');
+$q->execute([$since]);
+if ((int) $q->fetchColumn() >= 40) fail('Too many failed logins. Try again in 15 minutes.', 429);
 
 $d = body();
 $user = trim((string) ($d['username'] ?? ''));

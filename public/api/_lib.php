@@ -40,7 +40,11 @@ function method(): string {
   return $_SERVER['REQUEST_METHOD'] ?? 'GET';
 }
 
+/* JSON request body. Only real JSON requests are read, so a form on another
+   website cannot post to the API. */
 function body(): array {
+  $type = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
+  if (strpos($type, 'application/json') !== 0) fail('Please send JSON.', 415);
   $raw = file_get_contents('php://input') ?: '';
   $data = json_decode($raw, true);
   return is_array($data) ? $data : [];
