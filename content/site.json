@@ -1210,8 +1210,24 @@
   "pages": {
     "about": {
       "title": "About",
-      "video": "https://www.youtube.com/embed/C5ikghG8vzk",
-      "photo": "https://www.q-resources.com/wp-content/uploads/2021/01/prof3.jpg",
+      "hero": {
+        "title": "About Us",
+        "image": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-003.jpg?crop=0,0,100,45&ssl=1",
+        "paragraphs": [
+          "Over 15 Years in the oil & gas industry and over 30 years in manufacturing have taught us at Quantum, that everything we do is solely based on our hard work and resilience. Offering quality above quantity is part of our foundation. We have a relentless desire to succeed. When our clients are successful, we are successful.",
+          "We believe that helping our clients succeed is the best way to accomplish this."
+        ],
+        "tagline": "“What can Q do for you?”"
+      },
+      "founder": {
+        "name": "Russ Porath",
+        "role": "CEO & Founder",
+        "image": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-008.jpg?crop=10.7,20.7,27.9,49.5&w=600&ssl=1",
+        "quote": [
+          "Find purpose in what you do. Align your thoughts, beliefs, and vision with your actions. With trust, patience, and a positive mindset, anything is possible.",
+          "My promise to you is to treat you with kindness, respect, honesty, and dignity. I look forward to serving you and will always work hard on your behalf. I am eager to help you succeed."
+        ]
+      },
       "testimonialsTitle": "What People Say",
       "testimonials": [
         {
@@ -1227,6 +1243,33 @@
           "cite": "Clyde Noorda, GM Eclipse Wireline, Retired"
         }
       ],
+      "history": {
+        "title": "Our History",
+        "image": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-001.jpg?crop=7.7,3,42.6,96.8&w=800&ssl=1",
+        "paragraphs": [
+          "Russ co-founded another company in Northern Utah in 2005 manufacturing wireline trucks and equipment.",
+          "The company was sold in 2017 and Russ continued on as General Manager. In 2020 with the industry down turn and worldwide slowdown, the Utah facility was closed. That resulted in the Genesis of Quantum Resource Facilius."
+        ],
+        "bg": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-001.jpg?crop=7.7,3,42.6,96.8&ssl=1"
+      },
+      "story": {
+        "title": "Our Story",
+        "image": "/assets/images/about-our-story.jpg",
+        "paragraphs": [
+          "Quantum Resource Facilius was established in 2020, with only 1 client involved in the process. As time passed, we quickly grew a multiple client base. We still continue growing upward.",
+          "We value the fact that we have multiplied our client team base exponentially. We partner globally and offer solutions for buyers and sellers of oilfield and energy equipment."
+        ],
+        "imageNarrow": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-002.jpg?crop=51.4,14.8,48.6,66.6&w=900&ssl=1"
+      },
+      "trust": {
+        "title": "We Value Trust",
+        "image": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-006.jpg?crop=52,17.6,39.8,53.4&w=1000&ssl=1",
+        "paragraphs": [
+          "Collaboration is key to reaching goals, and we follow that principle within our company, as well as when partnering with other companies. We know that trust is a driving factor and we instill that in all our actions. We believe that any issue, big or small can be resolved by healthy and honest communication among all parties."
+        ]
+      },
+      "video": "https://www.youtube.com/embed/C5ikghG8vzk",
+      "photo": "https://www.q-resources.com/wp-content/uploads/2021/01/prof3.jpg",
       "gallery": [
         "https://www.q-resources.com/wp-content/uploads/2021/04/high-quality-000.jpg",
         "https://www.q-resources.com/wp-content/uploads/2021/04/high-quality-001.jpg",

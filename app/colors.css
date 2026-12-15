@@ -49,6 +49,9 @@
   --danger-tint: #FBEAE9;
   --success: #2E7D32;
 
+  /* About page: the paper behind the Our Story sketch (fills around it) */
+  --story-paper: #D6D5D2;
+
   /* RGB channels, for see-through versions: rgba(var(--x-rgb), alpha) */
   --matte-rgb: 28, 29, 32;
   --matte-3-rgb: 16, 17, 20;

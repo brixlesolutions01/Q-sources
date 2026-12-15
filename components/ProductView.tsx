@@ -92,7 +92,7 @@ export function ProductScreen({ slug }: { slug?: string }) {
     /* still loading, or the listing was removed / hidden */
     return (
       <main>
-        <PageHead title={loaded ? "Not found" : ""} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }]} />
+        <PageHead title={loaded ? "Not found" : ""} here={false} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }]} />
         <section className="block list-page" />
       </main>
     );
