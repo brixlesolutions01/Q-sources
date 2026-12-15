@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import site from "@/content/site.json";
 import StoryTimeline from "@/components/StoryTimeline";
+import VideoFacade from "@/components/VideoFacade";
 
 export const metadata: Metadata = { title: "About — Quantum Resource Facilius" };
 
@@ -30,11 +31,7 @@ export default function AboutPage() {
           ))}
           </div>
           {/* the company video sits beside the text */}
-          {a.video ? (
-            <div className="about-video">
-              <iframe src={a.video} title="Quantum Resource Facilius" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-            </div>
-          ) : null}
+          {a.video ? <VideoFacade src={a.video} title="Quantum Resource Facilius" /> : null}
         </div>
       </section>
 
