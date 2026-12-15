@@ -28,7 +28,6 @@ export default function AboutPage() {
           {a.hero.paragraphs.map((t) => (
             <p key={t}>{t}</p>
           ))}
-          <span className="ab-tag">{a.hero.tagline}</span>
           </div>
           {/* the company video sits beside the text */}
           {a.video ? (
