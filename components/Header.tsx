@@ -109,6 +109,18 @@ export function Header() {
     return () => document.removeEventListener("click", close);
   }, [setMegaOpen]);
 
+  /* the link of the page being shown is marked (orange) */
+  const here = (...prefixes: string[]) => prefixes.some((pre) => pathname === pre || pathname.startsWith(pre));
+  const navLink = (href: string, label: string, ...also: string[]) => {
+    const on = here(href, ...also);
+    return (
+      <Link href={href} className={on ? "active" : undefined} aria-current={on ? "page" : undefined}>
+        {label}
+      </Link>
+    );
+  };
+  const catsOn = here("/category/");
+
   /* a category opens its own page */
   const openCategory = (key: string) => {
     setMobileOpen(false);
@@ -128,11 +140,10 @@ export function Header() {
           </span>
         </Link>
         <nav className="navlinks" aria-label="Main">
-          <Link href="/">{t("nav_home")}</Link>
-          <Link href="/all-equipment/">{t("nav_all")}</Link>
+          {navLink("/all-equipment/", t("nav_all"), "/equipment/")}
           <div className="has-drop">
             <a
-              className="dropbtn"
+              className={`dropbtn${catsOn ? " active" : ""}`}
               href="/all-equipment/"
               aria-expanded={megaOpen ? "true" : "false"}
               aria-haspopup="true"
@@ -155,9 +166,9 @@ export function Header() {
               </div>
             </div>
           </div>
-          <Link href="/companies-for-sale/">{t("nav_companies")}</Link>
-          <Link href="/about/">{t("nav_about")}</Link>
-          <Link href="/contact/">{t("nav_contact")}</Link>
+          {navLink("/companies-for-sale/", t("nav_companies"))}
+          {navLink("/about/", t("nav_about"))}
+          {navLink("/contact/", t("nav_contact"))}
           <a className="cta" href={LOGIN_URL}>
             {t("nav_login")}
           </a>
@@ -181,10 +192,9 @@ export function Header() {
           if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
       >
-        <Link href="/">{t("nav_home")}</Link>
-        <Link href="/all-equipment/">{t("nav_all")}</Link>
+        {navLink("/all-equipment/", t("nav_all"), "/equipment/")}
         <details>
-          <summary>{t("nav_categories")}</summary>
+          <summary className={catsOn ? "active" : undefined}>{t("nav_categories")}</summary>
           <div className="m-cats">
             {CATEGORIES.map((c) => (
               <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
@@ -193,9 +203,9 @@ export function Header() {
             ))}
           </div>
         </details>
-        <Link href="/companies-for-sale/">{t("nav_companies")}</Link>
-        <Link href="/about/">{t("nav_about")}</Link>
-        <Link href="/contact/">{t("nav_contact")}</Link>
+        {navLink("/companies-for-sale/", t("nav_companies"))}
+        {navLink("/about/", t("nav_about"))}
+        {navLink("/contact/", t("nav_contact"))}
         <a className="m-cta" href={LOGIN_URL}>
           {t("nav_login")}
         </a>
