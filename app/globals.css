@@ -911,15 +911,15 @@
   .contact-page .contact-grid{align-items:stretch}
   .contact-page .contact-left>p{margin:14px 0 0;max-width:52ch}
   .ct-cards{display:flex;flex-direction:column;gap:12px;margin-top:28px}
-  .ct-hero{background:var(--white);color:var(--matte);border-bottom:1px solid var(--grey-250)}
+  .ct-hero{background:var(--matte-3);color:var(--white);border-bottom:4px solid var(--orange)}
   .ct-hero-inner{padding-top:56px;padding-bottom:56px}
-  .ct-hero h1{font-size:clamp(2.4rem,5vw,4rem);color:var(--matte);margin:12px 0 12px}
-  .ct-hero p{margin:0;max-width:62ch;font-size:1.1rem;line-height:1.6;color:var(--ink-soft)}
+  .ct-hero h1{font-size:clamp(2.4rem,5vw,4rem);color:var(--orange);margin:12px 0 12px}
+  .ct-hero p{margin:0;max-width:62ch;font-size:1.1rem;line-height:1.6;color:var(--grey-400)}
   .ct-hero .ct-cards{flex-direction:row;flex-wrap:wrap;margin-top:30px}
-  .ct-hero .ct-card{flex:1 1 260px;background:var(--white);border-color:var(--grey-250);color:var(--matte)}
-  .ct-hero a.ct-card:hover{background:var(--white);border-color:var(--orange)}
-  .ct-hero .ct-txt span{color:var(--matte)}
-  .ct-hero .ct-txt b{color:var(--grey-600)}
+  .ct-hero .ct-card{flex:1 1 260px;background:var(--matte-2);border-color:var(--grey-800);color:var(--white)}
+  .ct-hero a.ct-card:hover{background:var(--grey-900);border-color:var(--orange)}
+  .ct-hero .ct-txt span{color:var(--white)}
+  .ct-hero .ct-txt b{color:var(--grey-500)}
   .ct-card{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--matte-2);border:1px solid var(--grey-800);color:var(--white);text-decoration:none;font-style:normal;transition:border-color .18s ease,transform .18s ease,background .18s ease}
   a.ct-card:hover{border-color:var(--orange);background:var(--grey-900);transform:translateX(4px)}
   .ct-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(var(--orange-rgb),.14)}
@@ -938,7 +938,7 @@
   .ct-light .contact-left>p{color:var(--ink-soft);font-weight:500}
   .ct-light .contact-points .cp b{color:var(--matte)}
   .ct-light .contact-points .cp span{color:var(--grey-700)}
-  .ct-light .ct-formbox{background:var(--white);border:1px solid var(--grey-250)}
+  .ct-light .ct-formbox{background:var(--orange-tint);border:1px solid rgba(var(--orange-rgb),.35);border-top:4px solid var(--orange)}
   .ct-light .ct-formbox h3{color:var(--matte)}
   .ct-light .ct-formbox>p{color:var(--grey-700)}
   .ct-light .req-form label{color:var(--ink-soft)}
