@@ -938,24 +938,8 @@
   .ct-light .contact-left>p{color:var(--ink-soft);font-weight:500}
   .ct-light .contact-points .cp b{color:var(--matte)}
   .ct-light .contact-points .cp span{color:var(--grey-700)}
-  .ct-light .ct-formbox{background:var(--orange-tint);border:1px solid rgba(var(--orange-rgb),.35);border-top:4px solid var(--orange)}
-  .ct-light .ct-formbox h3{color:var(--matte)}
-  .ct-light .ct-formbox>p{color:var(--grey-700)}
-  .ct-light .req-form label{color:var(--ink-soft)}
-  .ct-light .req-form select,.ct-light .req-form input[type="text"],.ct-light .req-form input[type="email"],.ct-light .req-form input[type="tel"],.ct-light .req-form textarea{background:var(--white);border-color:var(--grey-300);color:var(--matte)}
-  .ct-light .req-form select:focus,.ct-light .req-form input:focus,.ct-light .req-form textarea:focus{border-color:var(--orange)}
-  .ct-light .req-form .fine{color:var(--grey-600)}
-  .ct-light .req-form .sent{color:var(--matte)}
-  .ct-light .req-form .sent a{color:var(--orange-deep)}
-  .ct-light .faq-sec{background:var(--white);border-top:1px solid var(--grey-250);color:var(--matte)}
-  .ct-light .faq-side h2{color:var(--matte)}
-  .ct-light .faq-side p{color:var(--grey-700)}
-  .ct-light .faq-item{background:var(--white);border:1px solid var(--grey-250)}
-  .ct-light .faq-item:hover{background:var(--grey-50)}
-  .ct-light .faq-item button{color:var(--matte)}
-  .ct-light .faq-item button:hover{color:var(--orange-deep)}
-  .ct-light .faq-a{color:var(--grey-700)}
-  .ct-light .faq-a a{color:var(--orange-deep)}
+  .ct-light .ct-formbox{background:var(--matte-3);border:1px solid var(--grey-800);border-top:4px solid var(--orange)}
+  .ct-light .ct-formbox .req-form select,.ct-light .ct-formbox .req-form input[type="text"],.ct-light .ct-formbox .req-form input[type="email"],.ct-light .ct-formbox .req-form input[type="tel"],.ct-light .ct-formbox .req-form textarea{background:var(--matte-2)}
   @media (max-width:760px){
     .contact-page{padding-top:44px}
     .ct-hero-inner{padding-top:36px;padding-bottom:36px}

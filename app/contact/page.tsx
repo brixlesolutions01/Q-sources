@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RequestForm } from "@/components/Contact";
-import Faq from "@/components/Faq";
 import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import site from "@/content/site.json";
 import { CONTACT_PHONE } from "@/lib/data";
@@ -97,8 +96,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-
-      <Faq />
     </main>
   );
 }
