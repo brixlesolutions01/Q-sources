@@ -23,6 +23,16 @@ Options -Indexes
 # any listing from the CMS by its address.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Staging has a Let's Encrypt certificate: send every http:// visit to
+    # https://, so admin passwords never travel unencrypted. The SSL check
+    # files (/.well-known/acme-challenge/) stay on http for the renewal.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} ^staging\.q-resources\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteRule ^ https://staging.q-resources.com%{REQUEST_URI} [R=301,L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^equipment/([^/]+)/?$ /equipment-view/index.html [L]
