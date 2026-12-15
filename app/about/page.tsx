@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { sized } from "@/lib/img";
 import site from "@/content/site.json";
+import StoryTimeline from "@/components/StoryTimeline";
 
 export const metadata: Metadata = { title: "About — Quantum Resource Facilius" };
 
 /* Content of www.q-resources.com/about/ (imported into content/site.json).
    The live page shows its story as slide pictures; here each slide is a
-   real section: About Us (hero) → founder → reviews → history → story. */
+   real section: About Us (hero) → founder → reviews → Our Story timeline → trust. */
 export default function AboutPage() {
   const a = site.pages.about;
   return (
@@ -72,38 +73,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. Our History: its picture fills the screen and stays still while
-         the page scrolls, so it shows only through this section like a window */}
-      <section className="block ab-window" style={{ backgroundImage: `url("${a.history.bg}")` }}>
-        <div className="wrap">
-          <div className="ab-split-text ab-window-text">
-            <h2>{a.history.title}</h2>
-            {a.history.paragraphs.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Our Story */}
-      <section className="block ab-split flip">
-        <div className="wrap ab-split-grid">
-          {/* the picture is exactly as tall as the text beside it, never cropped */}
-          <div className="ab-fit-media">
-            <picture>
-              {/* phones show the sketch at its own shape, the wide paper is for desktop */}
-              <source media="(max-width: 1020px)" srcSet={a.story.imageNarrow} />
-              <img src={a.story.image} alt="" loading="lazy" />
-            </picture>
-          </div>
-          <div className="ab-split-text">
-            <h2>{a.story.title}</h2>
-            {a.story.paragraphs.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 4. Our Story: History and Story as one timeline (2005 → today) */}
+      <StoryTimeline title={a.timeline.title} items={a.timeline.items} />
 
       {/* 6. We Value Trust */}
       <section className="block ab-split ab-trust">

@@ -1282,7 +1282,42 @@
         "https://www.q-resources.com/wp-content/uploads/2021/04/high-quality-009.jpg"
       ],
       "ctaTitle": "“What can Q do for you?”",
-      "ctaButton": "Get in touch!"
+      "ctaButton": "Get in touch!",
+      "timeline": {
+        "title": "Our Story",
+        "items": [
+          {
+            "year": "2005",
+            "label": "Wireline trucks & equipment",
+            "paragraphs": [
+              "Russ co-founded another company in Northern Utah in 2005 manufacturing wireline trucks and equipment."
+            ]
+          },
+          {
+            "year": "2017",
+            "label": "General Manager",
+            "paragraphs": [
+              "The company was sold in 2017 and Russ continued on as General Manager."
+            ]
+          },
+          {
+            "year": "2020",
+            "label": "Genesis of Quantum Resource Facilius",
+            "paragraphs": [
+              "In 2020 with the industry down turn and worldwide slowdown, the Utah facility was closed. That resulted in the Genesis of Quantum Resource Facilius.",
+              "Quantum Resource Facilius was established in 2020, with only 1 client involved in the process."
+            ]
+          },
+          {
+            "year": "Today",
+            "label": "Growing upward",
+            "paragraphs": [
+              "As time passed, we quickly grew a multiple client base. We still continue growing upward.",
+              "We value the fact that we have multiplied our client team base exponentially. We partner globally and offer solutions for buyers and sellers of oilfield and energy equipment."
+            ]
+          }
+        ]
+      }
     },
     "contact": {
       "title": "Contact",
