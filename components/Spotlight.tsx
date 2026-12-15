@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { SPOTLIGHT } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
 
@@ -9,10 +9,14 @@ import { IntentLink, Reveal } from "./ui";
    thumbnails under the photo; phones/tablets get arrows, dots and swipe. */
 export default function Spotlight() {
   const { t } = useSite();
-  const [idx, setIdx] = useState(0);
+  const { SPOTLIGHT } = useCatalog();
+  const [rawIdx, setIdx] = useState(0);
   const touchX = useRef<number | null>(null);
+  /* the admin can add or remove featured units while the page is open */
+  const idx = SPOTLIGHT.length ? rawIdx % SPOTLIGHT.length : 0;
   const s = SPOTLIGHT[idx];
   const stepBy = (d: number) => setIdx((i) => (i + d + SPOTLIGHT.length) % SPOTLIGHT.length);
+  if (!s) return null;
 
   return (
     <section className="block spotlight on-dark" id="spotlight">

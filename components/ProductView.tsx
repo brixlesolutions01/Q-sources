@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { CATEGORIES, COMPANIES_SOURCE, type Product } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, altFor, type Product } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
+import PageHead from "./PageHead";
 import { sized } from "@/lib/img";
 import { useSite } from "./SiteContext";
 import { IntentLink } from "./ui";
@@ -27,13 +29,90 @@ function SummaryLines({ lines }: { lines: string[] }) {
   );
 }
 
+/* A product page: the listing as it is right now in the CMS. slug is
+   given on pre-built pages; on /equipment-view/ (any listing added later)
+   it is read from the address. */
+/* Sets one <meta> or <link> in <head>; returns how to put it back. */
+function setHead(kind: "name" | "property" | "link", key: string, value: string): () => void {
+  const sel = kind === "link" ? `link[rel="${key}"]` : `meta[${kind}="${key}"]`;
+  const attr = kind === "link" ? "href" : "content";
+  const found = document.head.querySelector(sel);
+  if (found) {
+    const old = found.getAttribute(attr);
+    found.setAttribute(attr, value);
+    return () => (old === null ? found.removeAttribute(attr) : found.setAttribute(attr, old));
+  }
+  const el = document.createElement(kind === "link" ? "link" : "meta");
+  el.setAttribute(kind === "link" ? "rel" : kind, key);
+  el.setAttribute(attr, value);
+  document.head.appendChild(el);
+  return () => el.remove();
+}
+
+export function ProductScreen({ slug }: { slug?: string }) {
+  const { getProduct, loaded } = useCatalog();
+  const [fromUrl, setFromUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/equipment\/([^/]+)/)?.[1] ?? ""));
+  }, [slug]);
+  const s = slug ?? fromUrl;
+  const p = s ? getProduct(s) : undefined;
+
+  useEffect(() => {
+    if (!p) return;
+    /* the admin's SEO settings, only when "Set SEO for this product" is ticked.
+       Robots tags are never touched: the site-wide noindex stays. */
+    const seo = p.seo?.enabled ? p.seo : null;
+    const title = (seo && p.meta_title?.trim()) || p.title;
+    const desc = (seo && p.meta_description?.trim()) || "";
+    const before = document.title;
+    document.title = `${title} — Quantum Resource Facilius`;
+    const undo: (() => void)[] = [];
+    if (seo) {
+      const abs = (u: string) => (u.startsWith("/") ? location.origin + u : u);
+      const img = seo.og_image || p.images[0] || "";
+      if (desc) undo.push(setHead("name", "description", desc));
+      if (seo.focus_keyword?.trim()) undo.push(setHead("name", "keywords", seo.focus_keyword.trim()));
+      if (seo.canonical?.trim()) undo.push(setHead("link", "canonical", seo.canonical.trim()));
+      undo.push(setHead("property", "og:type", "product"));
+      undo.push(setHead("property", "og:title", seo.og_title?.trim() || title));
+      undo.push(setHead("property", "og:url", seo.canonical?.trim() || location.href));
+      if (seo.og_description?.trim() || desc) undo.push(setHead("property", "og:description", seo.og_description?.trim() || desc));
+      if (img) undo.push(setHead("property", "og:image", abs(img)));
+      undo.push(setHead("name", "twitter:card", img ? "summary_large_image" : "summary"));
+    }
+    return () => {
+      document.title = before;
+      undo.reverse().forEach((fn) => fn());
+    };
+  }, [p]);
+
+  if (!p) {
+    /* still loading, or the listing was removed / hidden */
+    return (
+      <main>
+        <PageHead title={loaded ? "Not found" : ""} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }]} />
+        <section className="block list-page" />
+      </main>
+    );
+  }
+  return (
+    <main>
+      <PageHead title={p.title} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/equipment/${p.slug}/`, label: p.title }]} />
+      <ProductView p={p} />
+    </main>
+  );
+}
+
 export default function ProductView({ p }: { p: Product }) {
   const { t } = useSite();
-  const [idx, setIdx] = useState(0);
+  const [rawIdx, setIdx] = useState(0);
   const cats = [
-    ...(p.categories.includes(COMPANIES_SOURCE) ? [{ key: "", label: "Companies for Sale", href: "/companies-for-sale/" }] : []),
-    ...CATEGORIES.filter((c) => c.source && p.categories.includes(c.source)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
+    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/companies-for-sale/" }] : []),
+    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
   ];
+  /* photos can be removed in the admin while the page is open */
+  const idx = p.images.length ? rawIdx % p.images.length : 0;
   const img = p.images[idx];
 
   return (
@@ -41,7 +120,7 @@ export default function ProductView({ p }: { p: Product }) {
       <div className="wrap pd-grid">
         <div className="pd-gallery">
           <div className="pd-main">
-            {img ? <img src={sized(img, 1400)} alt={`${p.title} — photo ${idx + 1}`} /> : null}
+            {img ? <img src={sized(img, 1400)} alt={altFor(p, idx)} /> : null}
             <span className={`pill ${p.sold ? "sold" : "avail"} pd-badge`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
             {p.images.length > 1 ? (
               <>
@@ -101,9 +180,12 @@ export default function ProductView({ p }: { p: Product }) {
         </div>
       </div>
 
-      {p.description.length || p.tags.length ? (
+      {p.description_html || p.description.length || p.tags.length ? (
         <div className="wrap pd-more">
-          {p.description.length ? (
+          {p.description_html ? (
+            /* formatted text from the admin editor, already cleaned by the API */
+            <div className="pd-desc rich" dangerouslySetInnerHTML={{ __html: p.description_html }} />
+          ) : p.description.length ? (
             <div className="pd-desc">
               {p.description.map((l, i) => (
                 <p key={i}>{l}</p>

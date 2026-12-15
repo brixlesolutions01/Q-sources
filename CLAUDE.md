@@ -8,7 +8,8 @@ This is the **staging** website, not the live one. It must never be indexed by s
 - The "Deploy to Staging" GitHub Actions workflow (run by hand) builds and uploads `out/` over FTP.
 - `npm run dev` for local development.
 - Layout: `app/` (layout, page, CSS), `components/` (one file per page section), `lib/data.ts` (categories, listings, featured units), `lib/i18n.ts` (17 languages).
-- A backend comes later: listings in `lib/data.ts` and the contact form (`components/Contact.tsx`, now an email draft) are where it will plug in.
+- CMS: products live in MySQL on the GoDaddy cPanel host, managed at `/admin/`. PHP API in `public/api/` (`products.php` public, `admin/*` login-only); the site reads it in the browser (`components/CatalogContext.tsx`) and refreshes every 15s. `public/api/seed.json` is the starting list (from `scripts/make-seed.mjs`) and the fallback. DB settings come from the `DB_*` GitHub secrets; the deploy writes `out/api/config.php` (never commit `public/api/config.php`). First-time setup: open `/api/install.php`.
+- The contact form (`components/Contact.tsx`) is still an email draft.
 
 ## Colors
 

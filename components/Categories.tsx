@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CAT_ALTS, CAT_IMGS, CATEGORIES, countFor } from "@/lib/data";
+import { CAT_ALTS, CAT_IMGS, CATEGORIES } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { Reveal, rvClass, useReveal } from "./ui";
@@ -11,6 +12,7 @@ import { Reveal, rvClass, useReveal } from "./ui";
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
   const { t, catLabel, goCategory } = useSite();
+  const { countFor } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [rvRef, shown] = useReveal();
   const [atStart, setAtStart] = useState(true);

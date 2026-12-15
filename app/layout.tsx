@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./colors.css";
 import "./globals.css";
-import Footer from "@/components/Footer";
-import { Header, TopStrip } from "@/components/Header";
+import { CatalogProvider } from "@/components/CatalogContext";
+import SiteChrome from "@/components/SiteChrome";
 import { SiteProvider } from "@/components/SiteContext";
 
 
@@ -59,12 +59,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <SiteProvider>
-          <TopStrip />
-          <Header />
-          {children}
-          <Footer />
-        </SiteProvider>
+        <CatalogProvider>
+          <SiteProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </SiteProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

@@ -1,0 +1,55 @@
+/* Turns content/site.json (imported from q-resources.com) into the product
+   list the CMS starts with: public/api/seed.json.
+
+   - live-site category slugs become this site's menu keys
+   - the five listings hidden in PR #1 come in unpublished
+   - the three home-page featured units are marked featured
+
+   Run: node scripts/make-seed.mjs   (only needed after `npm run import`) */
+
+import { readFileSync, writeFileSync } from "node:fs";
+
+const site = JSON.parse(readFileSync(new URL("../content/site.json", import.meta.url), "utf8"));
+
+const CAT_MAP = {
+  "e-line": "e-line-cased-hole",
+  slickline: "slickline",
+  "support-equipment": "support-equipment",
+  "swab-rigs": "swab-rigs",
+  tooling: "downhole-tooling",
+  "companies-for-sale": "companies-for-sale",
+};
+
+const HIDDEN = new Set([
+  "tooling-perforating-guns",
+  "tooling-for-sale-2-used-probe-40-arm-calipers",
+  "tooling-2-3-4-teckco-bond-tools",
+  "probe-radial-gamma-ray-ccls",
+  "probe-2-3-4-6-magnet-collar-locator-big-pipe",
+]);
+
+const FEATURED = new Set(["cased-hole-truck-2011-peterbilt-348", "cased-hole-truck-2015-kenworth-t800", "swab-rig-kenworth-2015-t800"]);
+
+const products = site.products.map((p, i) => ({
+  slug: p.slug,
+  title: p.title,
+  sku: p.sku ?? "",
+  price: p.price ?? "",
+  was: p.was ?? "",
+  sold: !!p.sold,
+  published: !HIDDEN.has(p.slug),
+  featured: FEATURED.has(p.slug),
+  categories: [...new Set(p.categories.map((c) => CAT_MAP[c]).filter(Boolean))],
+  summary: p.summary,
+  description: p.description,
+  description_html: "",
+  meta_title: "",
+  meta_description: "",
+  tags: p.tags,
+  images: p.images,
+  image_alts: p.images.map(() => ""),
+  sort: i + 1,
+}));
+
+writeFileSync(new URL("../public/api/seed.json", import.meta.url), JSON.stringify({ products }, null, 1) + "\n");
+console.log(`seed.json: ${products.length} products (${products.filter((p) => p.published).length} published)`);

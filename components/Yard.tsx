@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, ITEMS, countFor } from "@/lib/data";
+import { CATEGORIES } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { ListingRow } from "./Listing";
 import { useSite, type Status } from "./SiteContext";
 import { IntentLink, Reveal, rvClass, useReveal } from "./ui";
@@ -28,6 +29,7 @@ const STATUSES: { key: Status; label: string }[] = [
 
 export default function Yard() {
   const { t, lang, catLabel, cat, status, q, expanded, setCat, setStatus, setQ, setExpanded, resetFilters } = useSite();
+  const { ITEMS, countFor, products } = useCatalog();
   const pageSize = usePageSize();
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState(q);
@@ -43,7 +45,8 @@ export default function Yard() {
   const list = useMemo(
     () =>
       ITEMS.filter((it) => {
-        if (cat !== "all" && it.cat !== cat) return false;
+        /* a listing can be in several categories */
+        if (cat !== "all" && !products.find((p) => p.slug === it.slug)?.categories.includes(cat)) return false;
         if (status !== "all" && it.status !== status) return false;
         if (q) {
           const hay = `${it.t} ${it.catLabel} ${it.spec} ${it.price}`.toLowerCase();
@@ -51,7 +54,7 @@ export default function Yard() {
         }
         return true;
       }),
-    [cat, status, q],
+    [ITEMS, products, cat, status, q],
   );
   const show = expanded ? list : list.slice(0, pageSize);
   const renderKey = `${cat}|${status}|${q}|${expanded}|${pageSize}|${lang}`;

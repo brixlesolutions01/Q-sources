@@ -28,6 +28,28 @@ jobs:
           grep -q 'name="robots" content="noindex' out/index.html
           test -f out/.htaccess
 
+      # CMS: the MySQL settings come from GitHub secrets (never from the repo).
+      # Without them the site still works, showing the built-in product list.
+      - name: Write CMS database settings
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          if [ -z "$DB_NAME" ]; then
+            echo "::warning::DB_NAME secret not set: the CMS stays off and the site shows the built-in products."
+            exit 0
+          fi
+          node -e '
+            const q = (v) => "\x27" + String(v).replace(/\\/g, "\\\\").replace(/\x27/g, "\\\x27") + "\x27";
+            const e = process.env;
+            const dsn = "mysql:host=" + (e.DB_HOST || "localhost") + ";dbname=" + e.DB_NAME + ";charset=utf8mb4";
+            require("fs").writeFileSync("out/api/config.php",
+              "<?php\nreturn [\n  \x27dsn\x27 => " + q(dsn) + ",\n  \x27user\x27 => " + q(e.DB_USER) + ",\n  \x27pass\x27 => " + q(e.DB_PASS) + ",\n];\n");
+          '
+          php -l out/api/config.php
+
       - name: Deploy website to staging
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:

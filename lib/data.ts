@@ -1,17 +1,37 @@
-/* Site content. Everything here is derived from content/site.json, which
-   `npm run import` pulls from the live site (www.q-resources.com). Only the
-   menu names of the categories and which local photo shows on a category
-   card are set here. */
+/* Site data. Products come from the CMS (PHP API + MySQL); public/api/seed.json
+   is the starting list, used for the first paint and when the API is not
+   reachable. Everything below works on whatever product list is passed in. */
 
-import site from "@/content/site.json";
+import seed from "@/public/api/seed.json";
 
 export type Category = {
   key: string; // page slug: /category/<key>/
   label: string; // name shown in the menu and on the page
-  source: string | null; // category slug on the live site; null = no listings there
 };
 
-export type Product = (typeof site.products)[number];
+export type Product = {
+  slug: string;
+  title: string;
+  sku: string;
+  price: string;
+  was: string;
+  sold: boolean;
+  featured: boolean;
+  categories: string[]; // menu keys, plus "companies-for-sale"
+  summary: string[];
+  description: string[]; // plain paragraphs (imported listings)
+  description_html?: string; // formatted description from the admin editor (sanitized by the API)
+  meta_title?: string;
+  meta_description?: string;
+  /* extra SEO settings; used only when enabled */
+  seo?: { enabled: boolean; focus_keyword?: string; canonical?: string; og_title?: string; og_description?: string; og_image?: string };
+  tags: string[];
+  images: string[];
+  image_alts?: string[]; // alt text for each photo, same order as images
+};
+
+/* alt text of a product photo: the admin's text, or the product title */
+export const altFor = (p: Product, i: number) => p.image_alts?.[i]?.trim() || (i === 0 ? p.title : `${p.title} — photo ${i + 1}`);
 
 export type Item = {
   slug: string;
@@ -43,24 +63,29 @@ export type Spot = {
   specs: [string, string][];
 };
 
-export const LIVE_SITE = site.source;
+export const LIVE_SITE = "https://www.q-resources.com";
 export const CONTACT_EMAIL = "QuantumResource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
-export const LOGIN_URL = `${site.source}/my-account/`;
+/* the menu's Login opens the admin panel (CMS) */
+export const LOGIN_URL = "/admin/";
 
 /* The Categories menu, in order. "All Equipment" and "Companies for Sale"
    have their own pages and are not in this list. */
 export const CATEGORIES: Category[] = [
-  { key: "e-line-cased-hole", label: "E-Line & Cased Hole Equipment", source: "e-line" },
-  { key: "slickline", label: "Slickline Equipment", source: "slickline" },
-  { key: "support-equipment", label: "Support Equipment", source: "support-equipment" },
-  { key: "swab-rigs", label: "Swab Rigs", source: "swab-rigs" },
-  { key: "downhole-tooling", label: "Downhole Tooling", source: "tooling" },
-  { key: "coiled-tubing", label: "Coiled Tubing", source: null },
-  { key: "pce", label: "PCE / Pressure Control Equipment", source: null },
+  { key: "e-line-cased-hole", label: "E-Line & Cased Hole Equipment" },
+  { key: "slickline", label: "Slickline Equipment" },
+  { key: "support-equipment", label: "Support Equipment" },
+  { key: "swab-rigs", label: "Swab Rigs" },
+  { key: "downhole-tooling", label: "Downhole Tooling" },
+  { key: "coiled-tubing", label: "Coiled Tubing" },
+  { key: "pce", label: "PCE / Pressure Control Equipment" },
 ];
 
-export const COMPANIES_SOURCE = "companies-for-sale";
+export const COMPANIES_KEY = "companies-for-sale";
+export const COMPANIES_LABEL = "Companies for Sale";
+
+/* every category a product can be put in (the admin form uses this) */
+export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }];
 
 /* category card photos (local copies of q-resources.com listing photos);
    a category without one shows its icon panel instead */
@@ -80,35 +105,20 @@ export const CAT_ALTS: Record<string, string> = {
   "coiled-tubing": "Coiled tubing unit in the field",
 };
 
-/* listings taken off this site (flagged in PR #1), though still on the live site */
-const HIDDEN = new Set([
-  "tooling-perforating-guns",
-  "tooling-for-sale-2-used-probe-40-arm-calipers",
-  "tooling-2-3-4-teckco-bond-tools",
-  "probe-radial-gamma-ray-ccls",
-  "probe-2-3-4-6-magnet-collar-locator-big-pipe",
-]);
+/* the starting list: published seed products, in order */
+export const SEED_PRODUCTS: Product[] = seed.products.filter((p) => p.published).sort((a, b) => a.sort - b.sort);
+/* every seed slug (for the pre-built product pages) */
+export const SEED_SLUGS: string[] = seed.products.map((p) => p.slug);
 
-export const PRODUCTS: Product[] = site.products.filter((p) => !HIDDEN.has(p.slug));
-
-const sourceSlugs = (source: string | null) =>
-  (source ? site.categories.find((c) => c.slug === source)?.products ?? [] : []).filter((slug) => !HIDDEN.has(slug));
-const bySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
-
-export const productsIn = (source: string | null) => sourceSlugs(source).map(bySlug).filter((p): p is Product => !!p);
 export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key);
-export const getProduct = (slug: string) => bySlug(slug);
 export const productUrl = (slug: string) => `/equipment/${slug}/`;
 
 /* first menu category a product belongs to */
-const primaryCat = (p: Product) => CATEGORIES.find((c) => c.source && p.categories.includes(c.source))?.key ?? "";
+const primaryCat = (p: Product) => CATEGORIES.find((c) => p.categories.includes(c.key))?.key ?? "";
 
-/* label shown on a listing row: every menu category the product is in */
-const catLabels = (p: Product) =>
-  [
-    ...(p.categories.includes(COMPANIES_SOURCE) ? ["Companies for Sale"] : []),
-    ...CATEGORIES.filter((c) => c.source && p.categories.includes(c.source)).map((c) => c.label),
-  ].join(" · ");
+/* label shown on a listing row: every category the product is in */
+export const catLabels = (p: Product) =>
+  [...(p.categories.includes(COMPANIES_KEY) ? [COMPANIES_LABEL] : []), ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => c.label)].join(" · ");
 
 /* summary lines that describe the unit (the first line repeats the type) */
 export const specLines = (p: Product) => p.summary.filter((l, i) => !(i === 0 && p.summary.length > 1 && !l.includes(":")));
@@ -119,31 +129,14 @@ export const toItem = (p: Product): Item => ({
   cat: primaryCat(p),
   catLabel: catLabels(p),
   status: p.sold ? "sold" : "available",
-  price: p.price ?? "",
-  was: p.was ?? undefined,
+  price: p.price,
+  was: p.was || undefined,
   spec: specLines(p).join(" · "),
   img: p.images[0] ?? null,
-  alt: p.title,
+  alt: altFor(p, 0),
   panel: p.title,
   url: productUrl(p.slug),
 });
-
-/* every listing, in the live site's order */
-export const ITEMS: Item[] = PRODUCTS.map(toItem);
-
-export const countFor = (key: string) => {
-  if (key === "all") return ITEMS.length;
-  const c = categoryOf(key);
-  return c ? productsIn(c.source).length : 0;
-};
-
-/* items in a menu category (by key) */
-export const itemsIn = (key: string) => {
-  if (key === "all") return ITEMS;
-  const c = categoryOf(key);
-  const slugs = new Set(sourceSlugs(c?.source ?? null));
-  return ITEMS.filter((it) => slugs.has(it.slug));
-};
 
 /* "Key: value" lines become spec rows */
 export const specPairs = (p: Product): [string, string][] =>
@@ -155,22 +148,34 @@ export const specPairs = (p: Product): [string, string][] =>
 /* the "Make Offer"-style line some listings use instead of a price */
 const offerLine = (p: Product) => p.summary.find((l) => /make offer/i.test(l))?.replace(/\*/g, "").trim();
 
-/* Featured units on the home page (the same three as before) */
-const SPOT_SLUGS = ["cased-hole-truck-2011-peterbilt-348", "cased-hole-truck-2015-kenworth-t800", "swab-rig-kenworth-2015-t800"];
+const toSpot = (p: Product): Spot => ({
+  slug: p.slug,
+  img: p.images[0] ?? "",
+  alt: altFor(p, 0),
+  badge: p.sold ? "Sold" : "Available",
+  sku: p.sku ? `SKU: ${p.sku}` : "",
+  cat: catLabels(p),
+  title: p.title,
+  sub: specLines(p)
+    .filter((l) => !l.includes(":") && !/make offer/i.test(l))
+    .slice(0, 3)
+    .join(" · "),
+  price: p.price || offerLine(p) || "",
+  url: productUrl(p.slug),
+  thumbLabel: p.title.replace(/^.*?(\d{4}\s.*)$/, "$1"),
+  specs: specPairs(p),
+});
 
-export const SPOTLIGHT: Spot[] = SPOT_SLUGS.map(bySlug)
-  .filter((p): p is Product => !!p)
-  .map((p) => ({
-    slug: p.slug,
-    img: p.images[0],
-    alt: p.title,
-    badge: p.sold ? "Sold" : "Available",
-    sku: p.sku ? `SKU: ${p.sku}` : "",
-    cat: catLabels(p),
-    title: p.title,
-    sub: specLines(p).filter((l) => !l.includes(":") && !/make offer/i.test(l)).slice(0, 3).join(" · "),
-    price: p.price ?? offerLine(p) ?? "",
-    url: productUrl(p.slug),
-    thumbLabel: p.title.replace(/^.*?(\d{4}\s.*)$/, "$1"),
-    specs: specPairs(p),
-  }));
+/* Everything the pages need, worked out from one product list. */
+export function buildCatalog(products: Product[]) {
+  const ITEMS = products.map(toItem);
+  const inCategory = (key: string) => products.filter((p) => p.categories.includes(key));
+  const countFor = (key: string) => (key === "all" ? ITEMS.length : inCategory(key).length);
+  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(toItem));
+  const getProduct = (slug: string) => products.find((p) => p.slug === slug);
+  /* home-page featured units: the products marked "featured" that have a photo */
+  const SPOTLIGHT = products.filter((p) => p.featured && p.images.length).map(toSpot);
+  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT };
+}
+
+export type Catalog = ReturnType<typeof buildCatalog>;

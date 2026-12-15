@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import PageHead from "@/components/PageHead";
-import ProductView from "@/components/ProductView";
-import { PRODUCTS, getProduct } from "@/lib/data";
+import { ProductScreen } from "@/components/ProductView";
+import { SEED_SLUGS } from "@/lib/data";
+import seed from "@/public/api/seed.json";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/* Pages for the starting listings are pre-built; listings added later in
+   the admin panel open through /equipment-view/ (see public/.htaccess). */
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+  return SEED_SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProduct((await params).slug);
+  const slug = (await params).slug;
+  const p = seed.products.find((x) => x.slug === slug);
   return { title: `${p?.title ?? "Equipment"} — Quantum Resource Facilius` };
 }
 
 export default async function ProductPage({ params }: Props) {
-  const p = getProduct((await params).slug);
-  if (!p) notFound();
-  return (
-    <main>
-      <PageHead title={p.title} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/equipment/${p.slug}/`, label: p.title }]} />
-      <ProductView p={p} />
-    </main>
-  );
+  return <ProductScreen slug={(await params).slug} />;
 }

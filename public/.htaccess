@@ -2,3 +2,13 @@
 <IfModule mod_headers.c>
     Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate"
 </IfModule>
+
+# CMS: a listing added in the admin panel after the last build has no
+# pre-built page, so /equipment/<slug>/ falls back to the page that loads
+# any listing from the CMS by its address.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^equipment/([^/]+)/?$ /equipment-view/index.html [L]
+</IfModule>

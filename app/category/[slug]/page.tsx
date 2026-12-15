@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Listing from "@/components/Listing";
 import PageHead from "@/components/PageHead";
-import { CATEGORIES, categoryOf, itemsIn } from "@/lib/data";
+import { CATEGORIES, categoryOf } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,7 +25,7 @@ export default async function CategoryPage({ params }: Props) {
       <PageHead title={c.label} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/category/${c.key}/`, label: c.label }]} />
       <section className="block list-page">
         <div className="wrap">
-          <Listing items={itemsIn(c.key)} />
+          <Listing scope={c.key} />
         </div>
       </section>
     </main>

@@ -1,0 +1,330 @@
+<?php
+/* Shared code for the CMS API: database, JSON replies, admin session.
+   Works with MySQL (GoDaddy cPanel) and, for local testing, SQLite. */
+
+declare(strict_types=1);
+
+const CATEGORY_KEYS = [
+  'e-line-cased-hole', 'slickline', 'support-equipment', 'swab-rigs',
+  'downhole-tooling', 'coiled-tubing', 'pce', 'companies-for-sale',
+];
+
+/* any unexpected error: a short JSON message, the details only in the server log */
+set_exception_handler(function (Throwable $e) {
+  error_log("Q CMS: " . $e->getMessage());
+  $missing = $e instanceof PDOException && preg_match("/no such table|42S02|doesn.t exist/i", $e->getMessage());
+  if (!headers_sent()) reply(["error" => $missing ? "The CMS is not set up yet (open /api/install.php)." : "Server error. Please try again."], $missing ? 503 : 500);
+});
+
+/* text shortened to a length (mbstring is not on every host) */
+function cut(string $s, int $start, int $len): string {
+  return function_exists("mb_substr") ? mb_substr($s, $start, $len) : substr($s, $start, $len);
+}
+
+/* ---------- replies ---------- */
+
+function reply($data, int $status = 200): void {
+  http_response_code($status);
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  header('X-Content-Type-Options: nosniff');
+  echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
+function fail(string $message, int $status = 400): void {
+  reply(['error' => $message], $status);
+}
+
+function method(): string {
+  return $_SERVER['REQUEST_METHOD'] ?? 'GET';
+}
+
+function body(): array {
+  $raw = file_get_contents('php://input') ?: '';
+  $data = json_decode($raw, true);
+  return is_array($data) ? $data : [];
+}
+
+/* ---------- database ---------- */
+
+function config(): array {
+  static $cfg = null;
+  if ($cfg === null) {
+    $file = __DIR__ . '/config.php';
+    if (!is_file($file)) fail('The CMS is not configured yet (api/config.php is missing).', 503);
+    $cfg = require $file;
+  }
+  return $cfg;
+}
+
+function db(): PDO {
+  static $pdo = null;
+  if ($pdo === null) {
+    $c = config();
+    try {
+      $pdo = new PDO($c['dsn'], $c['user'] ?? null, $c['pass'] ?? null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+      ]);
+    } catch (Throwable $e) {
+      fail('Could not connect to the database.', 503);
+    }
+  }
+  return $pdo;
+}
+
+function is_sqlite(): bool {
+  return db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+}
+
+function now(): string {
+  return gmdate('Y-m-d H:i:s');
+}
+
+/* ---------- products ---------- */
+
+function list_of($v): array {
+  if (is_string($v)) $v = preg_split('/\r\n|\r|\n/', $v);
+  if (!is_array($v)) return [];
+  $out = [];
+  foreach ($v as $line) {
+    $line = trim((string) $line);
+    if ($line !== '') $out[] = cut($line, 0, 2000);
+  }
+  return $out;
+}
+
+function product_out(array $r): array {
+  return [
+    'id' => (int) $r['id'],
+    'slug' => $r['slug'],
+    'title' => $r['title'],
+    'sku' => $r['sku'],
+    'price' => $r['price'],
+    'was' => $r['was'],
+    'sold' => (bool) $r['sold'],
+    'published' => (bool) $r['published'],
+    'featured' => (bool) $r['featured'],
+    'categories' => json_decode($r['categories'], true) ?: [],
+    'summary' => json_decode($r['summary'], true) ?: [],
+    'description' => json_decode($r['description'], true) ?: [],
+    'description_html' => (string) ($r['description_html'] ?? ''),
+    'meta_title' => (string) ($r['meta_title'] ?? ''),
+    'meta_description' => (string) ($r['meta_description'] ?? ''),
+    'seo' => seo_out(json_decode((string) ($r['seo'] ?? ''), true)),
+    'tags' => json_decode($r['tags'], true) ?: [],
+    'images' => json_decode($r['images'], true) ?: [],
+    'image_alts' => json_decode((string) ($r['image_alts'] ?? ''), true) ?: [],
+    'sort' => (int) $r['sort'],
+    'updated_at' => $r['updated_at'],
+  ];
+}
+
+function slugify(string $s): string {
+  $s = strtolower(trim($s));
+  $s = preg_replace('/[^a-z0-9]+/', '-', $s) ?? '';
+  $s = trim($s, '-');
+  return $s === '' ? 'item' : substr($s, 0, 80);
+}
+
+/* The address the admin typed (or the title), made into a URL part. */
+function clean_slug(string $s): string {
+  return slugify(preg_replace('#^.*/equipment/#', '', $s) ?? $s);
+}
+
+function slug_taken(string $slug, ?int $exceptId = null): bool {
+  $q = db()->prepare('SELECT id FROM products WHERE slug = ?');
+  $q->execute([$slug]);
+  $id = $q->fetchColumn();
+  return $id !== false && ($exceptId === null || (int) $id !== $exceptId);
+}
+
+/* Columns added after the first release: added to an existing database the
+   first time the admin panel is used. */
+function migrate(): void {
+  $pdo = db();
+  $cols = [];
+  if (is_sqlite()) {
+    foreach ($pdo->query('PRAGMA table_info(products)')->fetchAll() as $c) $cols[] = $c['name'];
+    $text = 'TEXT';
+  } else {
+    foreach ($pdo->query('SHOW COLUMNS FROM products')->fetchAll() as $c) $cols[] = $c['Field'];
+    $text = 'MEDIUMTEXT';
+  }
+  $add = [
+    'description_html' => "$text NULL",
+    'meta_title' => "VARCHAR(255) NOT NULL DEFAULT ''",
+    'meta_description' => "VARCHAR(600) NOT NULL DEFAULT ''",
+    'image_alts' => "$text NULL",
+    'seo' => "$text NULL",
+  ];
+  foreach ($add as $name => $type) {
+    if (!in_array($name, $cols, true)) $pdo->exec("ALTER TABLE products ADD COLUMN $name $type");
+  }
+}
+
+function unique_slug(string $base, ?int $exceptId = null): string {
+  $slug = $base;
+  $n = 2;
+  while (true) {
+    $q = db()->prepare('SELECT id FROM products WHERE slug = ?');
+    $q->execute([$slug]);
+    $id = $q->fetchColumn();
+    if ($id === false || ($exceptId !== null && (int) $id === $exceptId)) return $slug;
+    $slug = $base . '-' . $n++;
+  }
+}
+
+/* Extra SEO settings of a product. Only used on the website when "enabled"
+   (the admin ticked "Set SEO for this product"). */
+function seo_out($s): array {
+  $s = is_array($s) ? $s : [];
+  return [
+    'enabled' => !empty($s['enabled']),
+    'focus_keyword' => (string) ($s['focus_keyword'] ?? ''),
+    'canonical' => (string) ($s['canonical'] ?? ''),
+    'og_title' => (string) ($s['og_title'] ?? ''),
+    'og_description' => (string) ($s['og_description'] ?? ''),
+    'og_image' => (string) ($s['og_image'] ?? ''),
+  ];
+}
+
+function seo_in($s, array $images): string {
+  $s = is_array($s) ? $s : [];
+  $canonical = trim((string) ($s['canonical'] ?? ''));
+  if (!preg_match('#^https?://#i', $canonical)) $canonical = '';
+  $og = trim((string) ($s['og_image'] ?? ''));
+  if (!in_array($og, $images, true)) $og = '';
+  return json_encode([
+    'enabled' => !empty($s['enabled']),
+    'focus_keyword' => cut(trim((string) ($s['focus_keyword'] ?? '')), 0, 100),
+    'canonical' => cut($canonical, 0, 500),
+    'og_title' => cut(trim((string) ($s['og_title'] ?? '')), 0, 200),
+    'og_description' => cut(trim((string) ($s['og_description'] ?? '')), 0, 500),
+    'og_image' => $og,
+  ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+}
+
+/* Rich-text description from the admin editor: only simple formatting is
+   kept (paragraphs, headings, bold/italic/underline, lists, quotes and
+   links); every other tag and every attribute except a safe link is dropped,
+   and loose < > in the text are escaped. */
+function clean_html(string $html): string {
+  $html = cut($html, 0, 100000);
+  $html = preg_replace('#<(script|style|iframe|object|embed|template|svg|math)\b.*?</\1\s*>#is', '', $html) ?? '';
+  $html = preg_replace('#<!--.*?-->#s', '', $html) ?? '';
+  $allowed = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'a'];
+  $parts = preg_split('#(<[^>]*>)#', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+  $out = '';
+  foreach ($parts as $part) {
+    if ($part === '') continue;
+    if ($part[0] !== '<') {
+      $out .= str_replace(['<', '>'], ['&lt;', '&gt;'], $part);
+      continue;
+    }
+    /* "< b >" with a space is text to a browser, not a tag */
+    if (!preg_match('#^<(/?)([a-z][a-z0-9]*)\b([^>]*)>$#i', $part, $m)) {
+      if (!preg_match('#^<[/!?a-z]#i', $part)) $out .= str_replace(['<', '>'], ['&lt;', '&gt;'], $part);
+      continue;
+    }
+    $close = $m[1] === '/';
+    $tag = strtolower($m[2]);
+    if ($tag === 'b') $tag = 'strong';
+    if ($tag === 'i') $tag = 'em';
+    if (!in_array($tag, $allowed, true)) continue;
+    if ($close) {
+      if ($tag !== 'br') $out .= "</$tag>";
+      continue;
+    }
+    if ($tag === 'a') {
+      $href = '';
+      if (preg_match('#href\s*=\s*("([^"]*)"|\x27([^\x27]*)\x27|([^\s>]+))#i', $m[3], $h)) {
+        $href = html_entity_decode($h[2] !== '' ? $h[2] : ($h[3] ?? '') . ($h[4] ?? ''), ENT_QUOTES | ENT_HTML5);
+      }
+      $href = trim($href);
+      if (!preg_match('#^(https?://|mailto:|tel:|/)#i', $href)) $href = '';
+      /* the admin chooses "same tab" or "new tab" for each link */
+      $newTab = (bool) preg_match('#\btarget\s*=\s*["\x27]?_blank\b#i', $m[3]);
+      $out .= $href === '' ? '<a>' : '<a href="' . htmlspecialchars($href, ENT_QUOTES) . '"' . ($newTab ? ' target="_blank" rel="noopener noreferrer"' : '') . '>';
+      continue;
+    }
+    $out .= $tag === 'br' ? '<br>' : "<$tag>";
+  }
+  /* an editor that was cleared leaves an empty paragraph behind */
+  return trim(preg_replace('#^(\s|<p>\s*(<br>)?\s*</p>|<br>)+$#', '', $out) ?? '');
+}
+
+/* Validates the admin's form and returns the columns to save. */
+function product_in(array $d): array {
+  $title = trim((string) ($d['title'] ?? ''));
+  if ($title === '') fail('Title is required.');
+  $cats = array_values(array_intersect(CATEGORY_KEYS, (array) ($d['categories'] ?? [])));
+  /* photos and their alt texts stay paired */
+  $images = [];
+  $alts = [];
+  $sentAlts = array_values((array) ($d['image_alts'] ?? []));
+  foreach (array_values((array) ($d['images'] ?? [])) as $i => $url) {
+    $url = trim((string) $url);
+    if (!preg_match('#^(https://|/uploads/)#', $url)) continue;
+    $images[] = $url;
+    $alts[] = cut(trim((string) ($sentAlts[$i] ?? '')), 0, 250);
+  }
+  return [
+    'title' => cut($title, 0, 250),
+    'sku' => cut(trim((string) ($d['sku'] ?? '')), 0, 100),
+    'price' => cut(trim((string) ($d['price'] ?? '')), 0, 100),
+    'was' => cut(trim((string) ($d['was'] ?? '')), 0, 100),
+    'sold' => empty($d['sold']) ? 0 : 1,
+    'published' => empty($d['published']) ? 0 : 1,
+    'featured' => empty($d['featured']) ? 0 : 1,
+    'categories' => json_encode($cats),
+    'summary' => json_encode(list_of($d['summary'] ?? []), JSON_UNESCAPED_UNICODE),
+    'description' => json_encode(list_of($d['description'] ?? []), JSON_UNESCAPED_UNICODE),
+    'description_html' => clean_html((string) ($d['description_html'] ?? '')),
+    'meta_title' => cut(trim((string) ($d['meta_title'] ?? '')), 0, 200),
+    'meta_description' => cut(trim((string) ($d['meta_description'] ?? '')), 0, 500),
+    'seo' => seo_in($d['seo'] ?? [], $images),
+    'tags' => json_encode(list_of($d['tags'] ?? []), JSON_UNESCAPED_UNICODE),
+    'images' => json_encode($images, JSON_UNESCAPED_SLASHES),
+    'image_alts' => json_encode($alts, JSON_UNESCAPED_UNICODE),
+  ];
+}
+
+/* ---------- admin session ---------- */
+
+function start_session(): void {
+  if (session_status() === PHP_SESSION_ACTIVE) return;
+  $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+  session_name('qcms');
+  session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+  session_start();
+}
+
+function csrf_token(): string {
+  start_session();
+  if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+  return $_SESSION['csrf'];
+}
+
+/* Every admin endpoint calls this: a logged-in admin, and for changes a
+   matching X-CSRF header. */
+function require_admin(): array {
+  start_session();
+  if (empty($_SESSION['admin_id'])) fail('Please log in.', 401);
+  if (time() - ($_SESSION['seen'] ?? 0) > 8 * 3600) {
+    session_destroy();
+    fail('Your session expired. Please log in again.', 401);
+  }
+  $_SESSION['seen'] = time();
+  if (method() !== 'GET') {
+    $sent = $_SERVER['HTTP_X_CSRF'] ?? '';
+    if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) fail('Security check failed. Reload the page.', 403);
+  }
+  return ['id' => (int) $_SESSION['admin_id'], 'username' => $_SESSION['admin_name'] ?? ''];
+}
+
+function client_ip(): string {
+  return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64);
+}

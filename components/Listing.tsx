@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { CATEGORIES, countFor, itemsIn, type Item } from "@/lib/data";
+import { CATEGORIES, type Item } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
 import { rvClass, useReveal } from "./ui";
 import { sized } from "@/lib/img";
@@ -57,9 +58,12 @@ const STATUSES: { key: Status; label: string }[] = [
 ];
 
 /* A full list of listings with status + search filters (and a category
-   filter on All Equipment). An empty list renders nothing. */
-export default function Listing({ items, withCategory = false }: { items: Item[]; withCategory?: boolean }) {
+   filter on All Equipment). scope: "all", a category key, or
+   "companies-for-sale". An empty list renders nothing. */
+export default function Listing({ scope, withCategory = false }: { scope: string; withCategory?: boolean }) {
   const { t, catLabel } = useSite();
+  const { itemsIn, countFor } = useCatalog();
+  const items = itemsIn(scope);
   const [cat, setCat] = useState("all");
   const [status, setStatus] = useState<Status>("all");
   const [q, setQ] = useState("");
@@ -77,7 +81,7 @@ export default function Listing({ items, withCategory = false }: { items: Item[]
       if (needle && !`${it.t} ${it.catLabel} ${it.spec} ${it.price}`.toLowerCase().includes(needle)) return false;
       return true;
     });
-  }, [items, cat, status, q]);
+  }, [items, itemsIn, cat, status, q]);
 
   if (items.length === 0) return null;
   const renderKey = `${cat}|${status}|${q}`;

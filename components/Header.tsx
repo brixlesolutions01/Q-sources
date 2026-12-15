@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, CONTACT_PHONE, LOGIN_URL, countFor } from "@/lib/data";
+import { CATEGORIES, CONTACT_PHONE, LOGIN_URL } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
 import { LinkedInIcon, PhoneIcon } from "./icons";
@@ -89,6 +90,7 @@ function LangSwitcher() {
 
 export function Header() {
   const { t, catLabel, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
+  const { countFor } = useCatalog();
   const router = useRouter();
   const pathname = usePathname();
 

@@ -44,6 +44,11 @@
   --grey-870: #2E3034;
   --grey-900: #2B2F34;
 
+  /* admin panel: delete buttons and error messages */
+  --danger: #B3261E;
+  --danger-tint: #FBEAE9;
+  --success: #2E7D32;
+
   /* RGB channels, for see-through versions: rgba(var(--x-rgb), alpha) */
   --matte-rgb: 28, 29, 32;
   --matte-3-rgb: 16, 17, 20;

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, ITEMS, countFor } from "@/lib/data";
+import { CATEGORIES } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { IntentLink } from "./ui";
@@ -14,6 +15,7 @@ import { IntentLink } from "./ui";
    swipe only. Right-to-left pages keep the CSS transform loop instead. */
 function Ticker() {
   const { t, catLabel, goCategory, langReady } = useSite();
+  const { countFor } = useCatalog();
   const tickerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [jsScroll, setJsScroll] = useState(false);
@@ -116,6 +118,7 @@ function Ticker() {
 
 export default function Hero() {
   const { t } = useSite();
+  const { ITEMS } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   /* background video: muted autoplay; reduced motion keeps the still poster */

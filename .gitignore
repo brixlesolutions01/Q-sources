@@ -3,3 +3,7 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# CMS: real database settings and local test data
+public/api/config.php
+.local/
