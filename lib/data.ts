@@ -67,7 +67,7 @@ export const LIVE_SITE = "https://www.q-resources.com";
 export const CONTACT_EMAIL = "QuantumResource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
 /* the menu's Login opens the admin panel (CMS) */
-export const LOGIN_URL = "/admin/";
+export const LOGIN_URL = "/login/";
 
 /* The Categories menu, in order. "All Equipment" and "Companies for Sale"
    have their own pages and are not in this list. */

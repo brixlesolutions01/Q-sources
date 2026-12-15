@@ -907,8 +907,63 @@
   @media (hover:none),(max-width:900px){.ab-window{background-attachment:scroll}}
 
   /* contact page */
-  .contact-page{padding-top:48px}
-  .contact-page .contact-left>p{margin:0 0 22px}
+  .contact-page{padding-top:64px}
+  .contact-page .contact-grid{align-items:stretch}
+  .contact-page .contact-left>p{margin:14px 0 0;max-width:52ch}
+  .ct-cards{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+  .ct-hero{background:var(--white);color:var(--matte);border-bottom:1px solid var(--grey-250)}
+  .ct-hero-inner{padding-top:56px;padding-bottom:56px}
+  .ct-hero h1{font-size:clamp(2.4rem,5vw,4rem);color:var(--matte);margin:12px 0 12px}
+  .ct-hero p{margin:0;max-width:62ch;font-size:1.1rem;line-height:1.6;color:var(--ink-soft)}
+  .ct-hero .ct-cards{flex-direction:row;flex-wrap:wrap;margin-top:30px}
+  .ct-hero .ct-card{flex:1 1 260px;background:var(--white);border-color:var(--grey-250);color:var(--matte)}
+  .ct-hero a.ct-card:hover{background:var(--white);border-color:var(--orange)}
+  .ct-hero .ct-txt span{color:var(--matte)}
+  .ct-hero .ct-txt b{color:var(--grey-600)}
+  .ct-card{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--matte-2);border:1px solid var(--grey-800);color:var(--white);text-decoration:none;font-style:normal;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+  a.ct-card:hover{border-color:var(--orange);background:var(--grey-900);transform:translateX(4px)}
+  .ct-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(var(--orange-rgb),.14)}
+  .ct-ic svg{width:21px;height:21px;fill:var(--orange)}
+  .ct-txt{display:flex;flex-direction:column;gap:2px;min-width:0;font-style:normal}
+  .ct-txt b{font-family:var(--font-m);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-500);font-weight:600}
+  .ct-txt span{font-size:1.06rem;font-weight:700;color:var(--white);overflow-wrap:break-word}
+  .contact-page .contact-points{margin-top:34px}
+  .ct-formbox{background:var(--matte-2);border:1px solid var(--grey-800);border-top:4px solid var(--orange);padding:30px 30px 8px}
+  .ct-formbox h3{margin:0;font-family:var(--font-d);font-size:clamp(1.6rem,2.4vw,2.1rem);color:var(--white);line-height:1.1}
+  .ct-formbox>p{margin:8px 0 20px;color:var(--grey-400);font-size:.98rem;line-height:1.55}
+  .ct-formbox .req-form{background:none;border:0;padding:0 0 22px}
+  /* Contact page: plain white look below the photo hero */
+  .ct-light .contact-sec{background:var(--white);color:var(--matte)}
+  .ct-light .contact-left h2{color:var(--matte)}
+  .ct-light .contact-left>p{color:var(--ink-soft);font-weight:500}
+  .ct-light .contact-points .cp b{color:var(--matte)}
+  .ct-light .contact-points .cp span{color:var(--grey-700)}
+  .ct-light .ct-formbox{background:var(--white);border:1px solid var(--grey-250)}
+  .ct-light .ct-formbox h3{color:var(--matte)}
+  .ct-light .ct-formbox>p{color:var(--grey-700)}
+  .ct-light .req-form label{color:var(--ink-soft)}
+  .ct-light .req-form select,.ct-light .req-form input[type="text"],.ct-light .req-form input[type="email"],.ct-light .req-form input[type="tel"],.ct-light .req-form textarea{background:var(--white);border-color:var(--grey-300);color:var(--matte)}
+  .ct-light .req-form select:focus,.ct-light .req-form input:focus,.ct-light .req-form textarea:focus{border-color:var(--orange)}
+  .ct-light .req-form .fine{color:var(--grey-600)}
+  .ct-light .req-form .sent{color:var(--matte)}
+  .ct-light .req-form .sent a{color:var(--orange-deep)}
+  .ct-light .faq-sec{background:var(--white);border-top:1px solid var(--grey-250);color:var(--matte)}
+  .ct-light .faq-side h2{color:var(--matte)}
+  .ct-light .faq-side p{color:var(--grey-700)}
+  .ct-light .faq-item{background:var(--white);border:1px solid var(--grey-250)}
+  .ct-light .faq-item:hover{background:var(--grey-50)}
+  .ct-light .faq-item button{color:var(--matte)}
+  .ct-light .faq-item button:hover{color:var(--orange-deep)}
+  .ct-light .faq-a{color:var(--grey-700)}
+  .ct-light .faq-a a{color:var(--orange-deep)}
+  @media (max-width:760px){
+    .contact-page{padding-top:44px}
+    .ct-hero-inner{padding-top:36px;padding-bottom:36px}
+    .ct-formbox{padding:22px 16px 4px}
+    .ct-formbox .req-form{padding:0 0 18px}
+    .ct-card{padding:14px 14px;gap:12px}
+    .ct-txt span{font-size:.94rem}
+  }
   .contact-info{display:flex;flex-direction:column;gap:6px;margin-top:16px;font-style:normal;color:var(--grey-250);font-weight:600;font-size:1.05rem}
   .contact-info a{color:var(--orange);text-decoration:none;font-weight:700}
   .contact-info a:hover{color:var(--orange-hot)}
@@ -941,7 +996,12 @@
   .adm-center{display:flex;align-items:center;justify-content:center;padding:24px}
   .adm-card{background:var(--white);border-top:5px solid var(--orange);box-shadow:0 18px 40px rgba(var(--matte-rgb),.14);padding:28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;margin:0 auto}
   .adm-card h1{font-size:1.8rem}
-  .adm-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:1.3rem;text-transform:uppercase;letter-spacing:.02em}
+  /* same logo and name as the website header, plus an "Admin" label */
+  .adm-brand{display:flex;align-items:center;gap:12px;font-family:var(--font-d);text-transform:uppercase}
+  .adm-logo{width:44px;height:44px;flex:none;display:block;object-fit:contain;background:var(--white);border:2px solid var(--orange);border-radius:10px;padding:2px}
+  .adm-bname{display:flex;flex-direction:column;font-size:1.02rem;letter-spacing:.04em;line-height:1.1;white-space:nowrap}
+  .adm-login-title{margin:22px 0 4px;font-family:var(--font-d);font-size:1.6rem;text-transform:uppercase;color:var(--matte)}
+  .adm-tagpill{font-family:var(--font-m);font-size:.7rem;letter-spacing:.1em;background:var(--orange);color:var(--matte);padding:4px 8px;border-radius:4px}
   .adm-top{position:sticky;top:0;z-index:10;background:var(--matte-3);color:var(--white);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px;flex-wrap:wrap;border-bottom:3px solid var(--orange)}
   .adm-topnav{display:flex;gap:6px;flex-wrap:wrap}
   .adm-topnav a,.adm-topnav button{color:var(--grey-250);background:none;border:1px solid rgba(var(--paper-rgb),.22);font:inherit;font-size:.88rem;font-weight:600;padding:7px 12px;cursor:pointer;text-decoration:none}

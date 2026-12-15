@@ -9,7 +9,12 @@ import { ConfirmProvider, useConfirm } from "./Dialog";
 
 /* ============ Admin panel: log in, then manage the products ============ */
 
-export default function AdminApp() {
+/* Two addresses: /login/ shows the log-in screen, /admin/ the panel.
+   Logged in on /login/ goes to /admin/; logged out on /admin/ goes to /login/. */
+export const LOGIN_PATH = "/login/";
+export const PANEL_PATH = "/admin/";
+
+export default function AdminApp({ page }: { page: "login" | "panel" }) {
   const [admin, setAdmin] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [setupError, setSetupError] = useState("");
@@ -22,12 +27,18 @@ export default function AdminApp() {
       .finally(() => setChecking(false));
   }, []);
 
+  useEffect(() => {
+    if (checking || setupError) return;
+    if (page === "login" && admin) window.location.replace(PANEL_PATH);
+    if (page === "panel" && !admin) window.location.replace(LOGIN_PATH);
+  }, [checking, setupError, admin, page]);
+
   if (checking) return <div className="adm-shell" />;
   if (setupError && !admin)
     return (
       <div className="adm-shell adm-center">
         <div className="adm-card">
-          <h1>Admin</h1>
+          <h1>Log in</h1>
           <p className="adm-err">{setupError}</p>
           <p>
             If the CMS has not been set up yet, open <a href="/api/install.php">/api/install.php</a>.
@@ -35,7 +46,8 @@ export default function AdminApp() {
         </div>
       </div>
     );
-  if (!admin) return <Login onIn={setAdmin} />;
+  if (page === "login") return admin ? <div className="adm-shell" /> : <Login onIn={() => window.location.assign(PANEL_PATH)} />;
+  if (!admin) return <div className="adm-shell" />;
   return (
     <ConfirmProvider>
       <Dashboard admin={admin} onOut={() => setAdmin(null)} />
@@ -69,9 +81,13 @@ function Login({ onIn }: { onIn: (name: string) => void }) {
     <div className="adm-shell adm-center">
       <form className="adm-card" onSubmit={submit}>
         <div className="adm-brand">
-          <img src="/assets/images/q-resources-logo.png" alt="" width={40} height={40} />
-          <span>Q. Resources Admin</span>
+          <img className="adm-logo" src="/assets/images/q-resources-logo.png" alt="" width={44} height={44} />
+          <span className="adm-bname">
+            <span>Quantum Resource</span>
+            <span>Facilius</span>
+          </span>
         </div>
+        <h1 className="adm-login-title">Log in</h1>
         <label className="adm-field">
           <span>Email or username</span>
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" inputMode="email" required autoFocus />
@@ -217,8 +233,12 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
     <div className="adm-shell">
       <header className="adm-top">
         <div className="adm-brand">
-          <img src="/assets/images/q-resources-logo.png" alt="" width={34} height={34} />
-          <span>Q. Resources Admin</span>
+          <img className="adm-logo" src="/assets/images/q-resources-logo.png" alt="" width={44} height={44} />
+          <span className="adm-bname">
+            <span>Quantum Resource</span>
+            <span>Facilius</span>
+          </span>
+          <span className="adm-tagpill">Admin</span>
         </div>
         <nav className="adm-topnav">
           <a href="/" target="_blank" rel="noopener">
