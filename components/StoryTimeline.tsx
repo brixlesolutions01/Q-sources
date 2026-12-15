@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-type Item = { year: string; label: string; paragraphs: string[] };
+type Item = { year: string; label: string; paragraphs: string[]; image?: string; imagePos?: string };
 
 /* About → "Our Story": a top-to-bottom timeline with a straight line down
    the middle (down the left on phones). The section stays on screen while
@@ -32,6 +32,9 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
     const layout = () => {
       const v = view.current, t = track.current;
       if (!v || !t) return;
+      // pin the section just under the sticky site header, so the space above and below stays equal
+      const hdr = document.querySelector<HTMLElement>("header.site");
+      outer.current?.style.setProperty("--hdr", `${hdr ? hdr.offsetHeight : 0}px`);
       mids = Array.from(t.querySelectorAll<HTMLElement>(".tl-item")).map((el) => {
         const dot = el.querySelector<HTMLElement>(".tl-dot");
         return el.offsetTop + (dot ? dot.offsetTop + dot.offsetHeight / 2 : el.offsetHeight / 2);
@@ -45,8 +48,9 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
       raf = 0;
       const o = outer.current, t = track.current, f = fillEl.current;
       if (!o || !t || !f || !mids.length) return;
-      const total = o.offsetHeight - window.innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -o.getBoundingClientRect().top / total)) : 1;
+      const hdr = parseFloat(o.style.getPropertyValue("--hdr")) || 0;
+      const total = o.offsetHeight - (window.innerHeight - hdr);
+      const p = total > 0 ? Math.min(1, Math.max(0, (hdr - o.getBoundingClientRect().top) / total)) : 1;
       /* the last year is reached a little before the end, so it rests on screen */
       const at = Math.min(1, p / 0.85) * (n - 1);
       const lo = Math.floor(at), hi = Math.min(n - 1, lo + 1);
@@ -99,11 +103,22 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
                     i === reached ? "is-now" : "",
                   ].join(" ")}
                 >
-                  <span className="tl-ghost" aria-hidden="true">
-                    {it.year}
-                  </span>
+                  {/* beside the line: the year in large type, with its picture under it when it has one */}
+                  {it.image ? (
+                    <div className="tl-side">
+                      <span className="tl-ghost" aria-hidden="true">
+                        {it.year}
+                      </span>
+                      <img className="tl-pic" src={it.image} alt="" loading="lazy" style={{ objectPosition: it.imagePos }} />
+                    </div>
+                  ) : (
+                    <span className="tl-ghost" aria-hidden="true">
+                      {it.year}
+                    </span>
+                  )}
                   <span className="tl-dot" aria-hidden="true" />
                   <div className="tl-card">
+                    {it.image ? <img className="tl-card-pic" src={it.image} alt="" loading="lazy" style={{ objectPosition: it.imagePos }} /> : null}
                     <span className="tl-year">{it.year}</span>
                     <h3>{it.label}</h3>
                     {it.paragraphs.map((t) => (

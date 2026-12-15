@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "About — Quantum Resource Facilius"
 
 /* Content of www.q-resources.com/about/ (imported into content/site.json).
    The live page shows its story as slide pictures; here each slide is a
-   real section: About Us (hero) → founder → reviews → Our Story timeline → trust. */
+   real section: About Us (hero, with the video) → founder → reviews → Our Story timeline → trust. */
 export default function AboutPage() {
   const a = site.pages.about;
   return (
@@ -15,7 +15,8 @@ export default function AboutPage() {
       {/* 1. About Us */}
       <section className="ab-hero">
         <img className="ab-hero-bg" src={a.hero.image} alt="" />
-        <div className="wrap ab-hero-inner">
+        <div className={`wrap ab-hero-inner${a.video ? " has-video" : ""}`}>
+          <div className="ab-hero-text">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true"> / </span>
@@ -28,6 +29,13 @@ export default function AboutPage() {
             <p key={t}>{t}</p>
           ))}
           <span className="ab-tag">{a.hero.tagline}</span>
+          </div>
+          {/* the company video sits beside the text */}
+          {a.video ? (
+            <div className="about-video">
+              <iframe src={a.video} title="Quantum Resource Facilius" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -88,16 +96,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      {a.video ? (
-        <section className="block about-intro">
-          <div className="wrap about-top">
-            <div className="about-video">
-              <iframe src={a.video} title="Quantum Resource Facilius" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section className="ctaband">
         <div className="wrap row">
