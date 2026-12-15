@@ -1,0 +1,126 @@
+name: Staging SSL (Let's Encrypt)
+
+# The hosting plan has no AutoSSL, so this gets a free Let's Encrypt
+# certificate for the STAGING site only and installs it through the cPanel
+# API. It renews itself on the 1st of every month (certificates last 90 days).
+#
+# STAGING ONLY. The live domain (q-resources.com) has its own paid
+# certificate: when the site goes live, delete this workflow and the
+# CPANEL_* secrets. It must never touch the live domain.
+#
+# Secrets used: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (same as the deploy),
+# CPANEL_HOST, CPANEL_USER, CPANEL_TOKEN (a cPanel API token).
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test run (Let's Encrypt test certificate, nothing installed)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "23 4 1 * *"
+
+concurrency:
+  group: staging-ssl
+  cancel-in-progress: false
+
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    env:
+      DOMAIN: staging.q-resources.com
+      TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test || false }}
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+
+    steps:
+      - name: Only the staging domain
+        run: |
+          case "$DOMAIN" in
+            staging.*) echo "Domain: $DOMAIN (test run: $TEST)" ;;
+            *) echo "::error::This workflow is for the staging domain only."; exit 1 ;;
+          esac
+
+      - name: Install certbot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq certbot > /dev/null
+          certbot --version
+
+      - name: Write the check-file scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/le"
+          # Let's Encrypt asks for a small file at
+          # http://<domain>/.well-known/acme-challenge/<token>: it is put
+          # there over FTP, then removed again.
+          cat > "$RUNNER_TEMP/le/auth.sh" <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          f="$RUNNER_TEMP/le/$CERTBOT_TOKEN"
+          printf '%s' "$CERTBOT_VALIDATION" > "$f"
+          curl -sS --ssl-reqd --ftp-create-dirs --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            -T "$f" "ftp://$FTP_SERVER/.well-known/acme-challenge/$CERTBOT_TOKEN"
+          for i in $(seq 1 20); do
+            got="$(curl -s --max-time 10 "http://$CERTBOT_DOMAIN/.well-known/acme-challenge/$CERTBOT_TOKEN" || true)"
+            [ "$got" = "$CERTBOT_VALIDATION" ] && { echo "Check file is online."; exit 0; }
+            sleep 3
+          done
+          echo "The check file could not be opened at http://$CERTBOT_DOMAIN/.well-known/acme-challenge/"
+          exit 1
+          EOF
+          cat > "$RUNNER_TEMP/le/cleanup.sh" <<'EOF'
+          #!/usr/bin/env bash
+          curl -sS --ssl-reqd --user "$FTP_USERNAME:$FTP_PASSWORD" -o /dev/null \
+            -Q "DELE .well-known/acme-challenge/$CERTBOT_TOKEN" "ftp://$FTP_SERVER/" || true
+          EOF
+          chmod +x "$RUNNER_TEMP/le/auth.sh" "$RUNNER_TEMP/le/cleanup.sh"
+
+      - name: Get the certificate from Let's Encrypt
+        run: |
+          extra=""
+          [ "$TEST" = "true" ] && extra="--test-cert"
+          certbot certonly --non-interactive --agree-tos --register-unsafely-without-email \
+            --manual --preferred-challenges http \
+            --manual-auth-hook "$RUNNER_TEMP/le/auth.sh" \
+            --manual-cleanup-hook "$RUNNER_TEMP/le/cleanup.sh" \
+            --config-dir "$RUNNER_TEMP/le/config" --work-dir "$RUNNER_TEMP/le/work" --logs-dir "$RUNNER_TEMP/le/logs" \
+            --cert-name staging $extra -d "$DOMAIN"
+          openssl x509 -in "$RUNNER_TEMP/le/config/live/staging/cert.pem" -noout -subject -issuer -enddate
+
+      - name: Install it in cPanel
+        if: env.TEST != 'true'
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          live="$RUNNER_TEMP/le/config/live/staging"
+          resp="$(curl -sS --max-time 60 \
+            -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" \
+            --data-urlencode "domain=$DOMAIN" \
+            --data-urlencode "cert@$live/cert.pem" \
+            --data-urlencode "key@$live/privkey.pem" \
+            --data-urlencode "cabundle@$live/chain.pem" \
+            "https://$CPANEL_HOST:2083/execute/SSL/install_ssl")"
+          echo "$resp" | jq '{status, errors, messages}' || echo "cPanel did not answer with JSON."
+          [ "$(echo "$resp" | jq -r '.status' 2>/dev/null)" = "1" ] || { echo "::error::cPanel did not install the certificate."; exit 1; }
+
+      - name: Check https works
+        if: env.TEST != 'true'
+        run: |
+          for i in $(seq 1 10); do
+            if curl -sS -o /dev/null --max-time 15 "https://$DOMAIN/"; then
+              echo "https://$DOMAIN/ has a valid certificate."
+              echo | openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" 2>/dev/null | openssl x509 -noout -issuer -enddate
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::https://$DOMAIN/ still does not have a valid certificate."
+          exit 1
+
+      - name: Remove the key from this machine
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/le"
