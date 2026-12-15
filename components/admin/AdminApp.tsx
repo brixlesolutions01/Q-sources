@@ -81,7 +81,7 @@ function Login({ onIn }: { onIn: (name: string) => void }) {
     <div className="adm-shell adm-center">
       <form className="adm-card" onSubmit={submit}>
         <div className="adm-brand">
-          <img className="adm-logo" src="/assets/images/q-resources-logo.png" alt="" width={44} height={44} />
+          <img className="adm-logo" src="/assets/images/q-resources-logo.webp" alt="" width={44} height={44} />
           <span className="adm-bname">
             <span>Quantum Resource</span>
             <span>Facilius</span>
@@ -233,7 +233,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
     <div className="adm-shell">
       <header className="adm-top">
         <div className="adm-brand">
-          <img className="adm-logo" src="/assets/images/q-resources-logo.png" alt="" width={44} height={44} />
+          <img className="adm-logo" src="/assets/images/q-resources-logo.webp" alt="" width={44} height={44} />
           <span className="adm-bname">
             <span>Quantum Resource</span>
             <span>Facilius</span>

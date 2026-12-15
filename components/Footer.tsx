@@ -14,7 +14,7 @@ export default function Footer() {
         <Reveal className="cols">
           <div>
             <div className="fbrand-wrap">
-              <img className="flogo" src="/assets/images/q-resources-logo.png" alt="Quantum Resource Facilius — Q logo" width={44} height={44} loading="lazy" />
+              <img className="flogo" src="/assets/images/q-resources-logo.webp" alt="Quantum Resource Facilius — Q logo" width={44} height={44} loading="lazy" />
               <div className="fbrand">
                 Q<i>.</i> RESOURCES
               </div>

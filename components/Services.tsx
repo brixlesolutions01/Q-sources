@@ -19,7 +19,7 @@ type Service = {
 const SERVICES: Service[] = [
   {
     no: "01",
-    img: "/assets/images/slickline-service-truck.jpg",
+    img: "/assets/images/slickline-service-truck.webp",
     alt: "Slickline service truck parked outdoors — sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
     intro:
@@ -36,7 +36,7 @@ const SERVICES: Service[] = [
   },
   {
     no: "02",
-    img: "/assets/images/pumpjack-at-sunset.jpg",
+    img: "/assets/images/pumpjack-at-sunset.webp",
     alt: "Pumpjack silhouetted against an orange sunset — find your equipment with Q-Resources",
     title: "Find Your Equipment",
     intro:
@@ -54,7 +54,7 @@ const SERVICES: Service[] = [
   },
   {
     no: "03",
-    img: "/assets/images/project-management.jpg",
+    img: "/assets/images/project-management.webp",
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
     title: "Project Management",
     intro:

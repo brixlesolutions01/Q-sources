@@ -121,17 +121,21 @@ export default function Hero() {
   const { ITEMS } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  /* background video: muted autoplay; reduced motion keeps the still poster */
+  /* Load the poster with the page and start the background video afterward. */
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.muted = true;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      v.removeAttribute("autoplay");
-      v.pause();
-    } else {
+    const play = () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      v.src = "/assets/video/oilfield-hero.mp4";
       v.play().catch(() => {});
+    };
+    if (document.readyState === "complete") {
+      play();
+    } else {
+      window.addEventListener("load", play, { once: true });
     }
+    return () => window.removeEventListener("load", play);
   }, []);
 
   return (
@@ -139,17 +143,14 @@ export default function Hero() {
       <video
         ref={videoRef}
         className="hero-bg"
-        autoPlay
         muted
         loop
         playsInline
-        preload="auto"
-        poster="/assets/images/oilfield-truck-at-sunset.jpg"
+        preload="none"
+        poster="/assets/images/oilfield-truck-at-sunset.webp"
         aria-hidden="true"
         tabIndex={-1}
-      >
-        <source src="/assets/video/oilfield-hero.mp4" type="video/mp4" />
-      </video>
+      />
       <div className="hero-shade" aria-hidden="true"></div>
       <div className="wrap hero-inner">
         <div className="hero-top">

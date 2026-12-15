@@ -120,7 +120,7 @@ export function Header() {
     <header className="site">
       <div className="wrap nav">
         <Link className="brand" href="/" aria-label="Q-Resources home">
-          <img className="blogo" src="/assets/images/q-resources-logo.png" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
+          <img className="blogo" src="/assets/images/q-resources-logo.webp" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
               <span className="bl1">Quantum Resource</span> <span className="bl2">Facilius</span>
