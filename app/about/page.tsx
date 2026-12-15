@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { sized } from "@/lib/img";
 import site from "@/content/site.json";
 import StoryTimeline from "@/components/StoryTimeline";
 
@@ -96,7 +95,6 @@ export default function AboutPage() {
             <div className="about-video">
               <iframe src={a.video} title="Quantum Resource Facilius" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
             </div>
-            {a.photo ? <img className="about-photo" src={sized(a.photo, 600)} alt="" loading="lazy" /> : null}
           </div>
         </section>
       ) : null}
