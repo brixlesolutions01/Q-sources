@@ -18,6 +18,21 @@ Options -Indexes
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
+# Speed: let browsers keep files instead of downloading them on every visit.
+# /_next/static/ file names change with every build, so they can be kept for
+# a year; pictures for a week; pages are always checked for a newer version.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|webp|gif|svg|ico|mp4|woff2?)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "\.(html|txt)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
+
 # CMS: a listing added in the admin panel after the last build has no
 # pre-built page, so /equipment/<slug>/ falls back to the page that loads
 # any listing from the CMS by its address.
