@@ -62,9 +62,11 @@ switch (method()) {
       if (slug_taken($p['slug'], $id)) fail('This URL is already used by another product. Please choose another.');
     }
     $p['updated_at'] = now();
-    $set = implode(', ', array_map(fn ($c) => "$c = ?", array_keys($p)));
+    $set = implode(', ', array_map(function ($c) { return "$c = ?"; }, array_keys($p)));
     $q = $pdo->prepare("UPDATE products SET $set WHERE id = ?");
-    $q->execute([...array_values($p), $id]);
+    $values = array_values($p);
+    $values[] = $id;
+    $q->execute($values);
     reply(['product' => one($id)]);
 
   case 'DELETE':

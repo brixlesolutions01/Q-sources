@@ -49,11 +49,9 @@ if (function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w > $max || 
       imagesavealpha($dst, true);
     }
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
-    $saved = match ($ext) {
-      'jpg' => imagejpeg($dst, $dest, 85),
-      'png' => imagepng($dst, $dest, 6),
-      'webp' => imagewebp($dst, $dest, 85),
-    };
+    if ($ext === 'jpg') $saved = imagejpeg($dst, $dest, 85);
+    elseif ($ext === 'png') $saved = imagepng($dst, $dest, 6);
+    elseif ($ext === 'webp' && function_exists('imagewebp')) $saved = imagewebp($dst, $dest, 85);
   }
 }
 if (!$saved && !move_uploaded_file($f['tmp_name'], $dest)) fail('Could not save the photo.', 500);
