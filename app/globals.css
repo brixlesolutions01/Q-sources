@@ -884,7 +884,7 @@
   /* About → Our Story: top-to-bottom timeline, pinned while it plays */
   .tl-sec{background:var(--white);color:var(--matte)}
   .tl-stick{padding:76px 0}
-  .tl-pinned{height:calc(100vh + var(--steps) * 70vh)}
+  .tl-pinned{height:calc(100vh + var(--steps) * 35vh)}
   .tl-pinned .tl-stick{position:sticky;top:0;height:100vh;padding:86px 0 16px;display:flex;flex-direction:column;overflow:hidden}
   .tl-title{text-align:center;margin:0;font-family:var(--font-d);font-size:clamp(2.2rem,4vw,3.2rem);text-transform:uppercase;color:var(--matte)}
   .tl-title::after{content:"";display:block;width:56px;height:4px;margin:12px auto 0;background:var(--orange)}
