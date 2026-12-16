@@ -1744,3 +1744,6 @@
   @media (min-width:761px){.spot-sheet .ss-points{min-height:84px}}
   /* Featured (desktop): the detail card is as tall as the photo and thumbnails, never taller */
   @media (min-width:1021px){#spotlight .spot-sheet .spec-list{min-height:0;flex:1}}
+  /* top strip: "What can Q do for you?" links to Contact, bold, underline on hover */
+  a.ts-tagline{font-weight:800;text-decoration:none}
+  a.ts-tagline:hover,a.ts-tagline:focus-visible{text-decoration:underline;text-underline-offset:3px}

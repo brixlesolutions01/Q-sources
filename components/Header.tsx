@@ -16,7 +16,7 @@ export function TopStrip() {
       <div className="wrap">
         <span className="ts-left">
           Quantum Resource Facilius, LLC — <b>Used Oilfield and Wireline Equipment.</b>{" "}
-          <span className="ts-tagline">“What can Q do for you?”</span>
+          <Link className="ts-tagline" href="/contact/">“What can Q do for you?”</Link>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">
