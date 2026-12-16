@@ -20,9 +20,9 @@ const STRATEGY = [
 
 const STATS = [
   { n: "15+", label: "years of project management" },
-  { n: "20+", label: "years of oilfield equipment sales" },
-  { n: "20+", label: "years of marketing and design" },
-  { n: "20+", label: "years of manufacturing management" },
+  { n: "40+", label: "years of oilfield equipment sales" },
+  { n: "40+", label: "years of marketing and design" },
+  { n: "40+", label: "years of manufacturing management" },
 ];
 
 export function Process() {

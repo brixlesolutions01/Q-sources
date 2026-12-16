@@ -17,9 +17,9 @@
   /* ============ TOP STRIP + HEADER ============ */
   .topstrip{background:var(--matte-3);color:var(--grey-250)}
   .topstrip .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:6px;padding-bottom:6px}
-  .ts-left{font-family:var(--font-m);font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-250);min-width:0;line-height:1.5}
-  .ts-left b{color:var(--orange);font-weight:600}
-  .ts-tagline{display:inline-block;max-width:100%;text-transform:none;letter-spacing:.03em}
+  .ts-left{font-family:var(--font-m);font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--white);min-width:0;line-height:1.5}
+  .ts-left b{color:var(--white);font-weight:600}
+  .ts-tagline{display:inline-block;max-width:100%;text-transform:none;letter-spacing:.03em;color:var(--orange)}
   .ts-right{display:flex;align-items:center;gap:16px;flex:none}
   .ts-social{display:flex;align-items:center;gap:8px}
   .ts-social a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid rgba(var(--paper-rgb),.28);color:var(--grey-250);text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease}

@@ -66,7 +66,7 @@ const SERVICES: Service[] = [
       "Onsite supplier visits",
       "Onsite supplier audits",
       "Over 15 years of project management experience",
-      "Over 20 years of manufacturing management",
+      "Over 40 years of manufacturing management",
       "Experience with multiple products and technologies",
       "Vast experience with purchasing, planning, MRP, production, account payables / receivables, collections, and shipping",
       "Auditing of supplier conformance and commitment to on-time delivery",
