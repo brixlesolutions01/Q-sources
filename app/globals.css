@@ -1549,3 +1549,7 @@
   .mobile-menu .m-cats a:hover{color:var(--orange)}
   /* a service opened from the menu sits below the sticky header */
   .svc-card{scroll-margin-top:110px}
+
+  /* the hero keeps the space the category strip used to fill, so the headline
+     and the stat cards stay where they were */
+  @media (min-width:761px){.hero-inner{padding-bottom:102px}}
