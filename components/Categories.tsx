@@ -39,7 +39,7 @@ export default function Categories() {
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
     const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, href: `/category/${c.key}/`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
+      .map((c) => ({ kind: "cat" as const, href: `/all-equipment/?cat=${c.key}`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
     const prods = ITEMS.filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)
       .map((it) => ({ kind: "product" as const, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
@@ -151,7 +151,7 @@ export default function Categories() {
                     >
                       {s.kind === "cat" ? (
                         <span className="cs-thumb cs-cat-ico">
-                          <CatIcon cat={CATEGORIES.find((c) => `/category/${c.key}/` === s.href)?.key || ""} />
+                          <CatIcon cat={CATEGORIES.find((c) => `/all-equipment/?cat=${c.key}` === s.href)?.key || ""} />
                         </span>
                       ) : s.img ? (
                         <img className="cs-thumb" src={sized(s.img, 120)} alt="" loading="lazy" />
@@ -216,7 +216,7 @@ export default function Categories() {
             const img = CAT_IMGS[c.key];
             const n = countFor(c.key);
             return (
-              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={`/category/${c.key}/`}>
+              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={`/all-equipment/?cat=${c.key}`}>
                 {img ? (
                   <span className="cc-media">
                     <img src={img} alt={CAT_ALTS[c.key] || c.label} loading="lazy" />
