@@ -103,12 +103,36 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   const [status, setStatus] = useState<Status>("all");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  /* All Equipment opened from the home page search: start with that search */
+  /* All Equipment opened from the home page search (?q=) or from a category in
+     the header menu (?cat=): start with that search / category. The header sends
+     "ae-url" when it changes the address while this page is already open. */
   useEffect(() => {
     if (!sidebar) return;
     const term = new URLSearchParams(window.location.search).get("q");
     if (term) setQ(term.slice(0, 100));
+    /* the header passes the category it is opening; otherwise read the address */
+    const readCat = (e?: Event) => {
+      const sent = e instanceof CustomEvent ? String(e.detail || "") : null;
+      const key = sent ?? (new URLSearchParams(window.location.search).get("cat") || "");
+      setCat(CATEGORIES.some((c) => c.key === key) ? key : "all");
+    };
+    readCat();
+    window.addEventListener("ae-url", readCat);
+    window.addEventListener("popstate", readCat);
+    return () => {
+      window.removeEventListener("ae-url", readCat);
+      window.removeEventListener("popstate", readCat);
+    };
   }, [sidebar]);
+  /* the chosen category stays in the address, so reload and Back keep it */
+  const pickCat = (key: string) => {
+    setCat(key);
+    if (!sidebar) return;
+    const url = new URL(window.location.href);
+    if (key === "all") url.searchParams.delete("cat");
+    else url.searchParams.set("cat", key);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  };
   const searchRef = useRef<HTMLInputElement>(null);
   const [toolsRef, toolsShown] = useReveal();
   const [manRef, manShown] = useReveal();
@@ -130,7 +154,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   if (sidebar) {
     const catBtn = (key: string, label: string, n: number) => (
       <li key={key}>
-        <button type="button" aria-pressed={cat === key ? "true" : "false"} onClick={() => setCat(key)}>
+        <button type="button" aria-pressed={cat === key ? "true" : "false"} onClick={() => pickCat(key)}>
           <span>{label}</span>
           <span className="cnt">{n}</span>
         </button>

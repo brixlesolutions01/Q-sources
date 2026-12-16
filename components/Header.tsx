@@ -126,11 +126,14 @@ export function Header() {
   const allOn = here("/all-equipment/", "/equipment/", "/category/");
   const svcOn = here("/services/");
 
-  /* a category opens its own page */
+  /* a category opens All Equipment filtered to it (/all-equipment/?cat=key) */
+  const tellListing = (key = "all") => window.dispatchEvent(new CustomEvent("ae-url", { detail: key }));
   const openCategory = (key: string) => {
     setMobileOpen(false);
     setMegaOpen(false);
-    router.push(`/category/${key}/`);
+    (document.activeElement as HTMLElement | null)?.blur();
+    router.push(`/all-equipment/?cat=${key}`);
+    tellListing(key);
   };
 
   return (
@@ -151,6 +154,7 @@ export function Header() {
               href="/all-equipment/"
               aria-current={here("/all-equipment/") ? "page" : undefined}
               aria-haspopup="true"
+              onClick={() => tellListing()}
             >
               <span>{t("nav_all")}</span> <span className="caret" aria-hidden="true"></span>
             </Link>
@@ -206,7 +210,9 @@ export function Header() {
         <details>
           <summary className={allOn ? "active" : undefined}>{t("nav_all")}</summary>
           <div className="m-cats">
-            <Link href="/all-equipment/">{t("all_equipment")}</Link>
+            <Link href="/all-equipment/" onClick={() => tellListing()}>
+              {t("all_equipment")}
+            </Link>
             {CATEGORIES.map((c) => (
               <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
                 {catLabel(c.key)} ({countFor(c.key)})
