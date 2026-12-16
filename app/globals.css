@@ -1570,3 +1570,12 @@
     .hero-meta b{font-size:1.9rem}
     .hero-meta span{font-size:.66rem}
   }
+
+/* ============ Hero: exactly one screen tall below the header, on every screen ============ */
+  .hero{min-height:calc(100svh - var(--hero-top,117px))}
+  @media (min-width:761px){
+    /* the headline group sits in the middle of the free space, the stat
+       cards along the bottom */
+    .hero-top{margin-top:auto;margin-bottom:auto;top:0;padding:24px 0}
+  }
+  @media (max-width:760px){.hero-inner{padding-bottom:24px}}

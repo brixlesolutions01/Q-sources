@@ -10,6 +10,25 @@ export default function Hero() {
   const { t } = useSite();
   const { ITEMS } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  /* The hero fills the screen below the header on every screen size: it
+     measures where it starts (top strip + header) and the CSS takes the rest
+     of the window height (100svh minus that). */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const fit = () => el.style.setProperty("--hero-top", `${Math.round(el.getBoundingClientRect().top + window.scrollY)}px`);
+    fit();
+    window.addEventListener("resize", fit);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    const header = document.querySelector("header.site");
+    if (ro && header) ro.observe(header);
+    return () => {
+      window.removeEventListener("resize", fit);
+      ro?.disconnect();
+    };
+  }, []);
 
   /* Load the poster with the page and start the background video afterward. */
   useEffect(() => {
@@ -29,7 +48,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="hero">
+    <section className="hero" ref={heroRef}>
       <video
         ref={videoRef}
         className="hero-bg"
