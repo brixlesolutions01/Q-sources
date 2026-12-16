@@ -1726,3 +1726,10 @@
   @media (max-width:1020px){.svc-cta{margin-top:var(--sec-y)}}
   /* Home contact section in the Contact page design: heading in the form box sits above the form */
   .ct-formbox>h3+.req-form{margin-top:20px}
+  /* How a deal works: light section like the other light sections; the step cards stay dark */
+  .process{background:var(--paper);color:var(--matte)}
+  .process .deal-head h2{color:var(--matte)}
+  .process .deal-head p{color:var(--ink-soft);font-weight:500}
+  /* Why work with Q?: same background and card colour as the FAQ section */
+  .about-v2{background:var(--matte-3)}
+  .about-v2 .strategy,.about-v2 .stat-card{background:var(--matte-2)}
