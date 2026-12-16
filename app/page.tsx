@@ -14,7 +14,7 @@ export default function Home() {
       <Categories />
       <Yard />
       <Spotlight />
-      <Services />
+      <Services compact />
       <Process />
       <WhyQ />
       <Faq />
