@@ -1352,9 +1352,10 @@
   .ct-light .ct-formbox .dd-btn,.ct-light .ct-formbox .dd-list{background:var(--matte-2)}
 
   /* About: the call to action between the dark reviews and the white timeline */
-  .ab-cta{background:var(--matte-2);color:var(--white);padding:76px 0}
+  .ab-cta{background:var(--orange);color:var(--white);padding:76px 0}
   .ab-cta h2{color:var(--white)}
-  .ab-cta .btn-o{min-height:52px;padding:0 30px}
+  .ab-cta .btn-o{min-height:52px;padding:0 30px;background:var(--matte);color:var(--white)}
+  .ab-cta .btn-o:hover{background:var(--matte-3);color:var(--white)}
   @media (max-width:760px){.ab-cta{padding:56px 0}}
 
   /* About video: the play button sits inside the Q of the poster */
