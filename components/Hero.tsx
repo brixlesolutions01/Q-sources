@@ -4,12 +4,31 @@ import { useEffect, useRef } from "react";
 import { CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink } from "./ui";
+import { IntentLink, scrollToId } from "./ui";
 
 export default function Hero() {
   const { t } = useSite();
   const { ITEMS } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  /* The hero fills the screen below the header on every screen size: it
+     measures where it starts (top strip + header) and the CSS takes the rest
+     of the window height (100svh minus that). */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const fit = () => el.style.setProperty("--hero-top", `${Math.round(el.getBoundingClientRect().top + window.scrollY)}px`);
+    fit();
+    window.addEventListener("resize", fit);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    const header = document.querySelector("header.site");
+    if (ro && header) ro.observe(header);
+    return () => {
+      window.removeEventListener("resize", fit);
+      ro?.disconnect();
+    };
+  }, []);
 
   /* Load the poster with the page and start the background video afterward. */
   useEffect(() => {
@@ -29,7 +48,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="hero">
+    <section className="hero" ref={heroRef}>
       <video
         ref={videoRef}
         className="hero-bg"
@@ -52,7 +71,7 @@ export default function Hero() {
           </h1>
           <p className="hero-sub">{t("hero_sub")}</p>
           <div className="hero-ctas">
-            <a className="hcta solid" href="#yard">
+            <a className="hcta solid" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
               {t("hero_cta1")}
             </a>
             <IntentLink className="hcta" intent="Buy equipment">

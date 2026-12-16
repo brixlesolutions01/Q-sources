@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite, type FormState } from "./SiteContext";
-import { IntentLink, Reveal } from "./ui";
+import { scrollToId, IntentLink, Reveal } from "./ui";
 import Dropdown from "./Dropdown";
 
 const INTENTS = ["Buy equipment", "Sell equipment", "Project management"];
@@ -173,7 +173,7 @@ export function CtaBand() {
           <IntentLink className="btn-o" intent="Sell equipment">
             Sell your equipment
           </IntentLink>
-          <a className="btn-w" href="#yard">
+          <a className="btn-w" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
             Browse inventory
           </a>
         </div>
