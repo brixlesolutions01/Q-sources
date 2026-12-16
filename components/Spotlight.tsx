@@ -88,9 +88,17 @@ export default function Spotlight() {
           <div className="spot-sheet">
             <span className="ss-cat">{s.cat}</span>
             <h3>{s.title}</h3>
-            <p className="ss-sub" title={s.sub}>
-              {s.sub}
-            </p>
+            {/* the listing's own short detail lines (not the "Label: value" ones shown below), up to three */}
+            <ul className="ss-points">
+              {s.sub
+                .split(" · ")
+                /* short lines only, so every point shows in full without "…" */
+                .filter((l) => l && l.length <= 80 && !/^[^:]{1,30}:\s/.test(l))
+                .slice(0, 3)
+                .map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+            </ul>
             <dl className="spec-list">
               {s.specs.map(([k, v]) => (
                 <div key={k}>

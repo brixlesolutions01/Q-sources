@@ -1736,3 +1736,9 @@
   /* the short lines beside section headings start and end on the left (the block stays on the right) */
   .deal-head p,.why-head p{text-align:left}
   [dir="rtl"] .deal-head p,[dir="rtl"] .why-head p{text-align:right}
+  /* Featured: the listing's detail lines as short points instead of one cut-off line */
+  .spot-sheet .ss-points{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .spot-sheet .ss-points li{position:relative;padding-left:16px;color:var(--grey-850);font-weight:600;font-size:.9rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .spot-sheet .ss-points li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--orange)}
+  /* room for three points on every unit, so the section keeps one height while sliding */
+  @media (min-width:761px){.spot-sheet .ss-points{min-height:84px}}
