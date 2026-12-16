@@ -1235,3 +1235,15 @@
   @media (min-width:1021px){
     .spot-media{height:clamp(300px,26vw,380px);min-height:0;flex:none}
   }
+
+  /* request form dropdowns: stay inside their column on every browser
+     (Safari sizes a select to its longest option), same look everywhere */
+  .req-form .frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .req-form .field{min-width:0}
+  .req-form select{-webkit-appearance:none;-moz-appearance:none;appearance:none;min-width:0;max-width:100%;padding-right:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--grey-400) 50%),linear-gradient(135deg,var(--grey-400) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .req-form select:focus{background-image:linear-gradient(45deg,transparent 50%,var(--orange) 50%),linear-gradient(135deg,var(--orange) 50%,transparent 50%)}
+  .req-form select::-ms-expand{display:none}
+  .req-form select option{background:var(--matte-3);color:var(--paper)}
+  @media (max-width:760px){.req-form .frow{grid-template-columns:minmax(0,1fr)}}
