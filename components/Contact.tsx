@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite, type FormState } from "./SiteContext";
-import { scrollToId, IntentLink, Reveal } from "./ui";
+import { Reveal } from "./ui";
 import Dropdown from "./Dropdown";
 
 const INTENTS = ["Buy equipment", "Sell equipment", "Project management"];
@@ -156,28 +156,6 @@ export function Contact() {
           <RequestForm />
         </Reveal>
       </div>
-    </section>
-  );
-}
-
-export function CtaBand() {
-  return (
-    <section className="ctaband">
-      <Reveal className="wrap row">
-        <h2>
-          What can Q do
-          <br />{" "}
-          <span>for you?</span>
-        </h2>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <IntentLink className="btn-o" intent="Sell equipment">
-            Sell your equipment
-          </IntentLink>
-          <a className="btn-w" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
-            Browse inventory
-          </a>
-        </div>
-      </Reveal>
     </section>
   );
 }

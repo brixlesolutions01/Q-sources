@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSite } from "./SiteContext";
-import { IntentLink, Reveal } from "./ui";
+import { IntentLink, Reveal, scrollToId } from "./ui";
 
 type Service = {
   id: string;
@@ -199,11 +199,22 @@ export default function Services({ compact = false }: { compact?: boolean }) {
         </Reveal>
 
         {compact ? (
-          <div className="service-previews">
-            {SERVICES.map((service) => (
-              <ServicePreview key={service.id} service={service} />
-            ))}
-          </div>
+          <>
+            <div className="service-previews">
+              {SERVICES.map((service) => (
+                <ServicePreview key={service.id} service={service} />
+              ))}
+            </div>
+            {/* the closing question, as one card under the three services */}
+            <Reveal className="svc-cta">
+              <h2>
+                <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
+              </h2>
+              <Link className="btn-o" href="/contact/" onClick={(e) => scrollToId(e, "contact")}>
+                Contact us
+              </Link>
+            </Reveal>
+          </>
         ) : (
           SERVICES.map((s) => <ServiceCard key={s.no} s={s} />)
         )}

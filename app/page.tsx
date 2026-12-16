@@ -1,6 +1,6 @@
 import { Process, WhyQ } from "@/components/About";
 import Categories from "@/components/Categories";
-import { Contact, CtaBand } from "@/components/Contact";
+import { Contact } from "@/components/Contact";
 import Faq from "@/components/Faq";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
@@ -19,7 +19,6 @@ export default function Home() {
       <WhyQ />
       <Faq />
       <Contact />
-      <CtaBand />
     </main>
   );
 }
