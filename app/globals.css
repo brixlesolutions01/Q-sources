@@ -1724,3 +1724,5 @@
   /* Home services: the card has the same space above and below it as the section has above its heading */
   .svc-cta{margin-top:76px}
   @media (max-width:1020px){.svc-cta{margin-top:var(--sec-y)}}
+  /* Home contact section in the Contact page design: heading in the form box sits above the form */
+  .ct-formbox>h3+.req-form{margin-top:20px}

@@ -126,7 +126,9 @@ export function Contact() {
   const { t } = useSite();
 
   return (
-    <section className="block contact-sec" id="contact">
+    /* same design as the Contact page: light section, form in a dark box */
+    <div className="ct-light">
+    <section className="block contact-sec contact-page" id="contact">
       <div className="wrap">
         <Reveal className="contact-grid">
           <div className="contact-left">
@@ -153,9 +155,13 @@ export function Contact() {
               </div>
             </div>
           </div>
-          <RequestForm />
+          <div className="ct-formbox">
+            <h3>Send a request</h3>
+            <RequestForm />
+          </div>
         </Reveal>
       </div>
     </section>
+    </div>
   );
 }
