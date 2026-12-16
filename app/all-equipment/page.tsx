@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "All Equipment — Quantum Resource F
 export default function AllEquipmentPage() {
   return (
     <main>
-      <EquipmentHero />
       <section className="block list-page">
         <div className="wrap">
+          <EquipmentHero />
           <Listing scope="all" sidebar />
         </div>
       </section>
