@@ -1247,3 +1247,19 @@
   .req-form select::-ms-expand{display:none}
   .req-form select option{background:var(--matte-3);color:var(--paper)}
   @media (max-width:760px){.req-form .frow{grid-template-columns:minmax(0,1fr)}}
+
+  /* request form dropdown: our own list that opens under the field */
+  .dd{position:relative;min-width:0}
+  .dd-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px 0 12px;background:var(--matte-3);border:1px solid var(--grey-800);border-radius:4px;color:var(--paper);font-family:var(--font-b);font-size:.95rem;font-weight:600;text-align:left;cursor:pointer;outline:none}
+  .dd-btn:hover{border-color:var(--grey-600)}
+  .dd-btn:focus-visible,.dd.open .dd-btn{border-color:var(--orange)}
+  .dd-val{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dd-arrow{flex:none;width:8px;height:8px;border-right:2px solid var(--grey-400);border-bottom:2px solid var(--grey-400);transform:translateY(-2px) rotate(45deg);transition:transform .18s ease,border-color .18s ease}
+  .dd.open .dd-arrow{border-color:var(--orange);transform:translateY(2px) rotate(-135deg)}
+  .dd-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--matte-3);border:1px solid var(--grey-800);border-radius:6px;box-shadow:0 18px 36px rgba(var(--black-rgb),.45);max-height:280px;overflow-y:auto;animation:ddIn .14s ease}
+  .dd-list li{padding:10px 12px;border-radius:4px;color:var(--grey-100);font-family:var(--font-b);font-size:.93rem;font-weight:600;line-height:1.35;cursor:pointer}
+  .dd-list li.on{background:rgba(var(--orange-rgb),.14);color:var(--white)}
+  .dd-list li[aria-selected="true"]{color:var(--orange)}
+  @keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.dd-list{animation:none}}
+  .ct-light .ct-formbox .dd-btn,.ct-light .ct-formbox .dd-list{background:var(--matte-2)}

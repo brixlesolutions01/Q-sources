@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite, type FormState } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
+import Dropdown from "./Dropdown";
 
 const INTENTS = ["Buy equipment", "Sell equipment", "Project management"];
 
@@ -54,21 +55,23 @@ export function RequestForm() {
       <div className="frow">
         <div className="field">
           <label htmlFor="fIntent">{t("f_intent")}</label>
-          <select id="fIntent" name="intent" value={form.intent} onChange={(e) => setForm({ intent: e.target.value })}>
-            {INTENTS.map((i) => (
-              <option key={i}>{i}</option>
-            ))}
-          </select>
+          <Dropdown
+            id="fIntent"
+            name="intent"
+            value={form.intent}
+            options={INTENTS.map((i) => ({ value: i, label: i }))}
+            onChange={(v) => setForm({ intent: v })}
+          />
         </div>
         <div className="field">
           <label htmlFor="fCategory">{t("lbl_category")}</label>
-          <select id="fCategory" name="category" value={form.category} onChange={(e) => setForm({ category: e.target.value })}>
-            {CATEGORIES.map((c) => (
-              <option key={c.key} value={c.label}>
-                {catLabel(c.key)}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            id="fCategory"
+            name="category"
+            value={form.category}
+            options={CATEGORIES.map((c) => ({ value: c.label, label: catLabel(c.key) }))}
+            onChange={(v) => setForm({ category: v })}
+          />
         </div>
       </div>
       <div className="field">
