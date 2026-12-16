@@ -1456,7 +1456,8 @@
   #yard .yt-view button svg{fill:currentColor}
   #yard .yt-view button:hover{color:var(--white)}
   #yard .yt-view button[aria-pressed="true"]{background:var(--orange);color:var(--matte)}
-  #yard .yard-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+  /* four across, about the size of the category cards above (same 16px gap) */
+  #yard .yard-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
   /* list view: no category line and no hover details */
   #yard .yard-list .mcat,#yard .yard-list .mdetail,#yard .yard-grid .mcat{display:none}
   @media (max-width:1020px){
@@ -1477,7 +1478,15 @@
     #yard .yard-list .mrow .mright{grid-area:right;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;text-align:left;padding:0;margin:0}
   }
   @media (max-width:560px){
-    #yard .yard-grid{grid-template-columns:1fr}
+    /* phones: two across like the category cards, with a compact card */
+    #yard .yard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #yard .yard-grid .pc-body{padding:10px 10px 12px}
+    #yard .yard-grid .pcard h3{font-size:.86rem;line-height:1.25}
+    #yard .yard-grid .pc-spec{display:none}
+    #yard .yard-grid .pc-foot{flex-wrap:wrap;gap:4px;padding-top:8px}
+    #yard .yard-grid .mprice{font-size:.9rem}
+    #yard .yard-grid .mgo{font-size:.78rem}
+    #yard .yard-grid .pc-media .pill{top:6px;left:6px;font-size:.6rem}
     #yard .yard-list{padding:0 10px}
     #yard .yard-list .mrow{grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:12px 0}
     #yard .yard-list .mrow .mthumb,#yard .yard-list .mrow .thumb-panel{width:96px;height:68px}

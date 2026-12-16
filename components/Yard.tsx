@@ -7,8 +7,8 @@ import { ListingCard, ListingRow } from "./Listing";
 import { useSite } from "./SiteContext";
 import { Reveal, rvClass, useReveal } from "./ui";
 
-/* the home page shows six listings; "View all" opens All Equipment */
-const PAGE_SIZE = 6;
+/* the home page shows eight listings; "View all" opens All Equipment */
+const PAGE_SIZE = 8;
 
 export default function Yard() {
   const { t, lang } = useSite();
