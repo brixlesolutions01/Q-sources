@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./colors.css";
+import "./fonts.css";
 import "./globals.css";
+import { preload } from "react-dom";
 import { CatalogProvider } from "@/components/CatalogContext";
 import SiteChrome from "@/components/SiteChrome";
 import { SiteProvider } from "@/components/SiteContext";
@@ -47,17 +49,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  /* the two fonts every page shows first (headings, text); the rest load as needed */
+  preload("/fonts/anton-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
+  preload("/fonts/manrope-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <CatalogProvider>
           <SiteProvider>

@@ -1,8 +1,4 @@
-  :root{
-    --font-d:"Anton",Impact,sans-serif;
-    --font-b:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --font-m:"IBM Plex Mono",ui-monospace,monospace;
-  }
+  /* typefaces live in app/fonts.css (--font-d, --font-b, --font-m) */
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){
@@ -313,7 +309,7 @@
   .step:nth-child(2){margin-top:28px}
   .step:nth-child(3){margin-top:56px}
   .step:nth-child(4){margin-top:84px}
-  .step .pno{display:block;font-family:"Unbounded",sans-serif;font-weight:700;font-size:2.6rem;line-height:1;color:var(--orange)}
+  .step .pno{display:block;font-family:var(--font-d);font-weight:700;font-size:2.6rem;line-height:1;color:var(--orange)}
   .step h3{font-family:var(--font-b);font-weight:800;text-transform:none;letter-spacing:0;font-size:1.4rem;color:var(--white);margin-top:14px}
   .step p{margin:8px 0 0;color:var(--white);font-size:.93rem;font-weight:500;line-height:1.5}
 
@@ -866,7 +862,7 @@
   .quote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   .quote-grid blockquote{margin:0;background:var(--matte-2);border-top:4px solid var(--orange);padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
   .quote-grid p{margin:0;color:var(--grey-100);line-height:1.6}
-  .quote-grid .qm{font-family:Georgia,"Times New Roman",serif;font-size:1.9em;line-height:0;vertical-align:-.32em;color:var(--orange);margin:0 2px}
+  .quote-grid .qm{font-family:var(--font-d);font-size:1.9em;line-height:0;vertical-align:-.32em;color:var(--orange);margin:0 2px}
   .quote-grid cite{margin-top:auto;font-style:normal;font-family:var(--font-m);font-size:.95rem;font-weight:600;letter-spacing:.06em;line-height:1.45;text-transform:uppercase;color:var(--orange)}
   .about-gallery{background:var(--storm-pale)}
   .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
