@@ -1602,7 +1602,7 @@
   visibility: hidden;
   opacity: 0;
   transform: translateY(72px);
-  transition: transform .75s ease-in-out, opacity .65s ease-in-out, visibility .75s;
+  transition: transform .6s ease-in-out, opacity .52s ease-in-out, visibility .6s;
 }
 .service-caption p { margin: 0; line-height: 1.5; }
 .service-caption ul {
@@ -1707,3 +1707,17 @@
     .svc-cta{margin-top:30px;padding:26px 22px;flex-direction:column;align-items:flex-start}
     .svc-cta .btn-o{width:100%}
   }
+
+/* ============ Equal space above and below every section (desktop) ============ */
+  @media (min-width:1021px){
+    section.block,section.block.spotlight,section.block.cats-sec,section.block#yard,section.block#services{padding-top:76px;padding-bottom:76px}
+    section.block.list-page{padding-bottom:76px}
+    .page-head{padding-top:44px;padding-bottom:44px}
+  }
+  /* the last card in a section adds no extra space under it */
+  .faq-list .faq-item:last-child,.svc-card:last-child{margin-bottom:0}
+  @media (max-width:1020px){.page-head{padding-top:32px;padding-bottom:32px}}
+  @media (max-width:560px){.page-head{padding-top:28px;padding-bottom:28px}}
+  /* product lists (All Equipment, category pages, Companies for Sale): same space above as below */
+  section.block.list-page{padding-top:76px;padding-bottom:76px}
+  @media (max-width:1020px){section.block.list-page{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}}
