@@ -1228,3 +1228,10 @@
   .adm-checks li.ok{color:var(--grey-800)}
   .adm-checks li.ok span{color:var(--success);font-weight:700}
   @media (max-width:900px){.adm-seo-body{grid-template-columns:1fr}}
+
+  /* Featured: one fixed frame for every unit, the photo cropped to fill it */
+  .spot-media img.spot-photo{object-fit:cover;object-position:center}
+  .spot-sheet .ss-sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0}
+  @media (min-width:1021px){
+    .spot-media{height:clamp(300px,26vw,380px);min-height:0;flex:none}
+  }

@@ -42,7 +42,8 @@ export default function Spotlight() {
                 if (Math.abs(dx) > 42) stepBy(dx < 0 ? 1 : -1);
               }}
             >
-              <img src={s.img} alt={s.alt} />
+              {/* every unit in the same fixed frame; the photo is cropped to fill it */}
+              <img className="spot-photo" src={s.img} alt={s.alt} />
               <span className={`pill spot-badge ${s.badge === "Available" ? "avail" : "sold"}`}>{s.badge}</span>
               <span className="spot-sku">{s.sku}</span>
               <button type="button" className="spot-nav prev" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
@@ -69,7 +70,9 @@ export default function Spotlight() {
           <div className="spot-sheet">
             <span className="ss-cat">{s.cat}</span>
             <h3>{s.title}</h3>
-            <p className="ss-sub">{s.sub}</p>
+            <p className="ss-sub" title={s.sub}>
+              {s.sub}
+            </p>
             <dl className="spec-list">
               {s.specs.map(([k, v]) => (
                 <div key={k}>

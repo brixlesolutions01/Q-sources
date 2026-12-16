@@ -10,11 +10,36 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M7.5 8h3M7.5 12h3M7.5 16h3" />
     </>
   ),
+  /* slickline unit: a wire drum feeding over the mast sheave down the well */
   slickline: (
     <>
-      <circle cx="12" cy="10" r="6.5" />
-      <circle cx="12" cy="10" r="2" />
-      <path d="M5 21l3.5-4.5M19 21l-3.5-4.5M8.5 21h7" />
+      <circle cx="6.5" cy="14.5" r="4" />
+      <circle cx="6.5" cy="14.5" r="1.2" />
+      <path d="M6.5 10.5L15.4 4.6" />
+      <path d="M14 21l3-15 3 15" />
+      <circle cx="17" cy="5" r="1.7" />
+      <path d="M17 6.7v8.3" />
+      <path d="M16.2 15h1.6v3h-1.6z" />
+      <path d="M2 21h20" />
+    </>
+  ),
+  /* e-line / cased hole: cable over a sheave, down the cased well to the tool */
+  "e-line-cased-hole": (
+    <>
+      <circle cx="12" cy="5.5" r="2.5" />
+      <path d="M12 8v7.5" />
+      <path d="M10.6 15.5h2.8v4.5h-2.8z" />
+      <path d="M8 11v10M16 11v10" />
+      <path d="M4.5 11h15" />
+    </>
+  ),
+  /* support equipment: a toolbox */
+  "support-equipment": (
+    <>
+      <path d="M3 9h18v10H3z" />
+      <path d="M9 9V6.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V9" />
+      <path d="M3 13.5h18" />
+      <path d="M11 12.5h2v2h-2z" />
     </>
   ),
   "cased-hole": (
