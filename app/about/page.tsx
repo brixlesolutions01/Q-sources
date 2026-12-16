@@ -31,7 +31,12 @@ export default function AboutPage() {
           ))}
           </div>
           {/* the company video sits beside the text */}
-          {a.video ? <VideoFacade src={a.video} title="Quantum Resource Facilius" /> : null}
+          {a.video ? <VideoFacade
+              src={a.video}
+              title="Quantum Resource Facilius"
+              poster="/assets/images/about-video-poster.webp"
+              playAt={[48.8, 42.6]}
+            /> : null}
         </div>
       </section>
 

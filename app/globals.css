@@ -1265,3 +1265,8 @@
   .ab-cta h2{color:var(--white)}
   .ab-cta .btn-o{min-height:52px;padding:0 30px}
   @media (max-width:760px){.ab-cta{padding:56px 0}}
+
+  /* About video: the play button sits inside the Q of the poster */
+  .about-video .vf-play{width:60px;height:60px;margin:-30px 0 0 -30px}
+  .about-video .vf-play svg{width:26px;height:26px}
+  @media (max-width:560px){.about-video .vf-play{width:46px;height:46px;margin:-23px 0 0 -23px}.about-video .vf-play svg{width:20px;height:20px}}

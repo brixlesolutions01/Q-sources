@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const YT = "https://www.youtube-nocookie.com";
 
@@ -13,7 +13,19 @@ const YT = "https://www.youtube-nocookie.com";
      pauses the video through YouTube's player messages.
    - Paused or finished, our own picture and play button cover the player,
      so YouTube's pause and end screens stay hidden. */
-export default function VideoFacade({ src, title }: { src: string; title: string }) {
+/* poster: our own cleaned-up still (else YouTube's thumbnail);
+   playAt: where the play button sits on it, in % from left and top */
+export default function VideoFacade({
+  src,
+  title,
+  poster,
+  playAt,
+}: {
+  src: string;
+  title: string;
+  poster?: string;
+  playAt?: [number, number];
+}) {
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -94,8 +106,12 @@ export default function VideoFacade({ src, title }: { src: string; title: string
         <button type="button" className="vf-shield" onClick={pause} aria-label={`Pause video: ${title}`} />
       ) : (
         <button type="button" className="vf-poster" onClick={play} aria-label={`Play video: ${title}`}>
-          <img src={`https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" loading="lazy" />
-          <span className="vf-play" aria-hidden="true">
+          <img src={poster || `https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" loading="lazy" />
+          <span
+            className="vf-play"
+            aria-hidden="true"
+            style={playAt ? ({ left: `${playAt[0]}%`, top: `${playAt[1]}%` } as CSSProperties) : undefined}
+          >
             <svg viewBox="0 0 24 24" width="30" height="30">
               <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
             </svg>
