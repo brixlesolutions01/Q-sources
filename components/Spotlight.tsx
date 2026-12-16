@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal } from "./ui";
 import { sized } from "@/lib/img";
 
 /* Featured units: photo + detail sheet. Desktop picks a unit from the
@@ -58,16 +58,16 @@ export default function Spotlight() {
               <img className="spot-photo" src={s.img} alt={s.alt} />
               <span className={`pill spot-badge ${s.badge === "Available" ? "avail" : "sold"}`}>{s.badge}</span>
               <span className="spot-sku">{s.sku}</span>
-              <button type="button" className="spot-nav prev" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
-                ←
+              <button type="button" className="spot-nav prev arrow-btn" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
+                <Arrow dir="left" />
               </button>
-              <button type="button" className="spot-nav next" aria-label="Next featured unit" onClick={() => stepBy(1)}>
-                →
+              <button type="button" className="spot-nav next arrow-btn" aria-label="Next featured unit" onClick={() => stepBy(1)}>
+                <Arrow />
               </button>
             </div>
             <div className={`spot-under${SPOTLIGHT.length > 3 ? " is-slider" : ""}`}>
-              <button type="button" className="st-arrow prev" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
-                ←
+              <button type="button" className="st-arrow prev arrow-btn" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
+                <Arrow dir="left" />
               </button>
               <div className="spot-dots" ref={dotsRef} role="group" aria-label="Choose featured unit">
                 {SPOTLIGHT.map((u, i) => (
@@ -77,8 +77,8 @@ export default function Spotlight() {
                   </button>
                 ))}
               </div>
-              <button type="button" className="st-arrow next" aria-label="Next featured unit" onClick={() => stepBy(1)}>
-                →
+              <button type="button" className="st-arrow next arrow-btn" aria-label="Next featured unit" onClick={() => stepBy(1)}>
+                <Arrow />
               </button>
               <span className="spot-count">
                 {idx + 1} / {SPOTLIGHT.length}

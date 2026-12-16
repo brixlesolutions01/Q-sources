@@ -7,7 +7,7 @@ import PageHead from "./PageHead";
 import { sized } from "@/lib/img";
 import { cleanHtml } from "@/lib/sanitize";
 import { useSite } from "./SiteContext";
-import { IntentLink } from "./ui";
+import { Arrow, IntentLink } from "./ui";
 
 /* "Key: value" summary lines become spec rows; other lines stay as text. */
 function SummaryLines({ lines }: { lines: string[] }) {
@@ -127,14 +127,14 @@ export default function ProductView({ p }: { p: Product }) {
               <>
                 <button
                   type="button"
-                  className="spot-nav prev pd-nav"
+                  className="spot-nav prev pd-nav arrow-btn"
                   aria-label="Previous photo"
                   onClick={() => setIdx((i) => (i - 1 + p.images.length) % p.images.length)}
                 >
-                  ←
+                  <Arrow dir="left" />
                 </button>
-                <button type="button" className="spot-nav next pd-nav" aria-label="Next photo" onClick={() => setIdx((i) => (i + 1) % p.images.length)}>
-                  →
+                <button type="button" className="spot-nav next pd-nav arrow-btn" aria-label="Next photo" onClick={() => setIdx((i) => (i + 1) % p.images.length)}>
+                  <Arrow />
                 </button>
                 <span className="pd-count">
                   {idx + 1} / {p.images.length}

@@ -87,3 +87,19 @@ export function T({ k }: { k: string }) {
   const { t } = useSite();
   return <>{t(k)}</>;
 }
+
+/* The site's arrow: used in every round orange prev/next button */
+export function Arrow({ dir = "right" }: { dir?: "left" | "right" }) {
+  return (
+    <svg className="arrow-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d={dir === "left" ? "M19 12H6M11 6l-6 6 6 6" : "M5 12h13M13 6l6 6-6 6"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

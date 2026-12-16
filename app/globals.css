@@ -1416,26 +1416,36 @@
     .ccard .cc-name{font-size:.92rem}
   }
 
-/* ============ Home search: one simple field under the hero ============ */
-  .hs-band{padding:56px 0 0}
-  .hs-band+.cats-sec.block{padding-top:56px}
-  .home-search{position:relative;display:flex;align-items:center;background:var(--white);border:1px solid var(--grey-200);border-radius:999px;box-shadow:0 10px 30px rgba(var(--matte-rgb),.08);transition:border-color .18s ease,box-shadow .18s ease}
-  .home-search:hover,.home-search:focus-within{border-color:var(--orange)}
-  .home-search .hs-icon{flex:none;margin-left:22px;color:var(--grey-600)}
-  .home-search input{flex:1;min-width:0;height:58px;padding:0 12px;border:0;background:transparent;color:var(--matte);font:inherit;font-size:1.02rem;font-weight:500;outline:none}
-  .home-search input::placeholder{color:var(--grey-600)}
-  .home-search button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:7px;border:0;border-radius:50%;background:var(--orange);color:var(--matte);cursor:pointer;transition:background .18s ease,transform .18s ease}
-  .home-search button:hover{background:var(--orange-hot);transform:translateX(2px)}
-  @media (max-width:1020px){
-    .hs-band{padding-top:var(--sec-y)}
-    .hs-band+.cats-sec.block{padding-top:var(--sec-y)}
+/* ============ Browse by Category: search icon that slides open, arrows beside the cards ============ */
+  .cats-sec .sec-head{align-items:center}
+  .cat-search{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .cat-search .cs-form{display:flex;align-items:center;width:0;opacity:0;overflow:hidden;background:var(--white);border:1px solid transparent;transition:width .45s cubic-bezier(.22,.61,.36,1),opacity .3s ease,border-color .2s ease;pointer-events:none}
+  .cat-search.open .cs-form{width:min(420px,calc(100vw - 120px));opacity:1;border-color:var(--grey-200);pointer-events:auto}
+  .cat-search.open .cs-form:hover,.cat-search.open .cs-form:focus-within{border-color:var(--orange)}
+  .cat-search input{flex:1;min-width:0;height:50px;padding:0 6px 0 20px;border:0;background:transparent;color:var(--matte);font:inherit;font-size:1rem;font-weight:500;outline:none}
+  .cat-search input::placeholder{color:var(--grey-600)}
+  .cat-search .cs-go{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:6px;border:0;border-radius:50%;background:var(--orange);color:var(--matte);cursor:pointer;transition:background .18s ease}
+  .cat-search .cs-go:hover{background:var(--orange-hot)}
+  .cat-search .cs-toggle{flex:none;display:grid;place-items:center;width:50px;height:50px;border:2px solid var(--matte);background:transparent;color:var(--matte);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+  .cat-search .cs-toggle:hover,.cat-search.open .cs-toggle{background:var(--orange);border-color:var(--orange)}
+  @media (prefers-reduced-motion:reduce){.cat-search .cs-form{transition:none}}
+  .cat-slider{position:relative}
+  .cat-side{position:absolute;top:calc(50% - 6px);z-index:3;transform:translateY(-50%);display:grid;place-items:center;width:46px;height:46px;border:0;background:var(--matte);color:var(--white);font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 8px 20px rgba(var(--matte-rgb),.25);transition:background .18s ease,color .18s ease,opacity .2s ease}
+  .cat-side.prev{left:-18px}
+  .cat-side.next{right:-18px}
+  .cat-side:hover:not(:disabled){background:var(--orange);color:var(--matte)}
+  .cat-side:disabled{opacity:0;pointer-events:none}
+  @media (max-width:760px){
+    .cats-sec{padding-bottom:var(--sec-y)}
+    .cat-side{display:none}
+    .cat-search .cs-toggle{width:44px;height:44px}
+    .cat-search input{height:44px;padding-left:16px}
+    .cat-search .cs-go{width:34px;height:34px}
+    /* phones: the bar slides out over the heading, leftwards from the icon */
+    .cats-sec .sec-head{position:relative;flex-wrap:nowrap}
+    .cat-search .cs-form{position:absolute;right:54px;top:50%;transform:translateY(-50%);z-index:2;box-shadow:0 8px 22px rgba(var(--matte-rgb),.12)}
+    .cat-search.open .cs-form{width:calc(100% - 54px)}
   }
-  @media (max-width:560px){
-    .home-search .hs-icon{margin-left:16px}
-    .home-search input{height:52px;font-size:.98rem}
-    .home-search button{width:40px;height:40px;margin-right:6px}
-  }
-
 /* ============ Home "See Our Inventory": category + status + grid/list switch ============ */
   #yard .yard-simple{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
   #yard .yard-simple .yt-cat{flex:0 1 320px;min-width:0}
@@ -1485,3 +1495,12 @@
     .spot-under.is-slider .st-arrow{display:grid;place-items:center;flex:none;width:34px;border:0;background:var(--matte-3);color:var(--white);font-size:1.05rem;cursor:pointer;transition:background .15s ease,color .15s ease}
     .spot-under.is-slider .st-arrow:hover{background:var(--orange);color:var(--matte)}
   }
+
+/* ============ One arrow style everywhere: round orange button, dark arrow ============ */
+  button.arrow-btn{place-items:center;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:var(--orange);color:var(--matte);font-size:0;cursor:pointer;box-shadow:0 6px 16px rgba(var(--black-rgb),.22);transition:background .18s ease,transform .18s ease,opacity .2s ease}
+  button.arrow-btn:hover:not(:disabled){background:var(--orange-hot);color:var(--matte)}
+  button.arrow-btn .arrow-ico{display:block}
+  .cat-side.arrow-btn{width:48px;height:48px}
+  .spot-nav.arrow-btn{width:46px;height:46px}
+  .spot-under.is-slider .st-arrow.arrow-btn{align-self:center;width:38px;height:38px;border-radius:50%;background:var(--orange);color:var(--matte)}
+  .spot-under.is-slider .st-arrow.arrow-btn .arrow-ico{width:18px;height:18px}
