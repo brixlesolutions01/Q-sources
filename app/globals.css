@@ -1516,3 +1516,25 @@
   /* the grid/list switch sits level with the heading */
   #yard .sec-head{align-items:center;flex-wrap:nowrap}
   #yard .sec-head .yt-view{margin-left:auto}
+
+/* ============ Category search: suggestions under the bar ============ */
+  .cat-search{position:relative}
+  .cs-suggest{position:absolute;top:calc(100% + 8px);right:60px;z-index:20;width:min(420px,calc(100vw - 120px));max-height:min(420px,60vh);overflow-y:auto;background:var(--white);border:1px solid var(--grey-200);border-top:3px solid var(--orange);box-shadow:0 18px 40px rgba(var(--matte-rgb),.18)}
+  .cs-opt{display:flex;align-items:center;gap:12px;padding:10px 14px;color:var(--matte);text-decoration:none;border-bottom:1px solid var(--grey-100)}
+  .cs-opt:last-child{border-bottom:0}
+  .cs-opt.is-active{background:var(--orange-tint)}
+  .cs-opt.is-cat+.cs-opt:not(.is-cat){border-top:1px solid var(--grey-200)}
+  .cs-thumb{flex:none;width:52px;height:38px;object-fit:cover;background:var(--storm-pale);display:grid;place-items:center}
+  .cs-cat-ico{background:var(--matte);color:var(--orange)}
+  .cs-cat-ico svg{width:22px;height:22px}
+  .cs-text{display:flex;flex-direction:column;min-width:0}
+  .cs-text b{font-weight:700;font-size:.95rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-text small{font-family:var(--font-m);font-size:.72rem;color:var(--grey-600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-opt.is-cat .cs-text small{color:var(--orange-deep);font-weight:700;letter-spacing:.04em}
+  .cs-empty{margin:0;padding:14px;font-size:.9rem;color:var(--grey-600)}
+  @media (max-width:760px){
+    .cat-search{position:static}
+    .cs-suggest{right:54px;left:auto;width:calc(100% - 54px);top:calc(50% + 30px)}
+  }
+  /* the suggestions open over the category cards below */
+  .cats-sec .sec-head{position:relative;z-index:6}

@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { CAT_ALTS, CAT_IMGS, CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { Arrow, Reveal, rvClass, useReveal } from "./ui";
+import { sized } from "@/lib/img";
 
 /* Horizontal category cards; clicking one opens that category page. Prev / next
    scroll about a page of cards and disable at the ends. On phones the
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
   const { t, catLabel } = useSite();
-  const { countFor } = useCatalog();
+  const { countFor, ITEMS } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [rvRef, shown] = useReveal();
   const [atStart, setAtStart] = useState(true);
@@ -27,9 +28,32 @@ export default function Categories() {
     setSearchOpen(open);
     if (open) setTimeout(() => searchRef.current?.focus({ preventScroll: true }), 60);
   };
-  /* search every listing: opens All Equipment with the results */
+  /* suggestions while typing: matching categories, then matching products.
+     A category opens its category page; a product opens its own page. */
+  const [active, setActive] = useState(-1);
+  const [listOpen, setListOpen] = useState(false);
+  const suggestions = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (term.length < 1) return [] as { kind: "cat" | "product"; href: string; label: string; meta: string; img?: string | null }[];
+    const words = term.split(/\s+/);
+    const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
+    const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
+      .slice(0, 3)
+      .map((c) => ({ kind: "cat" as const, href: `/category/${c.key}/`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
+    const prods = ITEMS.filter((it) => hit(`${it.t} ${it.spec}`))
+      .slice(0, 6)
+      .map((it) => ({ kind: "product" as const, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
+    return [...cats, ...prods];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, ITEMS, catLabel, countFor, t]);
+  const showList = searchOpen && listOpen && q.trim().length > 0;
+  /* Enter: the highlighted suggestion, otherwise every match on All Equipment */
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (active >= 0 && suggestions[active]) {
+      window.location.assign(suggestions[active].href);
+      return;
+    }
     const term = q.trim();
     window.location.assign(term ? `/all-equipment/?q=${encodeURIComponent(term)}` : "/all-equipment/");
   };
@@ -73,10 +97,30 @@ export default function Categories() {
                 type="search"
                 name="q"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setSearchOpen(false);
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setActive(-1);
+                  setListOpen(true);
                 }}
+                onFocus={() => setListOpen(true)}
+                onBlur={() => setTimeout(() => setListOpen(false), 160)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    if (showList) setListOpen(false);
+                    else setSearchOpen(false);
+                  } else if (e.key === "ArrowDown" && suggestions.length) {
+                    e.preventDefault();
+                    setListOpen(true);
+                    setActive((a) => (a + 1) % suggestions.length);
+                  } else if (e.key === "ArrowUp" && suggestions.length) {
+                    e.preventDefault();
+                    setActive((a) => (a <= 0 ? suggestions.length - 1 : a - 1));
+                  }
+                }}
+                role="combobox"
+                aria-expanded={showList ? "true" : "false"}
+                aria-controls="cat-suggest"
+                aria-activedescendant={active >= 0 ? `cs-opt-${active}` : undefined}
                 placeholder={t("hero_search_ph")}
                 aria-label={t("hero_search_ph")}
                 enterKeyHint="search"
@@ -89,6 +133,44 @@ export default function Categories() {
                 </svg>
               </button>
             </form>
+            {showList ? (
+              <div className="cs-suggest" id="cat-suggest" role="listbox">
+                {suggestions.length === 0 ? (
+                  <p className="cs-empty">No matches. Press Enter to search all equipment.</p>
+                ) : (
+                  suggestions.map((s, i) => (
+                    <Link
+                      key={s.href}
+                      id={`cs-opt-${i}`}
+                      role="option"
+                      aria-selected={i === active ? "true" : "false"}
+                      className={`cs-opt${i === active ? " is-active" : ""}${s.kind === "cat" ? " is-cat" : ""}`}
+                      href={s.href}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActive(i)}
+                    >
+                      {s.kind === "cat" ? (
+                        <span className="cs-thumb cs-cat-ico">
+                          <CatIcon cat={CATEGORIES.find((c) => `/category/${c.key}/` === s.href)?.key || ""} />
+                        </span>
+                      ) : s.img ? (
+                        <img className="cs-thumb" src={sized(s.img, 120)} alt="" loading="lazy" />
+                      ) : (
+                        <span className="cs-thumb" />
+                      )}
+                      <span className="cs-text">
+                        <b>{s.label}</b>
+                        <small>
+                          {s.kind === "cat" ? t("lbl_category") : ""}
+                          {s.kind === "cat" && s.meta ? " · " : ""}
+                          {s.meta}
+                        </small>
+                      </span>
+                    </Link>
+                  ))
+                )}
+              </div>
+            ) : null}
             <button type="button" className="cs-toggle" aria-label={searchOpen ? "Close search" : t("hero_search_ph")} aria-expanded={searchOpen ? "true" : "false"} onClick={toggleSearch}>
               {searchOpen ? (
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
