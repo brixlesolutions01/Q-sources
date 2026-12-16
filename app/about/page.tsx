@@ -76,6 +76,16 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* call to action, just above the timeline */}
+      <section className="ctaband ab-cta">
+        <div className="wrap row">
+          <h2>{a.ctaTitle}</h2>
+          <Link className="btn-o" href="/contact/">
+            {a.ctaButton}
+          </Link>
+        </div>
+      </section>
+
       {/* 4. Our Story: History and Story as one timeline (2005 → today) */}
       <StoryTimeline title={a.timeline.title} items={a.timeline.items} />
 
@@ -93,14 +103,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="ctaband">
-        <div className="wrap row">
-          <h2>{a.ctaTitle}</h2>
-          <Link className="btn-o" href="/contact/">
-            {a.ctaButton}
-          </Link>
-        </div>
-      </section>
     </main>
   );
 }
