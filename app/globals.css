@@ -1742,3 +1742,5 @@
   .spot-sheet .ss-points li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--orange)}
   /* room for three points on every unit, so the section keeps one height while sliding */
   @media (min-width:761px){.spot-sheet .ss-points{min-height:84px}}
+  /* Featured (desktop): the detail card is as tall as the photo and thumbnails, never taller */
+  @media (min-width:1021px){#spotlight .spot-sheet .spec-list{min-height:0;flex:1}}
