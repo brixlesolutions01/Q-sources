@@ -1538,3 +1538,14 @@
   }
   /* the suggestions open over the category cards below */
   .cats-sec .sec-head{position:relative;z-index:6}
+
+/* ============ Header: categories under All Equipment, Services menu ============ */
+  .has-drop.drop-sm{position:relative}
+  .mega.mega-sm{left:0;right:auto;width:280px;max-width:none;padding:8px 0}
+  .mega.mega-sm a{display:block;padding:12px 18px;color:var(--grey-100);text-decoration:none;font-weight:700;font-size:.95rem;border-bottom:1px solid var(--grey-870)}
+  .mega.mega-sm a:last-child{border-bottom:0}
+  .mega.mega-sm a:hover{color:var(--orange)}
+  .mobile-menu .m-cats a{display:block;padding:9px 2px 9px 14px;color:var(--grey-100);text-decoration:none;font-size:.95rem;min-height:40px}
+  .mobile-menu .m-cats a:hover{color:var(--orange)}
+  /* a service opened from the menu sits below the sticky header */
+  .svc-card{scroll-margin-top:110px}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSite } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
 
 type Service = {
+  id: string;
   no: string;
   img: string;
   alt: string;
@@ -16,8 +17,9 @@ type Service = {
   cta: string;
 };
 
-const SERVICES: Service[] = [
+export const SERVICES: Service[] = [
   {
+    id: "sell",
     no: "01",
     img: "/assets/images/slickline-service-truck.webp",
     alt: "Slickline service truck parked outdoors — sell your equipment with Q-Resources",
@@ -35,6 +37,7 @@ const SERVICES: Service[] = [
     cta: "Sell your equipment",
   },
   {
+    id: "find",
     no: "02",
     img: "/assets/images/pumpjack-at-sunset.webp",
     alt: "Pumpjack silhouetted against an orange sunset — find your equipment with Q-Resources",
@@ -53,6 +56,7 @@ const SERVICES: Service[] = [
     cta: "Find your equipment",
   },
   {
+    id: "project-management",
     no: "03",
     img: "/assets/images/project-management.webp",
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
@@ -81,8 +85,17 @@ const SERVICES: Service[] = [
 /* On phones/tablets each card is an accordion (the toggle only shows there). */
 function ServiceCard({ s }: { s: Service }) {
   const [open, setOpen] = useState(false);
+  /* opened from the Services menu (/services/#sell …): unfold that card */
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash === `#${s.id}`) setOpen(true);
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, [s.id]);
   return (
-    <Reveal as="article" className={`svc-card${open ? " open" : ""}`}>
+    <Reveal as="article" id={s.id} className={`svc-card${open ? " open" : ""}`}>
       <div className="svc-media">
         <img src={s.img} alt={s.alt} loading="lazy" />
         <span className="sno">{s.no}</span>

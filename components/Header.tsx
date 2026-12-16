@@ -7,6 +7,7 @@ import { CATEGORIES, CONTACT_PHONE, LOGIN_URL } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
+import { SERVICES } from "./Services";
 import { LinkedInIcon, PhoneIcon } from "./icons";
 
 export function TopStrip() {
@@ -98,6 +99,9 @@ export function Header() {
   useEffect(() => {
     setMegaOpen(false);
     setMobileOpen(false);
+    /* a menu link keeps focus after the click, which would keep its dropdown open */
+    const el = document.activeElement as HTMLElement | null;
+    if (el && el.closest(".navlinks")) el.blur();
   }, [pathname, setMegaOpen, setMobileOpen]);
 
   /* a click outside the Categories menu closes it */
@@ -119,7 +123,8 @@ export function Header() {
       </Link>
     );
   };
-  const catsOn = here("/category/");
+  const allOn = here("/all-equipment/", "/equipment/", "/category/");
+  const svcOn = here("/services/");
 
   /* a category opens its own page */
   const openCategory = (key: string) => {
@@ -140,21 +145,15 @@ export function Header() {
           </span>
         </Link>
         <nav className="navlinks" aria-label="Main">
-          {navLink("/all-equipment/", t("nav_all"), "/equipment/")}
           <div className="has-drop">
-            <a
-              className={`dropbtn${catsOn ? " active" : ""}`}
+            <Link
+              className={`dropbtn${allOn ? " active" : ""}`}
               href="/all-equipment/"
-              aria-expanded={megaOpen ? "true" : "false"}
+              aria-current={here("/all-equipment/") ? "page" : undefined}
               aria-haspopup="true"
-              onClick={(e) => {
-                /* the button only opens the list; touch screens toggle it */
-                e.preventDefault();
-                setMegaOpen(!megaOpen);
-              }}
             >
-              <span>{t("nav_categories")}</span> <span className="caret" aria-hidden="true"></span>
-            </a>
+              <span>{t("nav_all")}</span> <span className="caret" aria-hidden="true"></span>
+            </Link>
             <div className={`mega${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
               <div className="mega-grid">
                 {CATEGORIES.map((c) => (
@@ -164,6 +163,18 @@ export function Header() {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+          <div className="has-drop drop-sm">
+            <Link className={`dropbtn${svcOn ? " active" : ""}`} href="/services/" aria-current={svcOn ? "page" : undefined} aria-haspopup="true">
+              <span>{t("foot_services")}</span> <span className="caret" aria-hidden="true"></span>
+            </Link>
+            <div className="mega mega-sm" role="menu" aria-label="Services">
+              {SERVICES.map((s) => (
+                <Link key={s.id} role="menuitem" href={`/services/#${s.id}`}>
+                  {s.title}
+                </Link>
+              ))}
             </div>
           </div>
           {navLink("/companies-for-sale/", t("nav_companies"))}
@@ -192,14 +203,25 @@ export function Header() {
           if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
       >
-        {navLink("/all-equipment/", t("nav_all"), "/equipment/")}
         <details>
-          <summary className={catsOn ? "active" : undefined}>{t("nav_categories")}</summary>
+          <summary className={allOn ? "active" : undefined}>{t("nav_all")}</summary>
           <div className="m-cats">
+            <Link href="/all-equipment/">{t("all_equipment")}</Link>
             {CATEGORIES.map((c) => (
               <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
                 {catLabel(c.key)} ({countFor(c.key)})
               </button>
+            ))}
+          </div>
+        </details>
+        <details>
+          <summary className={svcOn ? "active" : undefined}>{t("foot_services")}</summary>
+          <div className="m-cats">
+            <Link href="/services/">{t("foot_services")}</Link>
+            {SERVICES.map((s) => (
+              <Link key={s.id} href={`/services/#${s.id}`}>
+                {s.title}
+              </Link>
             ))}
           </div>
         </details>
