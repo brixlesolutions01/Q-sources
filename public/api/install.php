@@ -93,6 +93,7 @@ if (method() === 'POST' && !admin_exists()) {
   } else {
     create_tables();
     migrate();
+    gallery_setup();
     $n = load_seed();
     $q = db()->prepare('INSERT INTO admins (username, password_hash, created_at) VALUES (?, ?, ?)');
     $q->execute([$user, password_hash($pass, PASSWORD_DEFAULT), now()]);

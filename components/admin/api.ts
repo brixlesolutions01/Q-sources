@@ -35,6 +35,26 @@ export type AdminProduct = {
   updated_at: string;
 };
 
+/* a photo or video on the gallery page */
+export type GalleryItem = {
+  id: number;
+  kind: "image" | "video";
+  /* photo or video file under /uploads/, or a YouTube link */
+  src: string;
+  /* YouTube video id when src is a YouTube link */
+  youtube: string;
+  /* cover picture for an uploaded video */
+  poster: string;
+  title: string;
+  caption: string;
+  alt: string;
+  published: boolean;
+  sort: number;
+  updated_at: string;
+};
+
+export type GalleryInput = Pick<GalleryItem, "kind" | "src" | "poster" | "title" | "caption" | "alt" | "published">;
+
 export type ProductInput = Omit<AdminProduct, "id" | "slug" | "sort" | "updated_at"> & { slug?: string };
 
 let csrf = "";
@@ -79,10 +99,17 @@ export const api = {
   update: (id: number, p: ProductInput) => call<{ product: AdminProduct }>(`products.php?id=${id}`, { method: "PUT", body: JSON.stringify(p) }),
   remove: (id: number) => call(`products.php?id=${id}`, { method: "DELETE" }),
   order: (ids: number[]) => call("products.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
-  upload: (file: File) => {
+  upload: (file: File, media: "photo" | "video" = "photo") => {
     const fd = new FormData();
     fd.append("file", file);
-    return call<{ url: string }>("upload.php", { method: "POST", body: fd });
+    return call<{ url: string }>(media === "video" ? "upload.php?media=video" : "upload.php", { method: "POST", body: fd });
+  },
+  gallery: {
+    list: () => call<{ items: GalleryItem[] }>("gallery.php"),
+    create: (g: GalleryInput) => call<{ item: GalleryItem }>("gallery.php", { method: "POST", body: JSON.stringify(g) }),
+    update: (id: number, g: GalleryInput) => call<{ item: GalleryItem }>(`gallery.php?id=${id}`, { method: "PUT", body: JSON.stringify(g) }),
+    remove: (id: number) => call(`gallery.php?id=${id}`, { method: "DELETE" }),
+    order: (ids: number[]) => call("gallery.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
   },
   password: (current: string, password: string) => call("password.php", { method: "POST", body: JSON.stringify({ current, password }) }),
 };

@@ -332,3 +332,92 @@ function require_admin(): array {
 function client_ip(): string {
   return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64);
 }
+
+/* ---------- gallery (photos and videos for the gallery page) ---------- */
+
+/* The gallery table: made on first use, so an existing CMS needs no new setup. */
+function gallery_setup(): void {
+  static $done = false;
+  if ($done) return;
+  $pdo = db();
+  if (is_sqlite()) {
+    $id = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $text = 'TEXT';
+    $tail = '';
+  } else {
+    $id = 'INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY';
+    $text = 'MEDIUMTEXT';
+    $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+  }
+  $pdo->exec("CREATE TABLE IF NOT EXISTS gallery (
+    id $id,
+    kind VARCHAR(10) NOT NULL,
+    src VARCHAR(500) NOT NULL,
+    poster VARCHAR(500) NOT NULL DEFAULT '',
+    title VARCHAR(255) NOT NULL DEFAULT '',
+    caption $text NULL,
+    alt VARCHAR(300) NOT NULL DEFAULT '',
+    published SMALLINT NOT NULL DEFAULT 1,
+    sort INT NOT NULL DEFAULT 0,
+    created_at VARCHAR(20) NOT NULL,
+    updated_at VARCHAR(20) NOT NULL
+  )$tail");
+  $done = true;
+}
+
+const UPLOAD_IMAGE_RE = '#^/uploads/\d{4}/\d{2}/[a-f0-9]+\.(jpe?g|png|webp|gif)$#i';
+const UPLOAD_VIDEO_RE = '#^/uploads/\d{4}/\d{2}/[a-f0-9]+\.(mp4|webm)$#i';
+
+/* The 11-character id of a YouTube link (watch, youtu.be, shorts, embed), or ''. */
+function youtube_id(string $url): string {
+  $url = trim($url);
+  if (preg_match('#^https?://(?:www\.|m\.)?youtube(?:-nocookie)?\.com/(?:watch\?(?:[^\s\#]*&)?v=|shorts/|embed/|live/)([A-Za-z0-9_-]{11})#', $url, $m)) return $m[1];
+  if (preg_match('#^https?://youtu\.be/([A-Za-z0-9_-]{11})#', $url, $m)) return $m[1];
+  return '';
+}
+
+function gallery_out(array $r): array {
+  $yt = $r['kind'] === 'video' ? youtube_id((string) $r['src']) : '';
+  return [
+    'id' => (int) $r['id'],
+    'kind' => $r['kind'],
+    'src' => $r['src'],
+    'youtube' => $yt,
+    'poster' => $r['poster'],
+    'title' => $r['title'],
+    'caption' => (string) ($r['caption'] ?? ''),
+    'alt' => $r['alt'],
+    'published' => (bool) $r['published'],
+    'sort' => (int) $r['sort'],
+    'updated_at' => $r['updated_at'],
+  ];
+}
+
+/* One gallery item from the admin panel, checked: only our own uploads or a
+   YouTube link can be stored, so the gallery can never point anywhere else. */
+function gallery_in(array $d): array {
+  $kind = ($d['kind'] ?? '') === 'video' ? 'video' : 'image';
+  $src = trim((string) ($d['src'] ?? ''));
+  if ($kind === 'image') {
+    if (!preg_match(UPLOAD_IMAGE_RE, $src)) fail('Please upload the photo again.');
+  } else {
+    $yt = youtube_id($src);
+    if ($yt !== '') $src = 'https://www.youtube.com/watch?v=' . $yt;
+    elseif (!preg_match(UPLOAD_VIDEO_RE, $src)) fail('Upload an MP4 or WebM video, or paste a YouTube link.');
+  }
+  $poster = trim((string) ($d['poster'] ?? ''));
+  if ($poster !== '' && ($kind !== 'video' || !preg_match(UPLOAD_IMAGE_RE, $poster))) $poster = '';
+  $clean = function ($v, int $max): string {
+    return cut(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $v)) ?? ''), 0, $max);
+  };
+  $caption = trim(strip_tags((string) ($d['caption'] ?? '')));
+  return [
+    'kind' => $kind,
+    'src' => $src,
+    'poster' => $poster,
+    'title' => $clean($d['title'] ?? '', 255),
+    'caption' => cut($caption, 0, 2000),
+    'alt' => $clean($d['alt'] ?? '', 300),
+    'published' => empty($d['published']) ? 0 : 1,
+  ];
+}

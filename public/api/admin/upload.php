@@ -1,5 +1,6 @@
 <?php
-/* Admin: upload one product photo (form field "file").
+/* Admin: upload one photo (form field "file"), or with ?media=video one
+   MP4 or WebM video for the gallery.
    Saves it under /uploads/YYYY/MM/ and returns its URL. Large photos are
    scaled down to 2000px on the long side when the server has GD. */
 
@@ -8,17 +9,30 @@ require dirname(__DIR__) . '/_lib.php';
 require_admin();
 if (method() !== 'POST') fail('Method not allowed.', 405);
 
+$video = ($_GET['media'] ?? '') === 'video';
+$what = $video ? 'video' : 'photo';
+
 $f = $_FILES['file'] ?? null;
 if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
   $tooBig = in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
-  fail($tooBig ? 'The photo is too large for the server.' : 'No photo was received.');
+  fail($tooBig ? "The $what is too large for the server." : "No $what was received.");
 }
-if ($f['size'] > 15 * 1024 * 1024) fail('The photo is larger than 15 MB.');
 
-$info = @getimagesize($f['tmp_name']);
-$types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'];
-if (!$info || !isset($types[$info[2]])) fail('Only JPG, PNG, WebP or GIF photos can be uploaded.');
-$ext = $types[$info[2]];
+if ($video) {
+  /* a video is checked by its first bytes, not by its name */
+  if ($f['size'] > 50 * 1024 * 1024) fail('The video is larger than 50 MB. Put it on YouTube and paste the link instead.');
+  $head = (string) file_get_contents($f['tmp_name'], false, null, 0, 12);
+  if (strlen($head) === 12 && substr($head, 4, 4) === 'ftyp') $ext = 'mp4';
+  elseif (substr($head, 0, 4) === "\x1A\x45\xDF\xA3") $ext = 'webm';
+  else fail('Only MP4 or WebM videos can be uploaded.');
+  $info = null;
+} else {
+  if ($f['size'] > 15 * 1024 * 1024) fail('The photo is larger than 15 MB.');
+  $info = @getimagesize($f['tmp_name']);
+  $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'];
+  if (!$info || !isset($types[$info[2]])) fail('Only JPG, PNG, WebP or GIF photos can be uploaded.');
+  $ext = $types[$info[2]];
+}
 
 $root = dirname(__DIR__, 2);
 $base = $root . '/uploads';
@@ -30,8 +44,8 @@ if (!is_dir($dir) && !mkdir($dir, 0755, true)) fail('Could not create the upload
 $guard = $base . '/.htaccess';
 if (!is_file($guard)) {
   file_put_contents($guard, <<<'HTACCESS'
-# Product photos uploaded from the admin panel.
-# Only image files can be opened here; nothing in this folder may ever run
+# Photos and videos uploaded from the admin panel.
+# Only image and video files can be opened here; nothing in this folder may ever run
 # as a script, and browsers must treat every file as the image it says it is.
 Options -Indexes -ExecCGI
 RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar .pl .py .cgi .sh
@@ -44,14 +58,16 @@ RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
 </IfModule>
 
 Require all denied
-<FilesMatch "(?i)^[a-f0-9]+\.(jpe?g|png|webp|gif)$">
+<FilesMatch "(?i)^[a-f0-9]+\.(jpe?g|png|webp|gif|mp4|webm)$">
     Require all granted
 </FilesMatch>
 
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
-    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
 </IfModule>
+AddType video/mp4 .mp4
+AddType video/webm .webm
 HTACCESS
   );
 }
@@ -60,9 +76,9 @@ $name = bin2hex(random_bytes(10)) . '.' . $ext;
 $dest = $dir . '/' . $name;
 
 $saved = false;
-[$w, $h] = $info;
+[$w, $h] = $info ?: [0, 0];
 $max = 2000;
-if (function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w > $max || $h > $max)) {
+if (!$video && function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w > $max || $h > $max)) {
   $src = @imagecreatefromstring((string) file_get_contents($f['tmp_name']));
   if ($src) {
     $scale = $max / max($w, $h);
@@ -79,7 +95,7 @@ if (function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w > $max || 
     elseif ($ext === 'webp' && function_exists('imagewebp')) $saved = imagewebp($dst, $dest, 85);
   }
 }
-if (!$saved && !move_uploaded_file($f['tmp_name'], $dest)) fail('Could not save the photo.', 500);
+if (!$saved && !move_uploaded_file($f['tmp_name'], $dest)) fail("Could not save the $what.", 500);
 @chmod($dest, 0644);
 
 reply(['url' => '/uploads/' . gmdate('Y/m') . '/' . $name], 201);

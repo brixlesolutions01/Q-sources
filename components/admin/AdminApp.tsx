@@ -6,6 +6,7 @@ import { sized } from "@/lib/img";
 import { ApiError, api, type AdminProduct, type ProductInput, type Seo } from "./api";
 import RichText, { cleanHtml } from "./RichText";
 import { ConfirmProvider, useConfirm } from "./Dialog";
+import GalleryManager from "./Gallery";
 
 /* ============ Admin panel: log in, then manage the products ============ */
 
@@ -118,6 +119,8 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [view, setView] = useState<View>({ mode: "list" });
+  /* which part of the site is being managed */
+  const [section, setSection] = useState<"products" | "gallery">("products");
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
 
@@ -254,13 +257,39 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
       </header>
 
       <main className="adm-main">
+        {view.mode !== "password" ? (
+          <nav className="adm-sections" aria-label="Manage">
+            {(
+              [
+                ["products", "Products"],
+                ["gallery", "Gallery"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                className={section === k ? "on" : ""}
+                aria-current={section === k ? "page" : undefined}
+                onClick={() => {
+                  setSection(k);
+                  setView({ mode: "list" });
+                  setError("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        ) : null}
         {notice ? <p className="adm-notice">{notice}</p> : null}
         {error ? <p className="adm-err">{error}</p> : null}
 
-        {view.mode === "edit" ? (
-          <Editor product={view.product} onCancel={() => setView({ mode: "list" })} onSaved={saved} onError={handle} />
-        ) : view.mode === "password" ? (
+        {view.mode === "password" ? (
           <PasswordForm onDone={() => setView({ mode: "list" })} onError={handle} onNotice={setNotice} />
+        ) : section === "gallery" ? (
+          <GalleryManager onError={handle} onNotice={setNotice} />
+        ) : view.mode === "edit" ? (
+          <Editor product={view.product} onCancel={() => setView({ mode: "list" })} onSaved={saved} onError={handle} />
         ) : (
           <>
             <div className="adm-bar">
