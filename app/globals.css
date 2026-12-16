@@ -1721,3 +1721,6 @@
   /* product lists (All Equipment, category pages, Companies for Sale): same space above as below */
   section.block.list-page{padding-top:76px;padding-bottom:76px}
   @media (max-width:1020px){section.block.list-page{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}}
+  /* Home services: the space under the "What can Q do for you?" card matches the space above it */
+  section.block#services:has(.svc-cta){padding-bottom:40px}
+  @media (max-width:640px){section.block#services:has(.svc-cta){padding-bottom:30px}}
