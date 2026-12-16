@@ -1367,3 +1367,31 @@
   .about-video .vf-play{width:60px;height:60px;margin:-30px 0 0 -30px}
   .about-video .vf-play svg{width:26px;height:26px}
   @media (max-width:560px){.about-video .vf-play{width:46px;height:46px;margin:-23px 0 0 -23px}.about-video .vf-play svg{width:20px;height:20px}}
+
+/* ============ Equal section spacing on tablets and phones ============
+   Desktop keeps its own spacing; from 1020px down every section has the
+   same space above and below: 60px on tablets, 48px on phones. */
+  section.block#yard{padding-top:56px}
+  section.block#services{padding-bottom:64px}
+  :root{--sec-y:60px}
+  @media (max-width:560px){:root{--sec-y:48px}}
+  @media (max-width:1020px){
+    section.block,section.block.spotlight,section.block.cats-sec,section.block#yard,section.block#services,
+    .ctaband,.ctaband.ab-cta{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
+    .ab-hero-inner,.ct-hero-inner{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
+    section.block.list-page{padding-top:32px;padding-bottom:var(--sec-y)}
+  }
+  @media (max-width:560px){
+    section.block.list-page{padding-top:28px}
+  }
+
+/* Tablets: the full menu needs about 965px, so below 1020px the header
+   uses the menu button, as on phones (no sideways scrolling). */
+  @media (max-width:1020px){
+    .navlinks{display:none}
+    .burger{display:block}
+    .mobile-menu.open{display:block}
+    /* language button sits beside the menu button, on the right */
+    header.site .lang-wrap{margin-left:auto}
+    header.site .burger{margin-left:8px}
+  }

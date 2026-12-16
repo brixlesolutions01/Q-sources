@@ -62,7 +62,7 @@ export default function Yard() {
   const catTxt = cat === "all" ? t("all_equipment") : catLabel(cat);
 
   return (
-    <section className={`block${searchOpen ? " search-open" : ""}`} id="yard" style={{ paddingTop: 56, background: "var(--storm-pale)" }}>
+    <section className={`block${searchOpen ? " search-open" : ""}`} id="yard" style={{ background: "var(--storm-pale)" }}>
       <div className="wrap">
         <Reveal className="sec-head">
           <div>

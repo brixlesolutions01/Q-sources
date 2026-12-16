@@ -119,7 +119,7 @@ function ServiceCard({ s }: { s: Service }) {
 export default function Services() {
   const { t } = useSite();
   return (
-    <section className="block" id="services" style={{ paddingBottom: 64 }}>
+    <section className="block" id="services">
       <div className="wrap">
         <Reveal className="sec-head">
           <div>
