@@ -59,6 +59,14 @@ export function Reveal({
   );
 }
 
+/* Jump to a section of the same page without putting "#id" in the address. */
+export function scrollToId(e: { preventDefault: () => void }, id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 /* Link to the request form that presets "I want to" (and optional details).
    On the home page it jumps to the form below; elsewhere it opens /contact/. */
 export function IntentLink({
@@ -75,6 +83,7 @@ export function IntentLink({
       href={href ?? (onHome ? "#contact" : "/contact/")}
       onClick={(e) => {
         presetIntent(intent, details);
+        if (onHome && !href) scrollToId(e, "contact");
         onClick?.(e);
       }}
       {...rest}

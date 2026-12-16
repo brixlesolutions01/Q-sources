@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink } from "./ui";
+import { IntentLink, scrollToId } from "./ui";
 
 export default function Hero() {
   const { t } = useSite();
@@ -52,7 +52,7 @@ export default function Hero() {
           </h1>
           <p className="hero-sub">{t("hero_sub")}</p>
           <div className="hero-ctas">
-            <a className="hcta solid" href="#yard">
+            <a className="hcta solid" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
               {t("hero_cta1")}
             </a>
             <IntentLink className="hcta" intent="Buy equipment">
