@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSite } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
@@ -10,6 +11,8 @@ type Service = {
   img: string;
   alt: string;
   title: string;
+  summary: string;
+  highlights: string[];
   intro: string;
   will: string;
   points: string[];
@@ -24,6 +27,12 @@ export const SERVICES: Service[] = [
     img: "/assets/images/slickline-service-truck.webp",
     alt: "Slickline service truck parked outdoors — sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
+    summary: "Turn idle oilfield equipment into cash. We put your listing in front of buyers and investors looking for trucks, rigs and support equipment.",
+    highlights: [
+      "List your equipment across multiple platforms",
+      "Contact potential buyers directly",
+      "Negotiate the sale price while protecting your privacy",
+    ],
     intro:
       "Let us sell your equipment and turn your assets into usable cash flow. We reach across multiple platforms to reach the right buyers and investors.",
     will: "We will:",
@@ -42,6 +51,12 @@ export const SERVICES: Service[] = [
     img: "/assets/images/pumpjack-at-sunset.webp",
     alt: "Pumpjack silhouetted against an orange sunset — find your equipment with Q-Resources",
     title: "Find Your Equipment",
+    summary: "Tell us what your next job requires. We use our industry contacts to find oilfield equipment that fits your operation, from slickline trucks to coiled tubing units.",
+    highlights: [
+      "Search listings across multiple platforms",
+      "Reach out to suppliers in our network",
+      "Keep your purchasing plans confidential",
+    ],
     intro:
       "Let us find the right equipment that you need to propel your business forward. We have deep connections in the industry to find just what you need.",
     will: "We will:",
@@ -61,6 +76,12 @@ export const SERVICES: Service[] = [
     img: "/assets/images/project-management.webp",
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
     title: "Project Management",
+    summary: "Buying equipment from another country? With over 15 years of project management experience, we represent buyers and sellers and track work at the supplier’s site.",
+    highlights: [
+      "Visit and audit supplier facilities",
+      "Check progress against delivery commitments",
+      "Provide regular reports so you can follow the project remotely",
+    ],
     intro:
       "Purchasing new equipment and concerned about managing the project remotely? Purchasing from another country but want to have quantifiable progress reporting? Let us do the work.",
     will: "We provide:",
@@ -129,7 +150,44 @@ function ServiceCard({ s }: { s: Service }) {
   );
 }
 
-export default function Services() {
+function ServicePreview({ service }: { service: Service }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <article className="service-preview" id={service.id}>
+      <div className="service-photo" onMouseLeave={() => setOpen(false)}>
+        <img src={service.img} alt={service.alt} loading="lazy" />
+        <button
+          type="button"
+          aria-label={service.title}
+          aria-controls={service.id + "-summary"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        />
+        <div className="service-caption" id={service.id + "-summary"}>
+          <p>{service.summary}</p>
+          <ul>
+            {service.highlights.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+          <div className="service-actions">
+            <IntentLink className="btn-o" intent={service.intent}>
+              {service.cta}
+            </IntentLink>
+            <Link
+              className="btn-o"
+              href={`/services/#${service.id}`}
+              aria-label={`View More about ${service.title}`}
+            >
+              View More
+            </Link>
+          </div>
+        </div>
+      </div>
+      <h3>{service.title}</h3>
+    </article>
+  );
+}
+
+export default function Services({ compact = false }: { compact?: boolean }) {
   const { t } = useSite();
   return (
     <section className="block" id="services">
@@ -140,9 +198,15 @@ export default function Services() {
           </div>
         </Reveal>
 
-        {SERVICES.map((s) => (
-          <ServiceCard key={s.no} s={s} />
-        ))}
+        {compact ? (
+          <div className="service-previews">
+            {SERVICES.map((service) => (
+              <ServicePreview key={service.id} service={service} />
+            ))}
+          </div>
+        ) : (
+          SERVICES.map((s) => <ServiceCard key={s.no} s={s} />)
+        )}
       </div>
     </section>
   );
