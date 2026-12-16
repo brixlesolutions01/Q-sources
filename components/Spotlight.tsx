@@ -65,7 +65,7 @@ export default function Spotlight() {
                 <Arrow />
               </button>
             </div>
-            <div className={`spot-under${SPOTLIGHT.length > 3 ? " is-slider" : ""}`}>
+            <div className={`spot-under${SPOTLIGHT.length > 1 ? " is-slider" : ""}`}>
               <button type="button" className="st-arrow prev arrow-btn" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
                 <Arrow dir="left" />
               </button>
