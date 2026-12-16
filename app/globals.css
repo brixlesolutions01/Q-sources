@@ -1395,3 +1395,93 @@
     header.site .lang-wrap{margin-left:auto}
     header.site .burger{margin-left:8px}
   }
+
+/* ============ Browse by Category: name and count over the picture ============ */
+  .ccard{position:relative;overflow:hidden;background:var(--matte)}
+  .ccard .cc-media{height:280px}
+  .ccard .cc-panel{justify-content:flex-start;padding-top:64px}
+  .ccard .cc-panel>span{display:none}
+  .ccard .cc-body{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:64px 46px 18px 18px;color:var(--white);
+    background:linear-gradient(to top,rgba(var(--matte-3-rgb),.94) 0%,rgba(var(--matte-3-rgb),.7) 45%,rgba(var(--matte-3-rgb),0) 100%)}
+  .ccard .cc-name{color:var(--white);font-size:1.12rem;text-shadow:0 1px 8px rgba(var(--matte-3-rgb),.5)}
+  .ccard .cc-count{color:var(--orange)}
+  .ccard .cc-arrow{z-index:2;bottom:18px;right:16px;color:rgba(var(--white-rgb),.75)}
+  .ccard:hover .cc-arrow{color:var(--orange)}
+  @media (max-width:1020px){.ccard .cc-media{height:250px}}
+  @media (max-width:760px){
+    .ccard .cc-media{height:170px}
+    .ccard .cc-panel{padding-top:34px}
+    .ccard .cc-panel svg{width:36px;height:36px}
+    .ccard .cc-body{padding:40px 10px 11px 12px}
+    .ccard .cc-name{font-size:.92rem}
+  }
+
+/* ============ Home search: one simple field under the hero ============ */
+  .hs-band{padding:56px 0 0}
+  .hs-band+.cats-sec.block{padding-top:56px}
+  .home-search{position:relative;display:flex;align-items:center;background:var(--white);border:1px solid var(--grey-200);border-radius:999px;box-shadow:0 10px 30px rgba(var(--matte-rgb),.08);transition:border-color .18s ease,box-shadow .18s ease}
+  .home-search:hover,.home-search:focus-within{border-color:var(--orange)}
+  .home-search .hs-icon{flex:none;margin-left:22px;color:var(--grey-600)}
+  .home-search input{flex:1;min-width:0;height:58px;padding:0 12px;border:0;background:transparent;color:var(--matte);font:inherit;font-size:1.02rem;font-weight:500;outline:none}
+  .home-search input::placeholder{color:var(--grey-600)}
+  .home-search button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:7px;border:0;border-radius:50%;background:var(--orange);color:var(--matte);cursor:pointer;transition:background .18s ease,transform .18s ease}
+  .home-search button:hover{background:var(--orange-hot);transform:translateX(2px)}
+  @media (max-width:1020px){
+    .hs-band{padding-top:var(--sec-y)}
+    .hs-band+.cats-sec.block{padding-top:var(--sec-y)}
+  }
+  @media (max-width:560px){
+    .home-search .hs-icon{margin-left:16px}
+    .home-search input{height:52px;font-size:.98rem}
+    .home-search button{width:40px;height:40px;margin-right:6px}
+  }
+
+/* ============ Home "See Our Inventory": category + status + grid/list switch ============ */
+  #yard .yard-simple{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  #yard .yard-simple .yt-cat{flex:0 1 320px;min-width:0}
+  #yard .yard-simple .yt-status{flex:none;width:auto}
+  #yard .yard-simple{justify-content:flex-end}
+  #yard .yt-view{display:flex;gap:4px;margin-left:auto;background:var(--matte);padding:4px}
+  #yard .yt-view button{display:grid;place-items:center;width:42px;height:42px;border:0;background:none;color:var(--grey-400);cursor:pointer;transition:background .15s ease,color .15s ease}
+  #yard .yt-view button svg{fill:currentColor}
+  #yard .yt-view button:hover{color:var(--white)}
+  #yard .yt-view button[aria-pressed="true"]{background:var(--orange);color:var(--matte)}
+  #yard .yard-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+  /* list view: no category line and no hover details */
+  #yard .yard-list .mcat,#yard .yard-list .mdetail,#yard .yard-grid .mcat{display:none}
+  @media (max-width:1020px){
+    #yard .yard-simple .yt-cat{flex:1 1 100%}
+    #yard .yard-simple .yt-status{flex:1 1 0;min-width:0;order:4}
+    #yard .yard-simple .yt-view{order:5;margin-left:0}
+    #yard .yard-simple .yt-status button{flex:1}
+    #yard .yard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    /* list view stays a list on tablets and phones: small photo left, details right */
+    #yard .yard-list{display:block;background:var(--white);border:1px solid rgba(var(--matte-rgb),.22);border-top:4px solid var(--matte);box-shadow:0 12px 30px rgba(var(--matte-rgb),.1);padding:0 14px;margin-top:16px}
+    #yard .yard-list .mrow{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-areas:"thumb main" "thumb right";column-gap:14px;row-gap:6px;align-items:start;padding:14px 0;background:none;border:0;border-bottom:1px solid rgba(var(--matte-rgb),.14);box-shadow:none;transform:none}
+    #yard .yard-list .mrow:last-child{border-bottom:0}
+    #yard .yard-list .mrow:hover{background:none;box-shadow:none;transform:none}
+    #yard .yard-list .mrow .mthumb,#yard .yard-list .mrow .thumb-panel{grid-area:thumb;width:128px;height:84px;aspect-ratio:auto}
+    #yard .yard-list .mrow .mmain{grid-area:main;padding:0;display:block}
+    #yard .yard-list .mrow h3{font-size:.98rem;margin:0 0 2px}
+    #yard .yard-list .mrow .mspec{font-size:.84rem;-webkit-line-clamp:2}
+    #yard .yard-list .mrow .mright{grid-area:right;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;text-align:left;padding:0;margin:0}
+  }
+  @media (max-width:560px){
+    #yard .yard-grid{grid-template-columns:1fr}
+    #yard .yard-list{padding:0 10px}
+    #yard .yard-list .mrow{grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:12px 0}
+    #yard .yard-list .mrow .mthumb,#yard .yard-list .mrow .thumb-panel{width:96px;height:68px}
+    #yard .yard-list .mrow h3{font-size:.92rem}
+    #yard .yard-list .mrow .mspec{display:none}
+  }
+
+/* ============ Featured: thumbnails under the photo as a slider (desktop) ============ */
+  .st-arrow{display:none}
+  @media (min-width:1021px){
+    .spot-under.is-slider{display:flex;align-items:stretch;gap:8px}
+    .spot-under.is-slider .spot-dots{display:flex;flex:1 1 auto;min-width:0;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+    .spot-under.is-slider .spot-dots::-webkit-scrollbar{display:none}
+    .spot-under.is-slider .spot-dots button{flex:0 0 calc((100% - 24px) / 3);scroll-snap-align:start}
+    .spot-under.is-slider .st-arrow{display:grid;place-items:center;flex:none;width:34px;border:0;background:var(--matte-3);color:var(--white);font-size:1.05rem;cursor:pointer;transition:background .15s ease,color .15s ease}
+    .spot-under.is-slider .st-arrow:hover{background:var(--orange);color:var(--matte)}
+  }

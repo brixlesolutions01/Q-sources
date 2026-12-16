@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
+import { sized } from "@/lib/img";
 
 /* Featured units: photo + detail sheet. Desktop picks a unit from the
    thumbnails under the photo; phones/tablets get arrows, dots and swipe. */
@@ -12,10 +13,21 @@ export default function Spotlight() {
   const { SPOTLIGHT } = useCatalog();
   const [rawIdx, setIdx] = useState(0);
   const touchX = useRef<number | null>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
   /* the admin can add or remove featured units while the page is open */
   const idx = SPOTLIGHT.length ? rawIdx % SPOTLIGHT.length : 0;
   const s = SPOTLIGHT[idx];
   const stepBy = (d: number) => setIdx((i) => (i + d + SPOTLIGHT.length) % SPOTLIGHT.length);
+  /* desktop thumbnail slider: keep the chosen unit's thumbnail in view */
+  useEffect(() => {
+    const track = dotsRef.current;
+    const btn = track?.children[idx] as HTMLElement | undefined;
+    if (!track || !btn || track.scrollWidth <= track.clientWidth) return;
+    const t = track.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    if (b.left < t.left) track.scrollBy({ left: b.left - t.left, behavior: "smooth" });
+    else if (b.right > t.right) track.scrollBy({ left: b.right - t.right, behavior: "smooth" });
+  }, [idx]);
   if (!s) return null;
 
   return (
@@ -53,15 +65,21 @@ export default function Spotlight() {
                 →
               </button>
             </div>
-            <div className="spot-under">
-              <div className="spot-dots" role="group" aria-label="Choose featured unit">
+            <div className={`spot-under${SPOTLIGHT.length > 3 ? " is-slider" : ""}`}>
+              <button type="button" className="st-arrow prev" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
+                ←
+              </button>
+              <div className="spot-dots" ref={dotsRef} role="group" aria-label="Choose featured unit">
                 {SPOTLIGHT.map((u, i) => (
                   <button key={u.title} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={u.thumbLabel} onClick={() => setIdx(i)}>
-                    <img src={u.img} alt="" loading="lazy" />
+                    <img src={sized(u.img, 400)} alt="" decoding="async" />
                     <span>{u.thumbLabel}</span>
                   </button>
                 ))}
               </div>
+              <button type="button" className="st-arrow next" aria-label="Next featured unit" onClick={() => stepBy(1)}>
+                →
+              </button>
               <span className="spot-count">
                 {idx + 1} / {SPOTLIGHT.length}
               </span>

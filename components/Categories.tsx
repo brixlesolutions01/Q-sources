@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CAT_ALTS, CAT_IMGS, CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
@@ -7,11 +8,11 @@ import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { Reveal, rvClass, useReveal } from "./ui";
 
-/* Horizontal category cards; clicking one filters the yard. Prev / next
+/* Horizontal category cards; clicking one opens that category page. Prev / next
    scroll about a page of cards and disable at the ends. On phones the
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
-  const { t, catLabel, goCategory } = useSite();
+  const { t, catLabel } = useSite();
   const { countFor } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [rvRef, shown] = useReveal();
@@ -85,7 +86,7 @@ export default function Categories() {
             const img = CAT_IMGS[c.key];
             const n = countFor(c.key);
             return (
-              <button key={c.key} type="button" className="ccard" aria-label={`See ${c.label} in inventory`} onClick={() => goCategory(c.key)}>
+              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={`/category/${c.key}/`}>
                 {img ? (
                   <span className="cc-media">
                     <img src={img} alt={CAT_ALTS[c.key] || c.label} loading="lazy" />
@@ -106,7 +107,7 @@ export default function Categories() {
                 <span className="cc-arrow" aria-hidden="true">
                   →
                 </span>
-              </button>
+              </Link>
             );
           })}
         </div>

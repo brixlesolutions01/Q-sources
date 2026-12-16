@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, CONTACT_PHONE, type Item } from "@/lib/data";
 import site from "@/content/site.json";
 import { useCatalog } from "./CatalogContext";
@@ -103,6 +103,12 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   const [status, setStatus] = useState<Status>("all");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  /* All Equipment opened from the home page search: start with that search */
+  useEffect(() => {
+    if (!sidebar) return;
+    const term = new URLSearchParams(window.location.search).get("q");
+    if (term) setQ(term.slice(0, 100));
+  }, [sidebar]);
   const searchRef = useRef<HTMLInputElement>(null);
   const [toolsRef, toolsShown] = useReveal();
   const [manRef, manShown] = useReveal();
