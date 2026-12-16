@@ -1273,6 +1273,8 @@
   .ae-side button[aria-pressed="true"] .cnt{background:var(--orange);color:var(--matte)}
   .ae-tools{display:flex;gap:12px;align-items:end}
   .ae-search{flex:1;min-width:0}
+  /* the category box starts level with the search box, below the small Search label */
+  .ae-side{margin-top:23px}
   .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin-top:14px}
   .pcard{display:flex;flex-direction:column;background:var(--white);border:1px solid rgba(var(--matte-rgb),.16);color:var(--matte);text-decoration:none;box-shadow:0 10px 26px rgba(var(--matte-rgb),.07);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:pcIn .45s ease both}
   .pcard:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 18px 36px rgba(var(--matte-rgb),.14)}
@@ -1294,7 +1296,7 @@
   @media (prefers-reduced-motion:reduce){.pcard{animation:none}}
   @media (max-width:900px){
     .ae-layout{grid-template-columns:minmax(0,1fr);gap:18px}
-    .ae-side{position:static;height:auto;min-height:0;padding:12px;min-width:0}
+    .ae-side{position:static;height:auto;min-height:0;padding:12px;min-width:0;margin-top:0}
     .ae-help{display:none}
     .ae-side h2{display:none}
     .ae-side ul{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
