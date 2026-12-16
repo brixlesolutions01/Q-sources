@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { CATEGORIES, type Item } from "@/lib/data";
+import { CATEGORIES, CONTACT_PHONE, type Item } from "@/lib/data";
+import site from "@/content/site.json";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
 import { rvClass, useReveal } from "./ui";
@@ -51,6 +52,38 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
   );
 }
 
+/* One listing as an upright card: picture on top, details under it. */
+export function ListingCard({ it, i }: { it: Item; i: number }) {
+  const { t } = useSite();
+  const statusText = it.status === "available" ? t("st_avail") : t("st_sold");
+  return (
+    <Link className="pcard" role="listitem" style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }} href={it.url}>
+      <span className="pc-media">
+        {it.img ? (
+          <img src={sized(it.img, 600)} alt={it.alt || it.t} loading="lazy" />
+        ) : (
+          <span className="pc-panel">
+            <b>{it.panel || it.t}</b>
+          </span>
+        )}
+        <span className={`pill ${it.status === "available" ? "avail" : "sold"}`}>{statusText}</span>
+      </span>
+      <span className="pc-body">
+        <span className="mcat">{it.catLabel}</span>
+        <h3>{it.t}</h3>
+        <p className="pc-spec">{it.spec}</p>
+        <span className="pc-foot">
+          <span className="mprice">
+            {it.was ? <s>{it.was}</s> : null}
+            {it.price}
+          </span>
+          <span className="mgo">View →</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 const STATUSES: { key: Status; label: string }[] = [
   { key: "all", label: "st_all" },
   { key: "available", label: "st_avail" },
@@ -59,8 +92,10 @@ const STATUSES: { key: Status; label: string }[] = [
 
 /* A full list of listings with status + search filters (and a category
    filter on All Equipment). scope: "all", a category key, or
-   "companies-for-sale". An empty list renders nothing. */
-export default function Listing({ scope, withCategory = false }: { scope: string; withCategory?: boolean }) {
+   "companies-for-sale". An empty list renders nothing.
+   sidebar: categories as a list on the left and the listings as upright
+   cards on the right (All Equipment). */
+export default function Listing({ scope, withCategory = false, sidebar = false }: { scope: string; withCategory?: boolean; sidebar?: boolean }) {
   const { t, catLabel } = useSite();
   const { itemsIn, countFor } = useCatalog();
   const items = itemsIn(scope);
@@ -85,6 +120,60 @@ export default function Listing({ scope, withCategory = false }: { scope: string
 
   if (items.length === 0) return null;
   const renderKey = `${cat}|${status}|${q}`;
+
+  if (sidebar) {
+    const catBtn = (key: string, label: string, n: number) => (
+      <li key={key}>
+        <button type="button" aria-pressed={cat === key ? "true" : "false"} onClick={() => setCat(key)}>
+          <span>{label}</span>
+          <span className="cnt">{n}</span>
+        </button>
+      </li>
+    );
+    return (
+      <div className="ae-layout">
+        <aside className="ae-side" aria-label="Equipment categories">
+          <h2>{t("nav_categories")}</h2>
+          <ul>
+            {catBtn("all", t("all_equipment"), items.length)}
+            {CATEGORIES.map((c) => catBtn(c.key, catLabel(c.key), countFor(c.key)))}
+          </ul>
+          <div className="ae-help">
+            <b>{site.pages.about.ctaTitle}</b>
+            <a className="ae-phone" href={CONTACT_PHONE.href} dir="ltr">
+              {CONTACT_PHONE.label}
+            </a>
+            <Link className="btn-o" href="/contact/">
+              {site.pages.about.ctaButton}
+            </Link>
+          </div>
+        </aside>
+        <div className="ae-main">
+          <div className="ae-tools">
+            <label className="yt-field ae-search">
+              <span>{t("lbl_search")}</span>
+              <input type="search" placeholder={t("search_ph")} aria-label="Search equipment" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <div className="yt-status" role="group" aria-label="Filter by status">
+              {STATUSES.map((s) => (
+                <button key={s.key} type="button" aria-pressed={status === s.key ? "true" : "false"} onClick={() => setStatus(s.key)}>
+                  {t(s.label)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="list-count" aria-live="polite">
+            {t("showing")} {list.length} {t("of")} {items.length}
+          </p>
+          <div className="pgrid" role="list" style={list.length === 0 ? { display: "none" } : undefined}>
+            {list.map((it, i) => (
+              <ListingCard key={`${renderKey}-${it.slug}`} it={it} i={i} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
