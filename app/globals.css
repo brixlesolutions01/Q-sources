@@ -1733,3 +1733,6 @@
   /* Why work with Q?: same background and card colour as the FAQ section */
   .about-v2{background:var(--matte-3)}
   .about-v2 .strategy,.about-v2 .stat-card{background:var(--matte-2)}
+  /* the short lines beside section headings start and end on the left (the block stays on the right) */
+  .deal-head p,.why-head p{text-align:left}
+  [dir="rtl"] .deal-head p,[dir="rtl"] .why-head p{text-align:right}
