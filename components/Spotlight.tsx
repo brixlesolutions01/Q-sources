@@ -87,7 +87,6 @@ export default function Spotlight() {
             </div>
           </div>
           <div className="spot-sheet">
-            <span className="ss-cat">{s.cat}</span>
             <h3>{s.title}</h3>
             {/* the listing's own short detail lines (not the "Label: value" ones shown below), up to three */}
             <ul className="ss-points">
