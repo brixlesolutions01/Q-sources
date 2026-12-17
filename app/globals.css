@@ -1747,3 +1747,15 @@
   /* top strip: "What can Q do for you?" links to Contact, bold, underline on hover */
   a.ts-tagline{font-weight:800;text-decoration:none}
   a.ts-tagline:hover,a.ts-tagline:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  /* The site's arrow (same shape as the slider buttons) without a circle */
+  .arrow-plain{display:inline-grid;place-items:center;flex:none;line-height:0;font-size:0;transition:transform .18s ease,color .18s ease}
+  .arrow-plain .arrow-ico{width:18px;height:18px}
+  .strategy li .sarrow.arrow-plain,.svc-card li .sarrow.arrow-plain{align-self:flex-start;margin-top:2px;color:var(--orange)}
+  .ccard .cc-arrow.arrow-plain{color:var(--white)}
+  .ccard .cc-arrow.arrow-plain .arrow-ico{width:21px;height:21px}
+  .ccard .cc-arrow.arrow-plain .arrow-ico path{stroke-width:2}
+  .ccard:hover .cc-arrow.arrow-plain{color:var(--white);transform:translateX(4px)}
+  .mgo{display:inline-flex;align-items:center;gap:6px}
+  .mgo .arrow-plain{color:var(--matte);position:relative;top:1.5px}
+  .mgo .arrow-plain .arrow-ico{width:16px;height:16px}
+  .mrow:hover .mgo .arrow-plain,.pcard:hover .mgo .arrow-plain{color:var(--matte);transform:translateX(3px)}

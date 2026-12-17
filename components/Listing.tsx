@@ -6,7 +6,7 @@ import { CATEGORIES, CONTACT_PHONE, type Item } from "@/lib/data";
 import site from "@/content/site.json";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
-import { rvClass, useReveal } from "./ui";
+import { Arrow, rvClass, useReveal } from "./ui";
 import { sized } from "@/lib/img";
 
 /* One listing row — same markup as the home page inventory. */
@@ -46,7 +46,7 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
           {it.was ? <s>{it.was}</s> : null}
           {it.price}
         </span>
-        <span className="mgo">View →</span>
+        <span className="mgo">View <span className="arrow-plain" aria-hidden="true"><Arrow /></span></span>
       </span>
     </Link>
   );
@@ -77,7 +77,7 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
             {it.was ? <s>{it.was}</s> : null}
             {it.price}
           </span>
-          <span className="mgo">View →</span>
+          <span className="mgo">View <span className="arrow-plain" aria-hidden="true"><Arrow /></span></span>
         </span>
       </span>
     </Link>
