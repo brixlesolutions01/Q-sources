@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal } from "./ui";
 
 type Service = {
   id: string;
@@ -129,8 +129,8 @@ function ServiceCard({ s }: { s: Service }) {
         <ul>
           {s.points.map((p) => (
             <li key={p}>
-              <span className="sarrow" aria-hidden="true">
-                →
+              <span className="sarrow arrow-plain" aria-hidden="true">
+                <Arrow />
               </span>
               {p}
             </li>

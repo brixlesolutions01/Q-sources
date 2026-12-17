@@ -1,7 +1,7 @@
 "use client";
 
 import { useSite } from "./SiteContext";
-import { Reveal } from "./ui";
+import { Arrow, Reveal } from "./ui";
 
 const STEPS = [
   { no: "1", title: "Tell us", text: "Send what you want to sell, or what you need to find." },
@@ -63,8 +63,8 @@ export function WhyQ() {
             <ul>
               {STRATEGY.map((s) => (
                 <li key={s}>
-                  <span className="sarrow" aria-hidden="true">
-                    →
+                  <span className="sarrow arrow-plain" aria-hidden="true">
+                    <Arrow />
                   </span>
                   {s}
                 </li>

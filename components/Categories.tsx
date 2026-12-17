@@ -235,8 +235,8 @@ export default function Categories() {
                   <span className="cc-name">{catLabel(c.key)}</span>
                   <span className="cc-count">{plural(n)}</span>
                 </span>
-                <span className="cc-arrow" aria-hidden="true">
-                  →
+                <span className="cc-arrow arrow-plain" aria-hidden="true">
+                  <Arrow />
                 </span>
               </Link>
             );

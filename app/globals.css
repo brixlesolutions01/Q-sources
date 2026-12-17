@@ -1778,4 +1778,51 @@
   @media (min-width:1021px){#spotlight .spot-sheet .spec-list{min-height:0;flex:1}}
   /* top strip: "What can Q do for you?" links to Contact, bold, underline on hover */
   a.ts-tagline{font-weight:800;text-decoration:none}
+  @media (min-width:1200px){a.ts-tagline{font-size:13.5px;letter-spacing:.01em}}
+  /* 1000-1199px: the four social icons need the room, so the company name (also in the logo below) steps aside */
+  @media (min-width:1000px) and (max-width:1199px){.ts-co{display:none}}
   a.ts-tagline:hover,a.ts-tagline:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  /* The site's arrow (same shape as the slider buttons) without a circle */
+  .arrow-plain{display:inline-grid;place-items:center;flex:none;line-height:0;font-size:0;transition:transform .18s ease,color .18s ease}
+  .arrow-plain .arrow-ico{width:18px;height:18px}
+  .strategy li .sarrow.arrow-plain,.svc-card li .sarrow.arrow-plain{align-self:flex-start;margin-top:2px;color:var(--orange)}
+  .ccard .cc-arrow.arrow-plain{color:var(--white)}
+  .ccard .cc-arrow.arrow-plain .arrow-ico{width:21px;height:21px}
+  .ccard .cc-arrow.arrow-plain .arrow-ico path{stroke-width:2}
+  .ccard:hover .cc-arrow.arrow-plain{color:var(--white);transform:translateX(4px)}
+  .mgo{display:inline-flex;align-items:center;gap:6px}
+  .mgo .arrow-plain{color:var(--matte);position:relative;top:1.5px}
+  .mgo .arrow-plain .arrow-ico{width:16px;height:16px}
+  .mrow:hover .mgo .arrow-plain,.pcard:hover .mgo .arrow-plain{color:var(--matte);transform:translateX(3px)}
+  /* Header name: "Quantum" on top, "Resource Facilius" below, both lines inside the logo's height */
+  .brand .blogo{width:var(--lg);height:var(--lg)}
+  .brand .bname{display:flex;flex-direction:column;justify-content:center;height:var(--lg);max-width:none;white-space:nowrap;font-size:calc(var(--lg) * .46);line-height:calc(var(--lg) / 2);letter-spacing:.03em}
+  .brand .bname .bl1,.brand .bname .bl2{display:block;white-space:nowrap}
+  /* --lg: logo height, shared by the name and the header buttons */
+  header.site{--lg:44px}
+  @media (max-width:480px){header.site{--lg:36px}}
+  /* Menu-button widths (tablets and phones): language and menu buttons as tall as the logo */
+  @media (max-width:1020px){
+    header.site .lang-btn{height:var(--lg);min-height:0;padding-top:0;padding-bottom:0}
+    header.site .burger{flex:none;width:var(--lg);height:var(--lg);display:grid;place-items:center;padding:0;line-height:1}
+  }
+  /* Phones: top strip shows only the social icons and the phone number */
+  @media (max-width:760px){
+    /* social icons on the left, phone number on the right, one row */
+    .topstrip .ts-left{display:none}
+    .topstrip .wrap{padding-top:6px;padding-bottom:6px}
+    .topstrip .ts-right{flex:1 1 auto;justify-content:space-between;gap:10px}
+    .topstrip .ts-social{gap:6px}
+    .topstrip .ts-social a{width:28px;height:28px}
+    .topstrip .ts-social svg{width:14px;height:14px}
+  }
+  /* Phones: the category search no longer covers the heading; it opens on its own row under it */
+  @media (max-width:760px){
+    .cats-sec .sec-head{flex-wrap:wrap;align-items:center;row-gap:0}
+    .cats-sec .sec-head>div:first-child{order:1;flex:1 1 0;min-width:0}
+    .cats-sec .cat-search{display:contents}
+    .cats-sec .cat-search .cs-toggle{order:2;margin-left:12px}
+    .cats-sec .cat-search .cs-form{order:3;position:static;transform:none;flex:1 1 100%;width:100%;height:0;margin-top:0;border-width:0;box-shadow:none;transition:height .35s cubic-bezier(.22,.61,.36,1),margin-top .35s cubic-bezier(.22,.61,.36,1),opacity .3s ease,border-color .2s ease}
+    .cats-sec .cat-search.open .cs-form{width:100%;height:46px;margin-top:14px;border-width:1px}
+    .cats-sec .cs-suggest{left:0;right:0;width:auto;top:calc(100% + 8px)}
+  }

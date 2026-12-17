@@ -8,21 +8,19 @@ import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
 import { SERVICES } from "./Services";
-import { LinkedInIcon, PhoneIcon } from "./icons";
+import { PhoneIcon, SocialLinks } from "./icons";
 
 export function TopStrip() {
   return (
     <div className="topstrip">
       <div className="wrap">
         <span className="ts-left">
-          Quantum Resource Facilius, LLC — <b>{EQUIPMENT_DESCRIPTION}</b>{" "}
+          <span className="ts-co">Quantum Resource Facilius, LLC — </span><b>{EQUIPMENT_DESCRIPTION}</b>{" "}
           <Link className="ts-tagline" href={CONTACT_FORM_URL}>“What can Q do for you?”</Link>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">
-            <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <LinkedInIcon />
-            </a>
+            <SocialLinks />
           </div>
           <a className="ts-phone" href={CONTACT_PHONE.href} dir="ltr">
             <PhoneIcon />
@@ -143,7 +141,7 @@ export function Header() {
           <img className="blogo" src="/assets/images/q-resources-logo.webp" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
-              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilius</span>
+              <span className="bl1">Quantum</span> <span className="bl2">Resource Facilius</span>
             </span>
           </span>
         </Link>
