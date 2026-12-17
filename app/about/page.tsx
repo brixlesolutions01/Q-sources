@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import site from "@/content/site.json";
+import { CONTACT_FORM_URL } from "@/lib/data";
 import StoryTimeline from "@/components/StoryTimeline";
 import VideoFacade from "@/components/VideoFacade";
 
@@ -85,7 +86,7 @@ export default function AboutPage() {
       <section className="ctaband ab-cta">
         <div className="wrap row">
           <h2>{a.ctaTitle}</h2>
-          <Link className="btn-o" href="/contact/">
+          <Link className="btn-o" href={CONTACT_FORM_URL}>
             {a.ctaButton}
           </Link>
         </div>

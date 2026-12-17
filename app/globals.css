@@ -49,7 +49,7 @@
   [dir="rtl"] .lang-menu{right:auto;left:0}
   [dir="rtl"] .lang-menu button{text-align:right}
   .brand .blogo{width:44px;height:44px;object-fit:contain;background:var(--white);flex:none;display:block;border:2px solid var(--orange);border-radius:10px;padding:2px}
-  .brand .bname{font-family:var(--font-d);font-size:1.05rem;letter-spacing:.04em;line-height:1.1;color:var(--white);text-transform:uppercase;white-space:nowrap}
+  .brand .bname{--brand-name-size:1.05rem;font-family:var(--font-d);font-size:calc(var(--brand-name-size) * 1.15);letter-spacing:.04em;line-height:1.1;color:var(--white);text-transform:uppercase;white-space:nowrap}
   .navlinks{display:flex;align-items:center;margin-left:auto}
   .navlinks>a,.navlinks .dropbtn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;color:var(--paper);text-decoration:none;font-weight:700;font-size:.95rem;background:none;border:0;cursor:pointer;font-family:var(--font-b);white-space:nowrap;border-radius:4px}
   .navlinks>a:hover,.navlinks .dropbtn:hover{background:rgba(var(--paper-rgb),.14);color:var(--orange-hot)}
@@ -61,7 +61,7 @@
   @media (max-width:1180px){
     .navlinks>a,.navlinks .dropbtn{padding:0 9px;font-size:.88rem}
     .navlinks>a.cta{padding:0 12px;margin-left:6px}
-    .brand .bname{font-size:.92rem}
+    .brand .bname{--brand-name-size:.92rem}
     .brand{padding-right:12px}
   }
   .nav{position:relative}
@@ -97,6 +97,7 @@
   .hero-statsbar{display:flex;justify-content:flex-end;margin-top:auto;padding-top:34px}
   .hero h1{font-size:clamp(2.68rem,5.35vw,4.82rem);color:var(--white);line-height:1.04;margin:0;text-align:left;text-shadow:0 6px 34px rgba(var(--black-rgb),.6);max-width:20ch;letter-spacing:.012em}
   .hero h1 .line{display:block}
+  .hero h1 .line:last-child{text-wrap:balance}
   .hero h1 .or{color:var(--orange)}
   .hero-sub{margin:20px 0 0;color:var(--grey-50);font-size:1.06rem;font-weight:600;line-height:1.55;max-width:52ch;text-shadow:0 2px 14px rgba(var(--black-rgb),.65)}
   .hero-ctas{display:flex;gap:11px;flex-wrap:wrap;margin-top:30px}
@@ -134,7 +135,7 @@
   .sec-head h2{font-size:clamp(2.3rem,4.4vw,3.6rem);color:var(--matte)}
   .sec-head p{margin:0;color:var(--grey-900);font-weight:700;font-size:1.02rem}
   /* anchored sections clear the sticky header when scrolled into view */
-  section[id],footer[id]{scroll-margin-top:96px}
+  section[id],footer[id],#contact-form{scroll-margin-top:96px}
 
   /* ============ CATEGORIES SLIDER — horizontal cards before the yard ============ */
   .cats-sec{padding-bottom:64px}
@@ -218,8 +219,6 @@
   .pill{display:inline-block;font-family:var(--font-m);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px}
   .pill.avail{background:var(--orange);color:var(--matte)}
   .pill.sold{background:var(--matte);color:var(--grey-400)}
-  .mrow .mgo{font-weight:800;font-size:.85rem;color:var(--matte)}
-  .mrow:hover .mgo{color:var(--orange)}
   .viewall{display:flex;justify-content:center;margin-top:26px}
   .viewall[hidden]{display:none}
   .btn-y{display:inline-flex;align-items:center;justify-content:center;background:var(--matte);color:var(--white);font-weight:800;text-decoration:none;border:0;cursor:pointer;font-family:var(--font-b);font-size:.98rem;padding:0 26px;min-height:50px}
@@ -237,12 +236,11 @@
   .mrow{position:relative;transition:background .18s ease,transform .22s ease,box-shadow .22s ease;animation:rowIn .4s ease both}
   @keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .mrow:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(var(--matte-rgb),.16);z-index:2}
-  .mrow:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
   .mthumb{display:block;width:168px;height:96px;overflow:hidden;background:var(--storm-pale)}
   .mthumb .thumb{width:100%;height:100%;transition:transform .5s ease}
   .mrow:hover .mthumb .thumb{transform:scale(1.08)}
   .mrow .mdetail{display:flex;gap:6px 18px;flex-wrap:wrap;max-height:0;opacity:0;overflow:hidden;transform:translateY(-4px);margin-top:0;transition:max-height .3s ease,opacity .25s ease,transform .3s ease,margin-top .3s ease;font-family:var(--font-m);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--storm);font-weight:600}
-  .mrow:hover .mdetail,.mrow:focus-visible .mdetail{max-height:48px;opacity:1;transform:none;margin-top:9px}
+  .mrow:hover .mdetail,.mrow:focus-within .mdetail{max-height:48px;opacity:1;transform:none;margin-top:9px}
   .mrow .mdetail b{color:var(--matte)}
   .mrow .mdetail .md-open{color:var(--orange-deep)}
   @media (hover:none){.mrow .mdetail{max-height:none;opacity:1;transform:none;margin-top:9px}}
@@ -483,7 +481,6 @@
   @media (max-width:480px){
     .brand{gap:9px;padding-right:10px}
     .brand .blogo{width:38px;height:38px}
-    .brand .bname{font-size:.8rem}
     .topstrip{font-size:.66rem}
     .sec-head h2{font-size:2rem}
     .spot-sheet{padding:18px 16px 20px}
@@ -544,7 +541,6 @@
     .mrow .mspec{font-size:.86rem;-webkit-line-clamp:3}
     .mrow .mdetail{max-height:none;opacity:1;transform:none;margin-top:8px}
     .mrow .mright{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:10px 14px 14px;margin-top:auto}
-    .mrow .mgo{display:none}
   }
   @media (max-width:460px){
     .manifest{grid-template-columns:1fr 1fr;gap:10px}
@@ -600,7 +596,7 @@
   /* --- Mobile header / top strip / hero fixes --- */
   @media (max-width:760px){
     .brand{border-right:0}
-    .brand .bname{white-space:normal;max-width:210px;line-height:1.14;font-size:1.05rem;letter-spacing:.02em}
+    .brand .bname{white-space:normal;max-width:210px;line-height:1.14;letter-spacing:.02em}
     .brand .bname .bl1,.brand .bname .bl2{display:block}
     .hero-ctas{margin-top:26px}
     .hcta{padding:0 16px;min-height:46px;font-size:.9rem}
@@ -608,7 +604,7 @@
     .lang-btn{min-height:36px;padding:0 9px;font-size:.78rem}
   }
   @media (max-width:480px){
-    .brand .bname{font-size:.98rem;max-width:200px}
+    .brand .bname{max-width:200px}
     .lang-btn .lcode-txt{display:none}
   }
   /* RTL: keep numeric/spec layouts readable, flip flow direction only */
@@ -625,7 +621,7 @@
   .cat-all-btn{display:none}
   @media (max-width:760px){
     .brand{flex:none;margin-right:0;padding-right:6px}
-    .brand .bname{display:block;white-space:normal;max-width:none;font-size:1.12rem;letter-spacing:.015em;line-height:1.12}
+    .brand .bname{--brand-name-size:1.12rem;display:block;white-space:normal;max-width:none;letter-spacing:.015em;line-height:1.12}
     .brand .bname .bl1,.brand .bname .bl2{display:block;white-space:nowrap}
     .lang-wrap{margin-left:6px}
     .lang-btn{gap:5px;padding:0 8px}
@@ -654,11 +650,11 @@
   @media (max-width:480px){
     .brand{gap:8px;padding-right:4px}
     .brand .blogo{width:36px;height:36px}
-    .brand .bname{font-size:1.04rem}
+    .brand .bname{--brand-name-size:1.04rem}
     .lang-btn svg{display:none}
   }
   @media (max-width:370px){
-    .brand .bname{font-size:.96rem}
+    .brand .bname{--brand-name-size:.96rem}
   }
 
   /* ============ V33 — desktop hero alignment + services accordion (mobile) ============ */
@@ -1290,8 +1286,6 @@
   .pcard .mcat{font-family:var(--font-m);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-deep);font-weight:700}
   .pcard .mprice{display:flex;flex-direction:column;font-family:var(--font-m);font-weight:600;font-size:1.05rem;color:var(--matte);white-space:nowrap}
   .pcard .mprice s{color:rgba(var(--matte-rgb),.62);font-weight:400;font-size:.8rem}
-  .pcard .mgo{font-weight:800;font-size:.85rem;color:var(--matte);white-space:nowrap}
-  .pcard:hover .mgo{color:var(--orange-deep)}
   @keyframes pcIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.pcard{animation:none}}
   @media (max-width:900px){
@@ -1485,13 +1479,39 @@
     #yard .yard-grid .pc-spec{display:none}
     #yard .yard-grid .pc-foot{flex-wrap:wrap;gap:4px;padding-top:8px}
     #yard .yard-grid .mprice{font-size:.9rem}
-    #yard .yard-grid .mgo{font-size:.78rem}
+    #yard .yard-grid .lc-ctas{gap:6px}
+    #yard .yard-grid .lc-enq,#yard .yard-grid .lc-det{min-height:34px;padding:0 8px;font-size:.74rem}
     #yard .yard-grid .pc-media .pill{top:6px;left:6px;font-size:.6rem}
     #yard .yard-list{padding:0 10px}
     #yard .yard-list .mrow{grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:12px 0}
     #yard .yard-list .mrow .mthumb,#yard .yard-list .mrow .thumb-panel{width:96px;height:68px}
     #yard .yard-list .mrow h3{font-size:.92rem}
     #yard .yard-list .mrow .mspec{display:none}
+  }
+
+/* ============ Product cards and rows: Enquire Now + Details ============ */
+  /* Details stretches over the whole card or row, so a click anywhere on it
+     opens the listing page; Enquire Now sits above that layer */
+  .pcard{position:relative}
+  .lc-det::after{content:"";position:absolute;inset:0;z-index:1}
+  .lc-ctas{display:flex;flex-wrap:wrap;gap:8px}
+  .lc-enq,.lc-det{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:1.5px solid var(--matte);font-family:var(--font-b);font-weight:800;font-size:.82rem;line-height:1.15;text-align:center;text-decoration:none;white-space:nowrap;transition:background .18s ease,color .18s ease,border-color .18s ease}
+  .lc-enq{position:relative;z-index:2;background:var(--orange);border-color:var(--orange);color:var(--matte)}
+  .lc-enq:hover{background:var(--orange-hot);border-color:var(--orange-hot)}
+  .lc-det{background:transparent;color:var(--matte)}
+  .lc-det:hover{background:var(--matte);color:var(--white)}
+  .lc-enq:focus-visible,.lc-det:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  /* cards: the price, then the two buttons on their own line */
+  .pc-foot{flex-wrap:wrap}
+  .pc-foot .lc-ctas{flex:1 1 100%}
+  @media (max-width:1020px){
+    /* rows shown as cards: status and price, then the two buttons */
+    .mrow .mright{flex-wrap:wrap}
+    .mrow .lc-ctas{flex:1 1 100%}
+  }
+  @media (max-width:460px){
+    .mrow .lc-ctas{gap:6px}
+    .mrow .lc-enq,.mrow .lc-det{min-height:34px;padding:0 8px;font-size:.74rem}
   }
 
 /* ============ Featured: thumbnails under the photo as a slider (desktop) ============ */
@@ -1538,6 +1558,21 @@
   }
   /* the suggestions open over the category cards below */
   .cats-sec .sec-head{position:relative;z-index:6}
+
+/* ============ Featured: Enquire Now + Details side by side ============ */
+  .spot-ctas{flex:1 1 auto;display:flex;gap:10px}
+  .spot-ctas .btn-o{flex:1 1 0;padding:0 16px;white-space:nowrap}
+  .spot-ctas .spot-details{background:transparent;color:var(--matte);box-shadow:inset 0 0 0 2px var(--matte)}
+  .spot-ctas .spot-details:hover{background:var(--matte);color:var(--white)}
+
+/* ============ Categories: the search bar is open from the start ============ */
+  @media (max-width:760px){
+    /* phones: the open bar takes its own line under the heading instead of covering it */
+    .cats-sec .sec-head{flex-wrap:wrap}
+    .cat-search.open{flex:1 1 100%;position:relative}
+    .cat-search.open .cs-form{position:static;transform:none;flex:1 1 auto;width:auto;box-shadow:none}
+    .cat-search.open .cs-suggest{right:54px;width:calc(100% - 54px);top:calc(100% + 8px)}
+  }
 
 /* ============ Header: categories under All Equipment, Services menu ============ */
   .has-drop.drop-sm{position:relative}
@@ -1746,9 +1781,9 @@
   @media (min-width:1021px){#spotlight .spot-sheet .spec-list{min-height:0;flex:1}}
   /* top strip: "What can Q do for you?" links to Contact, bold, underline on hover */
   a.ts-tagline{font-weight:800;text-decoration:none}
-  @media (min-width:1200px){a.ts-tagline{font-size:13.5px;letter-spacing:.01em}}
+  @media (min-width:1280px){a.ts-tagline{font-size:13.5px;letter-spacing:.01em}}
   /* 1000-1199px: the four social icons need the room, so the company name (also in the logo below) steps aside */
-  @media (min-width:1000px) and (max-width:1199px){.ts-co{display:none}}
+  @media (min-width:761px) and (max-width:1279px){.ts-co{display:none}}
   a.ts-tagline:hover,a.ts-tagline:focus-visible{text-decoration:underline;text-underline-offset:3px}
   /* The site's arrow (same shape as the slider buttons) without a circle */
   .arrow-plain{display:inline-grid;place-items:center;flex:none;line-height:0;font-size:0;transition:transform .18s ease,color .18s ease}

@@ -30,7 +30,7 @@ function mailtoFor(f: FormState) {
   );
 }
 
-/* The request form, used on the home page and on /contact/. */
+/* The request form: on the home page (#contact) and on /contact/ (#contact-form). */
 export function RequestForm() {
   const { t, catLabel, form, setForm } = useSite();
   const [sentHref, setSentHref] = useState<string | null>(null);

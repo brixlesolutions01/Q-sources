@@ -7,6 +7,7 @@ import Services from "@/components/Services";
 import Spotlight from "@/components/Spotlight";
 import Yard from "@/components/Yard";
 
+/* Home calls to action scroll to the form at the bottom; on other pages they open it on /contact/. */
 export default function Home() {
   return (
     <main id="top">

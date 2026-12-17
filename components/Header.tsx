@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, CONTACT_PHONE, LOGIN_URL } from "@/lib/data";
+import { CATEGORIES, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
@@ -15,8 +15,8 @@ export function TopStrip() {
     <div className="topstrip">
       <div className="wrap">
         <span className="ts-left">
-          <span className="ts-co">Quantum Resource Facilius, LLC — </span><b>Used Oilfield and Wireline Equipment.</b>{" "}
-          <Link className="ts-tagline" href="/contact/">“What can Q do for you?”</Link>
+          <span className="ts-co">Quantum Resource Facilius, LLC — </span><b>{EQUIPMENT_DESCRIPTION}</b>{" "}
+          <Link className="ts-tagline" href={CONTACT_FORM_URL}>“What can Q do for you?”</Link>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">

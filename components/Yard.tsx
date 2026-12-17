@@ -16,8 +16,7 @@ export default function Yard() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [manRef, manShown] = useReveal();
 
-  const list = ITEMS;
-  const show = list.slice(0, PAGE_SIZE);
+  const show = ITEMS.slice(0, PAGE_SIZE);
   const renderKey = `${view}|${lang}`;
 
   return (
@@ -51,19 +50,18 @@ export default function Yard() {
           ref={manRef}
           className={rvClass(view === "grid" ? "pgrid yard-grid" : "manifest yard-list", manShown)}
           role="list"
-          style={list.length === 0 ? { display: "none" } : undefined}
+          style={show.length === 0 ? { display: "none" } : undefined}
         >
           {show.map((it, i) =>
-            /* new key on every filter or view change, so the entry animation replays */
             view === "grid" ? (
-              <ListingCard key={`${renderKey}-${i}`} it={it} i={i} />
+              <ListingCard key={`${renderKey}-${it.slug}`} it={it} i={i} />
             ) : (
-              <ListingRow key={`${renderKey}-${i}`} it={it} i={i} />
+              <ListingRow key={`${renderKey}-${it.slug}`} it={it} i={i} />
             ),
           )}
         </div>
 
-        <div className="viewall" hidden={list.length <= PAGE_SIZE}>
+        <div className="viewall" hidden={ITEMS.length <= PAGE_SIZE}>
           <Link className="btn-y" href="/all-equipment/">
             {`${t("view_all")} ${t("listings")}`}
           </Link>

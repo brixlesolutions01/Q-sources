@@ -64,8 +64,11 @@ export type Spot = {
 };
 
 export const LIVE_SITE = "https://www.q-resources.com";
+export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+/* where every call to action on the site leads: the request form on the Contact page */
+export const CONTACT_FORM_URL = "/contact/#contact-form";
 /* the menu's Login opens the admin panel (CMS) */
 export const LOGIN_URL = "/login/";
 
@@ -169,9 +172,10 @@ const toSpot = (p: Product): Spot => ({
 /* Everything the pages need, worked out from one product list. */
 export function buildCatalog(products: Product[]) {
   const ITEMS = products.map(toItem);
+  const allEquipment = [...ITEMS].sort((a, b) => Number(a.status === "sold") - Number(b.status === "sold"));
   const inCategory = (key: string) => products.filter((p) => p.categories.includes(key));
   const countFor = (key: string) => (key === "all" ? ITEMS.length : inCategory(key).length);
-  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(toItem));
+  const itemsIn = (key: string) => (key === "all" ? allEquipment : inCategory(key).map(toItem));
   const getProduct = (slug: string) => products.find((p) => p.slug === slug);
   /* home-page featured units: the products marked "featured" that have a photo */
   const SPOTLIGHT = products.filter((p) => p.featured && p.images.length).map(toSpot);

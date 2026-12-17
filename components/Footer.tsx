@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
+import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
 import { IntentLink, Reveal } from "./ui";
@@ -19,7 +19,7 @@ export default function Footer() {
                 Q<i>.</i> RESOURCES
               </div>
             </div>
-            <p style={{ margin: "10px 0 0", maxWidth: "32ch" }}>Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment.</p>
+            <p style={{ margin: "10px 0 0", maxWidth: "32ch" }}>Quantum Resource Facilius, LLC — {EQUIPMENT_DESCRIPTION}</p>
             <p style={{ margin: "10px 0 0" }}>
               <a href="https://www.q-resources.com/" target="_blank" rel="noopener">
                 www.q-resources.com ↗
