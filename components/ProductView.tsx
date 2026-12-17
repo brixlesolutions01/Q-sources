@@ -173,11 +173,13 @@ export default function ProductView({ p }: { p: Product }) {
             </p>
           ) : null}
           {p.summary.length ? <SummaryLines lines={p.summary} /> : null}
+          {p.sold ? null : (
           <div className="pd-actions">
             <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={p.categories.find((k) => CATEGORIES.some((c) => c.key === k))}>
               {t("feat_enquire")}
             </IntentLink>
           </div>
+          )}
         </div>
       </div>
 

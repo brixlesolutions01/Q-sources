@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, CONTACT_FORM_URL, CONTACT_PHONE, type Item } from "@/lib/data";
-import site from "@/content/site.json";
+import { CATEGORIES, type Item } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
+import CatIcon from "./CatIcon";
 import { IntentLink, rvClass, useReveal } from "./ui";
 import { sized } from "@/lib/img";
 
@@ -17,9 +17,12 @@ function ListingCtas({ it }: { it: Item }) {
   const { t } = useSite();
   return (
     <span className="lc-ctas">
+      {/* a sold unit can only be viewed: no Enquire Now */}
+      {it.status === "sold" ? null : (
       <IntentLink className="lc-enq" intent="Buy equipment" details={it.t} cat={it.cat} aria-label={`${t("feat_enquire")}: ${it.t}`}>
         {t("feat_enquire")}
       </IntentLink>
+      )}
       <Link className="lc-det" href={it.url} aria-label={`${t("feat_details")}: ${it.t}`}>
         {t("feat_details")}
       </Link>
@@ -121,6 +124,18 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   const [status, setStatus] = useState<Status>("all");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  /* All Equipment filters: which statuses show, and which groups are unfolded
+     (both open on desktop, folded on phones and tablets) */
+  const [showAvail, setShowAvail] = useState(true);
+  const [showSold, setShowSold] = useState(true);
+  const [openCats, setOpenCats] = useState(true);
+  const [openAvail, setOpenAvail] = useState(true);
+  useEffect(() => {
+    if (sidebar && window.matchMedia("(max-width:1020px)").matches) {
+      setOpenCats(false);
+      setOpenAvail(false);
+    }
+  }, [sidebar]);
   /* All Equipment opened from the home page search (?q=) or from a category in
      the header menu (?cat=): start with that search / category. The header sends
      "ae-url" when it changes the address while this page is already open. */
@@ -152,6 +167,35 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   };
   const searchRef = useRef<HTMLInputElement>(null);
+  /* All Equipment search: suggestions while typing, as on the home page.
+     A category filters this page to it; a product opens its own page. */
+  const [sugActive, setSugActive] = useState(-1);
+  const [sugOpen, setSugOpen] = useState(false);
+  const suggestions = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!sidebar || term.length < 1) return [] as { kind: "cat" | "product"; key: string; href: string; label: string; meta: string; img?: string | null }[];
+    const words = term.split(/\s+/);
+    const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
+    const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
+      .slice(0, 3)
+      .map((c) => ({ kind: "cat" as const, key: c.key, href: `/all-equipment/?cat=${c.key}`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
+    const prods = items
+      .filter((it) => hit(`${it.t} ${it.spec}`))
+      .slice(0, 6)
+      .map((it) => ({ kind: "product" as const, key: it.slug, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
+    return [...cats, ...prods];
+  }, [sidebar, q, items, catLabel, countFor, t]);
+  const showSug = sidebar && sugOpen && q.trim().length > 0;
+  const chooseSug = (i: number) => {
+    const s = suggestions[i];
+    if (!s) return;
+    if (s.kind === "cat") {
+      pickCat(s.key);
+      setQ("");
+      setSugOpen(false);
+      setSugActive(-1);
+    } else window.location.assign(s.href);
+  };
   const [toolsRef, toolsShown] = useReveal();
   const [manRef, manShown] = useReveal();
 
@@ -161,65 +205,183 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
     return items.filter((it) => {
       if (inCat && !inCat.has(it.slug)) return false;
       if (status !== "all" && it.status !== status) return false;
+      if (sidebar && !showAvail && it.status === "available") return false;
+      if (sidebar && !showSold && it.status === "sold") return false;
       if (needle && !`${it.t} ${it.catLabel} ${it.spec} ${it.price}`.toLowerCase().includes(needle)) return false;
       return true;
     });
-  }, [items, itemsIn, cat, status, q]);
+  }, [items, itemsIn, cat, status, q, sidebar, showAvail, showSold]);
 
   if (items.length === 0) return null;
-  const renderKey = `${cat}|${status}|${q}`;
+  const renderKey = `${cat}|${status}|${q}|${showAvail}|${showSold}`;
 
   if (sidebar) {
     const catBtn = (key: string, label: string, n: number) => (
       <li key={key}>
         <button type="button" aria-pressed={cat === key ? "true" : "false"} onClick={() => pickCat(key)}>
-          <span>{label}</span>
+          <span className="ae-opt-l">
+            <span className="ae-check" aria-hidden="true" />
+            {label}
+          </span>
           <span className="cnt">{n}</span>
         </button>
       </li>
     );
-    return (
-      <div className="ae-layout">
-        <aside className="ae-side" aria-label="Equipment categories">
-          <h2>{t("nav_categories")}</h2>
-          <ul>
-            {catBtn("all", t("all_equipment"), items.length)}
-            {CATEGORIES.map((c) => catBtn(c.key, catLabel(c.key), countFor(c.key)))}
+    const nAvail = items.filter((it) => it.status === "available").length;
+    const statusBtn = (on: boolean, set: (v: boolean) => void, label: string, n: number) => (
+      <li>
+        <button type="button" role="checkbox" aria-checked={on ? "true" : "false"} onClick={() => set(!on)}>
+          <span className="ae-opt-l">
+            <span className="ae-check" aria-hidden="true" />
+            {label}
+          </span>
+          <span className="cnt">{n}</span>
+        </button>
+      </li>
+    );
+    /* a filter group: its title folds the list open and shut with the arrow */
+    const group = (id: string, title: string, open: boolean, setOpen: (v: boolean) => void, body: React.ReactNode) => (
+      <div className={`ae-group${open ? " open" : ""}`}>
+        <button type="button" className="ae-group-btn" aria-expanded={open ? "true" : "false"} aria-controls={id} onClick={() => setOpen(!open)}>
+          <span>{title}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open ? (
+          <ul className="ae-opts" id={id}>
+            {body}
           </ul>
-          <div className="ae-help">
-            <b>{site.pages.about.ctaTitle}</b>
-            <a className="ae-phone" href={CONTACT_PHONE.href} dir="ltr">
-              {CONTACT_PHONE.label}
-            </a>
-            <Link className="btn-o" href={CONTACT_FORM_URL}>
-              {site.pages.about.ctaButton}
-            </Link>
+        ) : null}
+      </div>
+    );
+    return (
+      <>
+      {/* search on its own row: a search icon inside the box, no label above it */}
+      <div className="ae-search-wrap">
+      <label className="ae-search-row">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M15.5 15.5 20.5 20.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+        <input
+          type="search"
+          placeholder={t("search_ph")}
+          aria-label="Search equipment"
+          value={q}
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={showSug ? "true" : "false"}
+          aria-controls="ae-suggest"
+          aria-activedescendant={showSug && sugActive >= 0 ? `ae-opt-${sugActive}` : undefined}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setSugActive(-1);
+            setSugOpen(true);
+          }}
+          onFocus={() => setSugOpen(true)}
+          onBlur={() => setTimeout(() => setSugOpen(false), 160)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSugOpen(false);
+            else if (e.key === "ArrowDown" && suggestions.length) {
+              e.preventDefault();
+              setSugOpen(true);
+              setSugActive((a) => (a + 1) % suggestions.length);
+            } else if (e.key === "ArrowUp" && suggestions.length) {
+              e.preventDefault();
+              setSugActive((a) => (a <= 0 ? suggestions.length - 1 : a - 1));
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              if (showSug && sugActive >= 0) chooseSug(sugActive);
+              else setSugOpen(false);
+            }
+          }}
+        />
+      </label>
+      {showSug ? (
+        <div className="cs-suggest ae-suggest" id="ae-suggest" role="listbox">
+          {suggestions.length === 0 ? (
+            <p className="cs-empty">No matches.</p>
+          ) : (
+            suggestions.map((s, i) => (
+              <Link
+                key={s.kind + s.key}
+                id={`ae-opt-${i}`}
+                role="option"
+                aria-selected={i === sugActive ? "true" : "false"}
+                className={`cs-opt${i === sugActive ? " is-active" : ""}${s.kind === "cat" ? " is-cat" : ""}`}
+                href={s.href}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setSugActive(i)}
+                onClick={(e) => {
+                  if (s.kind === "cat") {
+                    e.preventDefault();
+                    chooseSug(i);
+                  }
+                }}
+              >
+                {s.kind === "cat" ? (
+                  <span className="cs-thumb cs-cat-ico">
+                    <CatIcon cat={s.key} />
+                  </span>
+                ) : s.img ? (
+                  <img className="cs-thumb" src={sized(s.img, 120)} alt="" loading="lazy" />
+                ) : (
+                  <span className="cs-thumb" />
+                )}
+                <span className="cs-text">
+                  <b>{s.label}</b>
+                  <small>
+                    {s.kind === "cat" ? t("lbl_category") : ""}
+                    {s.kind === "cat" && s.meta ? " · " : ""}
+                    {s.meta}
+                  </small>
+                </span>
+              </Link>
+            ))
+          )}
+        </div>
+      ) : null}
+      </div>
+      <div className="ae-layout">
+        <aside className="ae-side" aria-label={t("ae_filters")}>
+          <h2>{t("ae_filters")}</h2>
+          <div className="ae-filters">
+            {group(
+              "aeCats",
+              t("nav_categories"),
+              openCats,
+              setOpenCats,
+              <>
+                {catBtn("all", t("all_equipment"), items.length)}
+                {CATEGORIES.map((c) => catBtn(c.key, catLabel(c.key), countFor(c.key)))}
+              </>,
+            )}
+            {group(
+              "aeAvail",
+              t("ae_availability"),
+              openAvail,
+              setOpenAvail,
+              <>
+                {statusBtn(showAvail, setShowAvail, t("st_avail"), nAvail)}
+                {statusBtn(showSold, setShowSold, t("st_sold"), items.length - nAvail)}
+              </>,
+            )}
           </div>
         </aside>
         <div className="ae-main">
-          <div className="ae-tools">
-            <label className="yt-field ae-search">
-              <span>{t("lbl_search")}</span>
-              <input type="search" placeholder={t("search_ph")} aria-label="Search equipment" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
-            <div className="yt-status" role="group" aria-label="Filter by status">
-              {STATUSES.map((s) => (
-                <button key={s.key} type="button" aria-pressed={status === s.key ? "true" : "false"} onClick={() => setStatus(s.key)}>
-                  {t(s.label)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <p className="list-count" aria-live="polite">
-            {t("showing")} {list.length} {t("of")} {items.length}
-          </p>
           <div className="pgrid" role="list" style={list.length === 0 ? { display: "none" } : undefined}>
             {list.map((it, i) => (
               <ListingCard key={`${renderKey}-${it.slug}`} it={it} i={i} />
             ))}
           </div>
+          {/* how many are shown, at the end of the list: out of the chosen category */}
+          <p className="list-count ae-count" aria-live="polite">
+            {t("showing")} {list.length} {t("of")} {cat === "all" ? items.length : countFor(cat)}
+          </p>
         </div>
       </div>
+      </>
     );
   }
 

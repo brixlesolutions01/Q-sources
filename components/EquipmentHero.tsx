@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useSite } from "./SiteContext";
 
-/* Top of All Equipment: just the breadcrumb and the page title, then the
-   products straight away (no hero band). */
+/* Top of All Equipment: the breadcrumb, the page title and a short
+   description, then the products straight away (no hero band). */
 export default function EquipmentHero() {
   const { t } = useSite();
   return (
@@ -16,7 +16,8 @@ export default function EquipmentHero() {
           {t("nav_all")}
         </Link>
       </nav>
-      <h1>{t("nav_all")}</h1>
+      <h1>{t("ae_h1")}</h1>
+      <p className="ae-desc">{t("ae_desc")}</p>
     </header>
   );
 }
