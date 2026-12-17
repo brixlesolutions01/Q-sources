@@ -19,13 +19,13 @@ export function TopStrip() {
           <Link className="ts-tagline" href={CONTACT_FORM_URL}>“What can Q do for you?”</Link>
         </span>
         <div className="ts-right">
-          <div className="ts-social" aria-label="Q-Resources on social media">
+          {/* only icons: the social profiles, then the phone (its number is in its label) */}
+          <div className="ts-social" aria-label="Q-Resources on social media and phone">
             <SocialLinks />
+            <a className="ts-phone" href={CONTACT_PHONE.href} aria-label={`Call ${CONTACT_PHONE.label}`} title={CONTACT_PHONE.label}>
+              <PhoneIcon />
+            </a>
           </div>
-          <a className="ts-phone" href={CONTACT_PHONE.href} dir="ltr">
-            <PhoneIcon />
-            {CONTACT_PHONE.label}
-          </a>
         </div>
       </div>
     </div>

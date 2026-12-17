@@ -1808,10 +1808,10 @@
   }
   /* Phones: top strip shows only the social icons and the phone number */
   @media (max-width:760px){
-    /* social icons on the left, phone number on the right, one row */
+    /* social and phone icons together on the right, one row */
     .topstrip .ts-left{display:none}
     .topstrip .wrap{padding-top:6px;padding-bottom:6px}
-    .topstrip .ts-right{flex:1 1 auto;justify-content:space-between;gap:10px}
+    .topstrip .ts-right{flex:1 1 auto;justify-content:flex-end;gap:10px}
     .topstrip .ts-social{gap:6px}
     .topstrip .ts-social a{width:28px;height:28px}
     .topstrip .ts-social svg{width:14px;height:14px}
@@ -1839,3 +1839,8 @@
   @media (max-width:1020px){section.block.q-cta-sec{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}}
   /* every section title (h2) is one size: 46px on desktop down to 25.6px on phones */
   .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.ctaband h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2{font-size:clamp(1.6rem,3.52vw,2.88rem)}
+  /* top strip: the phone is an icon box like the social icons, in the same group */
+  .ts-social a.ts-phone{min-height:0;gap:0}
+  .ts-social .ts-phone svg{width:15px;height:15px;fill:currentColor}
+  .topstrip .ts-social .ts-phone svg{width:14px;height:14px}
+  @media (min-width:761px){.topstrip .ts-social .ts-phone svg{width:15px;height:15px}}
