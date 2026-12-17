@@ -1915,3 +1915,12 @@
   }
   /* card details are already short and whole: no clamp, no … */
   .pc-spec,#yard .yard-grid .pc-spec{display:block;-webkit-line-clamp:unset;overflow:visible}
+  /* Phones and tablets: Featured arrows sit under the photo (not on it), in place of the bars */
+  @media (max-width:1020px){
+    #spotlight .spot-media .spot-nav{display:none}
+    #spotlight .spot-under .spot-dots,#spotlight .spot-under .spot-count{display:none}
+    #spotlight .spot-under.is-slider{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:16px}
+    #spotlight .spot-under.is-slider .st-arrow.arrow-btn{display:grid;place-items:center;flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--orange);color:var(--matte);cursor:pointer}
+    #spotlight .spot-under.is-slider .st-arrow.arrow-btn .arrow-ico{width:20px;height:20px}
+    #spotlight .spot-under.is-slider .st-arrow.arrow-btn:hover{background:var(--orange-hot)}
+  }
