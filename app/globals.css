@@ -885,7 +885,7 @@
   /* About → Our Story: top-to-bottom timeline, pinned while it plays */
   .tl-sec{background:var(--white);color:var(--matte)}
   .tl-stick{padding:76px 0}
-  .tl-pinned{height:calc(100vh + var(--steps) * 35vh)}
+  .tl-pinned{height:calc(100vh + var(--steps) * 35vh + var(--pan, 0px))}
   .tl-pinned .tl-stick{position:sticky;top:var(--hdr,74px);height:calc(100vh - var(--hdr,74px));padding:48px 0;display:flex;flex-direction:column;overflow:hidden}
   .tl-title{text-align:center;margin:0;font-family:var(--font-d);font-size:clamp(1.76rem,3.2vw,2.56rem);text-transform:uppercase;color:var(--matte)}
   .tl-title::after{content:"";display:block;width:56px;height:4px;margin:12px auto 0;background:var(--orange)}
@@ -2000,3 +2000,19 @@
   .adm-modal-x{display:grid;place-items:center;border:0;border-radius:0;background:none;color:var(--grey-700)}
   .adm-modal-x:hover{background:none;border:0;color:var(--orange)}
   .adm-modal-x:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  /* Our Story (pinned): every size follows the screen height (svh), so the year, the photo and
+     the card always fit, from short laptop screens to tall monitors */
+  .tl-pinned .tl-stick{height:calc(100vh - var(--hdr,74px));height:calc(100svh - var(--hdr,74px));padding:clamp(16px,4svh,48px) 0}
+  .tl-pinned .tl-view{margin-top:clamp(8px,2svh,22px)}
+  .tl-pinned .tl{padding:0}
+  .tl-pinned .tl-item{padding-bottom:clamp(28px,7svh,64px)}
+  .tl-pinned .tl-item:last-child{padding-bottom:0}
+  .tl-pinned .tl-ghost{font-size:clamp(2.2rem,min(7vw,9svh),5.6rem)}
+  .tl-pinned .tl-side{gap:clamp(6px,1.2svh,12px)}
+  .tl-pinned .tl-pic{aspect-ratio:auto;height:clamp(130px,30svh,300px)}
+  .tl-pinned .tl-card{padding:clamp(14px,2.6svh,26px) clamp(18px,2vw,28px)}
+  .tl-pinned .tl-card h3{margin:clamp(6px,1.2svh,12px) 0 clamp(4px,.8svh,8px)}
+  .tl-pinned .tl-progress{margin-top:clamp(6px,1.2svh,10px)}
+  @media (max-width:860px){
+    .tl-pinned .tl-card-pic{aspect-ratio:auto;height:clamp(110px,20svh,200px)}
+  }

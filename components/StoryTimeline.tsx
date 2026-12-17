@@ -26,39 +26,82 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
     setReached(0);
     const n = items.length;
     let mids: number[] = [];
-    let max = 0;
     let viewH = 0;
+    /* where the track stops for each year: a = when it arrives, b = when it leaves.
+       A card that fits is shown in the middle (a = b); a card taller than the view
+       (long text on a phone) is panned from its top to its bottom before moving on. */
+    let pts: number[] = [];
+    let weights: number[] = [];
+    let totalW = 0;
 
     const layout = () => {
-      const v = view.current, t = track.current;
-      if (!v || !t) return;
+      const v = view.current, t = track.current, o = outer.current;
+      if (!v || !t || !o) return;
       // pin the section just under the sticky site header, so the space above and below stays equal
       const hdr = document.querySelector<HTMLElement>("header.site");
-      outer.current?.style.setProperty("--hdr", `${hdr ? hdr.offsetHeight : 0}px`);
-      mids = Array.from(t.querySelectorAll<HTMLElement>(".tl-item")).map((el) => {
+      o.style.setProperty("--hdr", `${hdr ? hdr.offsetHeight : 0}px`);
+      viewH = v.clientHeight;
+      const edge = viewH * 0.08; // clear of the faded top and bottom
+      /* positions from the layout itself (offsetTop), so the slide-in movement
+         of cards not reached yet does not shift the measurements */
+      const els = Array.from(t.querySelectorAll<HTMLElement>(".tl-item"));
+      mids = els.map((el) => {
         const dot = el.querySelector<HTMLElement>(".tl-dot");
         return el.offsetTop + (dot ? dot.offsetTop + dot.offsetHeight / 2 : el.offsetHeight / 2);
       });
-      viewH = v.clientHeight;
-      max = Math.max(0, t.offsetHeight - viewH);
+      pts = [];
+      weights = [];
+      let pan = 0;
+      els.forEach((el, i) => {
+        const parts = Array.from(el.querySelectorAll<HTMLElement>(":scope > .tl-ghost, :scope > .tl-side, :scope > .tl-card")).filter((p) => p.offsetHeight > 0);
+        const T = el.offsetTop + Math.min(...parts.map((p) => p.offsetTop));
+        const B = el.offsetTop + Math.max(...parts.map((p) => p.offsetTop + p.offsetHeight));
+        let s0: number, s1: number;
+        if (B - T <= viewH - 2 * edge) s0 = s1 = (T + B) / 2 - viewH / 2;
+        else {
+          s0 = T - edge;
+          s1 = B - viewH + edge;
+        }
+        if (i > 0) weights.push(1); // moving on to this year
+        /* each year rests a moment where it arrives (and, for a tall card, where it ends) */
+        pts.push(s0, s0, s1, s1);
+        weights.push(0.25, Math.max(0, s1 - s0) / viewH, s1 > s0 ? 0.25 : 0);
+        pan += Math.max(0, s1 - s0);
+      });
+      totalW = weights.reduce((x, y) => x + y, 0);
+      o.style.setProperty("--pan", `${Math.round(pan)}px`);
     };
 
     let raf = 0;
     const frame = () => {
       raf = 0;
       const o = outer.current, t = track.current, f = fillEl.current;
-      if (!o || !t || !f || !mids.length) return;
+      if (!o || !t || !f || !pts.length) return;
       const hdr = parseFloat(o.style.getPropertyValue("--hdr")) || 0;
       const total = o.offsetHeight - (window.innerHeight - hdr);
       const p = total > 0 ? Math.min(1, Math.max(0, (hdr - o.getBoundingClientRect().top) / total)) : 1;
       /* the last year is reached a little before the end, so it rests on screen */
-      const at = Math.min(1, p / 0.85) * (n - 1);
-      const lo = Math.floor(at), hi = Math.min(n - 1, lo + 1);
-      const y = mids[lo] + (mids[hi] - mids[lo]) * (at - lo);
-      t.style.transform = `translate3d(0, ${-Math.min(max, Math.max(0, y - viewH / 2))}px, 0)`;
-      f.style.height = `${y}px`;
-      /* a year counts as reached once the line is most of the way to it */
-      setReached(Math.min(n - 1, Math.floor(at + 0.35)));
+      let q = Math.min(1, p / 0.85) * totalW;
+      let off = pts[0];
+      for (let k = 0; k < weights.length; k++) {
+        const w = weights[k];
+        if (q <= w || k === weights.length - 1) {
+          const r = w > 0 ? Math.min(1, Math.max(0, q / w)) : 1;
+          off = pts[k] + (pts[k + 1] - pts[k]) * r;
+          break;
+        }
+        q -= w;
+      }
+      t.style.transform = `translate3d(0, ${-off}px, 0)`;
+      /* the orange line fills down to the middle of the view */
+      const mid = off + viewH / 2;
+      f.style.height = `${Math.min(mids[n - 1], Math.max(0, mid))}px`;
+      /* a year counts as reached once its dot is near the middle of the view */
+      let r = 0;
+      mids.forEach((m, i) => {
+        if (m <= mid + viewH * 0.18) r = i;
+      });
+      setReached(r);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(frame);
