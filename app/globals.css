@@ -2016,3 +2016,11 @@
   @media (max-width:860px){
     .tl-pinned .tl-card-pic{aspect-ratio:auto;height:clamp(110px,20svh,200px)}
   }
+  /* phones: card titles (products and services) get a little air between the letters */
+  @media (max-width:760px){
+    .pcard h3,.mmain h3,.pc-body h3,.pc-panel b,.spot-sheet h3,.service-preview h3,.svc-card h3{letter-spacing:.04em}
+  }
+  /* phones: section titles (h2) get the same little air between the letters as the card titles */
+  @media (max-width:760px){
+    .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.ctaband h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2,.ae-head h1,.page-head h1{letter-spacing:.04em}
+  }
