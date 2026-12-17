@@ -35,9 +35,13 @@ export const metadata: Metadata = {
     baiduspider: "noindex, nofollow, noarchive",
   },
   icons: {
-    icon: { url: "/assets/images/q-resources-favicon.png", type: "image/png" },
-    shortcut: { url: "/assets/images/q-resources-favicon.png", type: "image/png" },
-    apple: "/assets/images/q-resources-logo.png",
+    /* square WebP icons (the old one was 64×60, so browsers squeezed the Q); ?v=2 makes browsers fetch the new ones.
+       The home-screen icon stays PNG: iPhones only accept PNG there, and it loads only when someone adds the site to a home screen. */
+    icon: [
+      { url: "/assets/images/q-resources-favicon-32.webp?v=2", type: "image/webp", sizes: "32x32" },
+      { url: "/assets/images/q-resources-favicon.webp?v=2", type: "image/webp", sizes: "64x64" },
+    ],
+    apple: { url: "/assets/images/apple-touch-icon.png?v=2", sizes: "180x180" },
   },
 };
 
