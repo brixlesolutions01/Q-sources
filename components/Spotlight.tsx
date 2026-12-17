@@ -111,7 +111,6 @@ export default function Spotlight() {
             <div className="spot-foot">
               <div className="spot-price">
                 <span>{s.price}</span>
-                <small>{t("feat_aslisted")}</small>
               </div>
               {/* Enquire Now: the request form on Contact, with this unit named in it; Details: the unit's page */}
               <div className="spot-ctas">

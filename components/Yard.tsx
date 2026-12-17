@@ -7,16 +7,12 @@ import { ListingCard, ListingRow } from "./Listing";
 import { useSite } from "./SiteContext";
 import { Reveal, rvClass, useReveal } from "./ui";
 
-/* the home page shows eight listings; "View all" opens All Equipment */
-const PAGE_SIZE = 8;
-
 export default function Yard() {
   const { t, lang } = useSite();
-  const { ITEMS } = useCatalog();
+  const { ITEMS, inventoryPreview } = useCatalog();
   const [view, setView] = useState<"grid" | "list">("grid");
   const [manRef, manShown] = useReveal();
 
-  const show = ITEMS.slice(0, PAGE_SIZE);
   const renderKey = `${view}|${lang}`;
 
   return (
@@ -50,9 +46,9 @@ export default function Yard() {
           ref={manRef}
           className={rvClass(view === "grid" ? "pgrid yard-grid" : "manifest yard-list", manShown)}
           role="list"
-          style={show.length === 0 ? { display: "none" } : undefined}
+          style={inventoryPreview.length === 0 ? { display: "none" } : undefined}
         >
-          {show.map((it, i) =>
+          {inventoryPreview.map((it, i) =>
             view === "grid" ? (
               <ListingCard key={`${renderKey}-${it.slug}`} it={it} i={i} />
             ) : (
@@ -61,7 +57,7 @@ export default function Yard() {
           )}
         </div>
 
-        <div className="viewall" hidden={ITEMS.length <= PAGE_SIZE}>
+        <div className="viewall" hidden={ITEMS.length <= inventoryPreview.length}>
           <Link className="btn-y" href="/all-equipment/">
             {`${t("view_all")} ${t("listings")}`}
           </Link>

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
+import { CATEGORIES, CONTACT_EMAIL } from "@/lib/data";
 import { useSite, type FormState } from "./SiteContext";
-import { Reveal } from "./ui";
 import Dropdown from "./Dropdown";
 
 const INTENTS = ["Buy equipment", "Sell equipment", "Project management"];
@@ -30,7 +29,7 @@ function mailtoFor(f: FormState) {
   );
 }
 
-/* The request form: on the home page (#contact) and on /contact/ (#contact-form). */
+/* The request form on /contact/ (#contact-form): every call to action on the site leads here. */
 export function RequestForm() {
   const { t, catLabel, form, setForm } = useSite();
   const [sentHref, setSentHref] = useState<string | null>(null);
@@ -119,49 +118,5 @@ export function RequestForm() {
       </p>
       <p className="fine">Your details are never shared publicly. We only contact you about this request.</p>
     </form>
-  );
-}
-
-export function Contact() {
-  const { t } = useSite();
-
-  return (
-    /* same design as the Contact page: light section, form in a dark box */
-    <div className="ct-light">
-    <section className="block contact-sec contact-page" id="contact">
-      <div className="wrap">
-        <Reveal className="contact-grid">
-          <div className="contact-left">
-            <h2>{t("contact_title")}</h2>
-            <p>
-              Many wireline items are never publicly listed. Tell us what you need or what you want to sell, and we will reply within one business day.
-            </p>
-            <p className="contact-links">
-              <a href={CONTACT_PHONE.href} dir="ltr">{CONTACT_PHONE.label}</a>
-              <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
-            </p>
-            <div className="contact-points">
-              <div className="cp">
-                <b>Deep industry network</b>
-                <span>Direct access to operators, service companies, and owners worldwide.</span>
-              </div>
-              <div className="cp">
-                <b>Inquiry only, no online payments</b>
-                <span>Deals are agreed with you directly, so there is no checkout and no card data on this site.</span>
-              </div>
-              <div className="cp">
-                <b>Experience that audits suppliers</b>
-                <span>15+ years of project management and ISO 9001, 14001, 45001 auditing.</span>
-              </div>
-            </div>
-          </div>
-          <div className="ct-formbox">
-            <h3>Send a request</h3>
-            <RequestForm />
-          </div>
-        </Reveal>
-      </div>
-    </section>
-    </div>
   );
 }

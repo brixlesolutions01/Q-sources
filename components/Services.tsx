@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { Arrow, IntentLink, Reveal, scrollToId } from "./ui";
+import { Arrow, IntentLink, Reveal } from "./ui";
 
 type Service = {
   id: string;
@@ -188,6 +188,24 @@ function ServicePreview({ service }: { service: Service }) {
   );
 }
 
+/* The closing question, as one card: the last section of the home page */
+export function QCta() {
+  return (
+    <section className="block q-cta-sec" aria-label="Contact us">
+      <div className="wrap">
+        <Reveal className="svc-cta">
+          <h2>
+            <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
+          </h2>
+          <Link className="btn-o" href={CONTACT_FORM_URL}>
+            Contact us
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export default function Services({ compact = false }: { compact?: boolean }) {
   const { t } = useSite();
   return (
@@ -206,15 +224,6 @@ export default function Services({ compact = false }: { compact?: boolean }) {
                 <ServicePreview key={service.id} service={service} />
               ))}
             </div>
-            {/* the closing question, as one card under the three services */}
-            <Reveal className="svc-cta">
-              <h2>
-                <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
-              </h2>
-              <Link className="btn-o" href={CONTACT_FORM_URL} onClick={(e) => scrollToId(e, "contact")}>
-                Contact us
-              </Link>
-            </Reveal>
           </>
         ) : (
           SERVICES.map((s) => <ServiceCard key={s.no} s={s} />)
