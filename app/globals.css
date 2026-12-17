@@ -1927,3 +1927,49 @@
     [dir="rtl"] #spotlight .spot-media .spot-nav.prev{right:auto;left:60px}
     [dir="rtl"] #spotlight .spot-media .spot-nav.next{right:auto;left:12px}
   }
+  /* All Equipment on phones: the search box sits above the heading (under the breadcrumb) */
+  @media (max-width:760px){
+    .list-page:has(.ae-head)>.wrap{display:flex;flex-direction:column}
+    .list-page .ae-head{display:contents}
+    .list-page .ae-head .crumbs{order:1}
+    .list-page:has(.ae-head) .ae-search-wrap{order:2;margin-top:14px}
+    .list-page:has(.ae-head) .ae-search-wrap .ae-search-row{margin-bottom:0}
+    .list-page .ae-head h1{order:3;margin-top:20px}
+    .list-page .ae-head .ae-desc{order:4;margin-bottom:22px}
+    .list-page:has(.ae-head) .ae-layout{order:5}
+    .list-page:has(.ae-head) .ae-cta{order:6}
+  }
+  /* All Equipment: filter button beside the search box (phones) and the filters panel sliding up from the bottom */
+  .ae-search-bar{display:flex;gap:10px;align-items:stretch}
+  .ae-search-bar .ae-search-row{flex:1 1 auto;min-width:0}
+  .ae-filter-btn,.ae-side .ae-side-head .ae-sheet-x,.ae-side .ae-sheet-go{display:none}
+  .ae-side-head{display:flex;justify-content:space-between;align-items:center}
+  @media (max-width:760px){
+    .list-page:has(.ae-head) .ae-search-wrap .ae-search-bar{margin-bottom:0}
+    .ae-filter-btn{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;min-height:50px;padding:0 16px;border:1px solid rgba(var(--matte-rgb),.22);background:var(--matte);color:var(--white);font-family:var(--font-b);font-weight:800;font-size:.92rem;cursor:pointer;transition:background .15s ease,color .15s ease}
+    .ae-filter-btn:hover,.ae-filter-btn[aria-expanded="true"]{background:var(--orange);color:var(--matte);border-color:var(--orange)}
+    .ae-filter-badge{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--orange);color:var(--matte);font-family:var(--font-m);font-size:.7rem;font-weight:800;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--white)}
+    .ae-filter-btn:hover .ae-filter-badge{background:var(--matte);color:var(--white)}
+    .ae-layout>.ae-side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:120;display:flex;flex-direction:column;width:auto;height:auto;min-height:0;max-height:82vh;margin:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border:0;border-top:4px solid var(--orange);border-radius:16px 16px 0 0;box-shadow:0 -18px 40px rgba(var(--black-rgb),.3);transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
+    .ae-layout>.ae-side.sheet-open{transform:none;visibility:visible;transition:transform .28s ease}
+    .ae-layout>.ae-side .ae-side-head{margin:0 0 6px}
+    .ae-layout>.ae-side .ae-side-head h2{display:block;margin:0;font-size:1.4rem}
+    .ae-layout>.ae-side .ae-sheet-x{display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--grey-50);color:var(--matte)}
+    .ae-layout>.ae-side .ae-sheet-x:hover{background:var(--orange);color:var(--matte)}
+    .ae-layout>.ae-side .ae-filters{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+    .ae-layout>.ae-side .ae-sheet-go{display:flex;flex:none;justify-content:center;align-items:center;width:100%;min-height:50px;margin-top:12px;padding:0 16px;border:0;border-radius:0;background:var(--orange);color:var(--matte);font-family:var(--font-b);font-weight:800;font-size:1rem}
+    .ae-layout>.ae-side .ae-sheet-go:hover{background:var(--orange-hot);color:var(--matte)}
+    .ae-sheet-bg{position:fixed;inset:0;z-index:110;background:rgba(var(--matte-3-rgb),.55);animation:aeFade .2s ease}
+    html.ae-sheet-lock,html.ae-sheet-lock body{overflow:hidden}
+  }
+  @keyframes aeFade{from{opacity:0}to{opacity:1}}
+  /* phones: the filter button is a square icon so the search box keeps its width */
+  @media (max-width:760px){
+    .ae-filter-btn{justify-content:center;width:50px;min-width:50px;padding:0}
+    .ae-filter-btn .ae-filter-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .ae-filter-btn svg{width:22px;height:22px}
+  }
+  /* All Equipment "Can't find" box: everything centred, the button under the text */
+  .svc-cta.ae-cta{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+  .svc-cta.ae-cta p{margin-left:auto;margin-right:auto}
+  @media (max-width:760px){.svc-cta.ae-cta{align-items:center}}

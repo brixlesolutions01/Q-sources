@@ -144,12 +144,34 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   const [showSold, setShowSold] = useState(true);
   const [openCats, setOpenCats] = useState(true);
   const [openAvail, setOpenAvail] = useState(true);
+  /* phones: the filters live in a panel that slides up from the bottom,
+     opened by the button beside the search box */
+  const [sheetOpen, setSheetOpen] = useState(false);
   useEffect(() => {
-    if (sidebar && window.matchMedia("(max-width:1020px)").matches) {
+    /* tablets: groups start folded (phones keep them open inside the panel) */
+    if (sidebar && window.matchMedia("(min-width:761px) and (max-width:1020px)").matches) {
       setOpenCats(false);
       setOpenAvail(false);
     }
   }, [sidebar]);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const mq = window.matchMedia("(max-width:760px)");
+    const close = () => {
+      if (!mq.matches) setSheetOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheetOpen(false);
+    };
+    document.documentElement.classList.add("ae-sheet-lock");
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", close);
+    return () => {
+      document.documentElement.classList.remove("ae-sheet-lock");
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", close);
+    };
+  }, [sheetOpen]);
   /* All Equipment opened from the home page search (?q=) or from a category in
      the header menu (?cat=): start with that search / category. The header sends
      "ae-url" when it changes the address while this page is already open. */
@@ -242,6 +264,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
       </li>
     );
     const nAvail = items.filter((it) => it.status === "available").length;
+    const nActive = (cat !== "all" ? 1 : 0) + (showAvail && showSold ? 0 : 1);
     const statusBtn = (on: boolean, set: (v: boolean) => void, label: string, n: number) => (
       <li>
         <button type="button" role="checkbox" aria-checked={on ? "true" : "false"} onClick={() => set(!on)}>
@@ -273,6 +296,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
       <>
       {/* search on its own row: a search icon inside the box, no label above it */}
       <div className="ae-search-wrap">
+      <div className="ae-search-bar">
       <label className="ae-search-row">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -312,6 +336,23 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
           }}
         />
       </label>
+      <button
+        type="button"
+        className="ae-filter-btn"
+        aria-label={`${t("ae_filters")}${nActive ? ` (${nActive})` : ""}`}
+        aria-expanded={sheetOpen ? "true" : "false"}
+        aria-controls="ae-filters-panel"
+        onClick={() => setSheetOpen(true)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        </svg>
+        <span className="ae-filter-txt">{t("ae_filters")}</span>
+        {nActive ? <span className="ae-filter-badge">{nActive}</span> : null}
+      </button>
+      </div>
       {showSug ? (
         <div className="cs-suggest ae-suggest" id="ae-suggest" role="listbox">
           {suggestions.length === 0 ? (
@@ -358,8 +399,16 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
       ) : null}
       </div>
       <div className="ae-layout">
-        <aside className="ae-side" aria-label={t("ae_filters")}>
-          <h2>{t("ae_filters")}</h2>
+        {sheetOpen ? <div className="ae-sheet-bg" onClick={() => setSheetOpen(false)} aria-hidden="true" /> : null}
+        <aside id="ae-filters-panel" className={`ae-side${sheetOpen ? " sheet-open" : ""}`} aria-label={t("ae_filters")}>
+          <div className="ae-side-head">
+            <h2>{t("ae_filters")}</h2>
+            <button type="button" className="ae-sheet-x" aria-label="Close filters" onClick={() => setSheetOpen(false)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
           <div className="ae-filters">
             {group(
               "aeCats",
@@ -382,6 +431,9 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
               </>,
             )}
           </div>
+          <button type="button" className="btn-o ae-sheet-go" onClick={() => setSheetOpen(false)}>
+            {t("ae_show_results")} ({list.length})
+          </button>
         </aside>
         <div className="ae-main">
           <div className="pgrid" role="list" style={list.length === 0 ? { display: "none" } : undefined}>
