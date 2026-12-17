@@ -2,19 +2,37 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, CONTACT_PHONE, type Item } from "@/lib/data";
+import { CATEGORIES, CONTACT_FORM_URL, CONTACT_PHONE, type Item } from "@/lib/data";
 import site from "@/content/site.json";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
-import { rvClass, useReveal } from "./ui";
+import { IntentLink, rvClass, useReveal } from "./ui";
 import { sized } from "@/lib/img";
+
+/* A listing's two buttons: Enquire Now opens the request form on Contact with
+   the listing named in it; Details opens the listing's page. Details also
+   stretches over the whole card or row (CSS), so a click anywhere else on it
+   opens the page as before. */
+function ListingCtas({ it }: { it: Item }) {
+  const { t } = useSite();
+  return (
+    <span className="lc-ctas">
+      <IntentLink className="lc-enq" intent="Buy equipment" details={it.t} aria-label={`${t("feat_enquire")}: ${it.t}`}>
+        {t("feat_enquire")}
+      </IntentLink>
+      <Link className="lc-det" href={it.url} aria-label={`${t("feat_details")}: ${it.t}`}>
+        {t("feat_details")}
+      </Link>
+    </span>
+  );
+}
 
 /* One listing row — same markup as the home page inventory. */
 export function ListingRow({ it, i }: { it: Item; i: number }) {
   const { t, catLabel } = useSite();
   const statusText = it.status === "available" ? t("st_avail") : t("st_sold");
   return (
-    <Link className="mrow" role="listitem" style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }} href={it.url}>
+    <div className="mrow" role="listitem" style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }}>
       <span className="idx">{String(i + 1).padStart(2, "0")}</span>
       {it.img ? (
         <span className="mthumb">
@@ -25,7 +43,7 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
           <b>{it.panel || it.t}</b>
         </span>
       )}
-      <span className="mmain">
+      <div className="mmain">
         <span className="mcat">{it.catLabel}</span>
         <h3>{it.t}</h3>
         <p className="mspec">{it.spec}</p>
@@ -39,16 +57,16 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
             </span>
           ) : null}
         </span>
-      </span>
-      <span className="mright">
+      </div>
+      <div className="mright">
         <span className={`pill ${it.status === "available" ? "avail" : "sold"}`}>{statusText}</span>
         <span className="mprice">
           {it.was ? <s>{it.was}</s> : null}
           {it.price}
         </span>
-        <span className="mgo">View →</span>
-      </span>
-    </Link>
+        <ListingCtas it={it} />
+      </div>
+    </div>
   );
 }
 
@@ -57,7 +75,7 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
   const { t } = useSite();
   const statusText = it.status === "available" ? t("st_avail") : t("st_sold");
   return (
-    <Link className="pcard" role="listitem" style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }} href={it.url}>
+    <div className="pcard" role="listitem" style={{ animationDelay: `${Math.min(i * 35, 280)}ms` }}>
       <span className="pc-media">
         {it.img ? (
           <img src={sized(it.img, 600)} alt={it.alt || it.t} loading="lazy" />
@@ -68,19 +86,19 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
         )}
         <span className={`pill ${it.status === "available" ? "avail" : "sold"}`}>{statusText}</span>
       </span>
-      <span className="pc-body">
+      <div className="pc-body">
         <span className="mcat">{it.catLabel}</span>
         <h3>{it.t}</h3>
         <p className="pc-spec">{it.spec}</p>
-        <span className="pc-foot">
+        <div className="pc-foot">
           <span className="mprice">
             {it.was ? <s>{it.was}</s> : null}
             {it.price}
           </span>
-          <span className="mgo">View →</span>
-        </span>
-      </span>
-    </Link>
+          <ListingCtas it={it} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -173,7 +191,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
             <a className="ae-phone" href={CONTACT_PHONE.href} dir="ltr">
               {CONTACT_PHONE.label}
             </a>
-            <Link className="btn-o" href="/contact/">
+            <Link className="btn-o" href={CONTACT_FORM_URL}>
               {site.pages.about.ctaButton}
             </Link>
           </div>

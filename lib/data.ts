@@ -64,8 +64,11 @@ export type Spot = {
 };
 
 export const LIVE_SITE = "https://www.q-resources.com";
+export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+/* where every call to action on the site leads: the request form on the Contact page */
+export const CONTACT_FORM_URL = "/contact/#contact-form";
 /* the menu's Login opens the admin panel (CMS) */
 export const LOGIN_URL = "/login/";
 
@@ -166,16 +169,43 @@ const toSpot = (p: Product): Spot => ({
   specs: specPairs(p),
 });
 
+function selectInventoryPreview(products: Product[]): Item[] {
+  // Prefer listings specific to a category, while keeping catalog order for ties.
+  const available = products.filter((p) => !p.sold).sort((a, b) => a.categories.length - b.categories.length);
+  const candidates = new Map(CATEGORIES.map(({ key }) => [key, available.filter((p) => p.categories.includes(key))]));
+  const selected = new Map<string, Product>();
+
+  function assign(category: string, visited: Set<string>): boolean {
+    for (const product of candidates.get(category) ?? []) {
+      if (visited.has(product.slug)) continue;
+      visited.add(product.slug);
+      const owner = [...selected].find(([, item]) => item.slug === product.slug)?.[0];
+      // Move a shared listing only if its current category can use another one.
+      if (owner && !assign(owner, visited)) continue;
+      selected.set(category, product);
+      return true;
+    }
+    return false;
+  }
+
+  for (const { key } of CATEGORIES) {
+    assign(key, new Set());
+    if (selected.size === 4) break;
+  }
+  return Array.from(selected.values(), toItem);
+}
+
 /* Everything the pages need, worked out from one product list. */
 export function buildCatalog(products: Product[]) {
   const ITEMS = products.map(toItem);
+  const allEquipment = [...ITEMS].sort((a, b) => Number(a.status === "sold") - Number(b.status === "sold"));
   const inCategory = (key: string) => products.filter((p) => p.categories.includes(key));
   const countFor = (key: string) => (key === "all" ? ITEMS.length : inCategory(key).length);
-  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(toItem));
+  const itemsIn = (key: string) => (key === "all" ? allEquipment : inCategory(key).map(toItem));
   const getProduct = (slug: string) => products.find((p) => p.slug === slug);
   /* home-page featured units: the products marked "featured" that have a photo */
   const SPOTLIGHT = products.filter((p) => p.featured && p.images.length).map(toSpot);
-  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT };
+  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products) };
 }
 
 export type Catalog = ReturnType<typeof buildCatalog>;

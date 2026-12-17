@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CATEGORIES } from "@/lib/data";
 import { CAT_I18N, I18N, RTL_LANGS, type Dict } from "@/lib/i18n";
 
@@ -139,10 +139,14 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   const setForm = useCallback((patch: Partial<FormState>) => setFormState((f) => ({ ...f, ...patch })), []);
 
-  /* every "#contact" CTA presets the form's "I want to" (and, for the
-     featured unit, the details box when it is still empty) */
-  const presetIntent = useCallback((intent: string, details?: string) => {
-    setFormState((f) => ({ ...f, intent, details: details && !f.details ? details : f.details }));
+  /* every call to action presets the form's "I want to"; a product's Enquire Now
+     also names the product in the details box. Text the visitor typed there is
+     kept: only an empty box, or one still holding the last preset, changes. */
+  const lastPreset = useRef("");
+  const presetIntent = useCallback((intent: string, details = "") => {
+    const prev = lastPreset.current;
+    lastPreset.current = details;
+    setFormState((f) => ({ ...f, intent, details: !f.details || f.details === prev ? details : f.details }));
   }, []);
 
   const value = useMemo<Site>(

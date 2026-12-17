@@ -89,7 +89,8 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="ct-formbox">
+          {/* every call to action on the site links here: /contact/#contact-form */}
+          <div className="ct-formbox" id="contact-form">
             <h3>Send a request</h3>
             <p>Tell us what you need or what you want to sell, and we will reply within one business day.</p>
             <RequestForm />

@@ -64,17 +64,15 @@ export default function Hero() {
       <div className="wrap hero-inner">
         <div className="hero-top">
           <h1>
-            <span className="line">
-              <span className="or">{t("hero_h1a")}</span> <span>{t("hero_h1b")}</span>
-            </span>{" "}
-            <span className="line">{t("hero_h1c")}</span>
+            <span className="line or">{t("hero_h1a")}</span>{" "}
+            <span className="line">{t("hero_h1b")}</span>
           </h1>
           <p className="hero-sub">{t("hero_sub")}</p>
           <div className="hero-ctas">
             <a className="hcta solid" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
               {t("hero_cta1")}
             </a>
-            <IntentLink className="hcta" intent="Buy equipment">
+            <IntentLink className="hcta" intent="Sell equipment">
               {t("hero_cta2")}
             </IntentLink>
           </div>
