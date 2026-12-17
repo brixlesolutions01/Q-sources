@@ -87,11 +87,25 @@ function LangSwitcher() {
   );
 }
 
+/* down arrow for the mobile submenus (turns up while open) */
+function MenuChevron() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Header() {
   const { t, catLabel, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
   const { countFor } = useCatalog();
   const router = useRouter();
   const pathname = usePathname();
+  /* mobile menu: which submenu (All Equipment or Services) is open under its arrow */
+  const [mSub, setMSub] = useState<"" | "all" | "svc">("");
+  useEffect(() => {
+    if (!mobileOpen) setMSub("");
+  }, [mobileOpen]);
 
   /* close the menus after moving to another page */
   useEffect(() => {
@@ -195,7 +209,14 @@ export function Header() {
           aria-controls="mobileMenu"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
-          ☰
+          {/* three lines, or a cross while the menu is open */}
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            {mobileOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            )}
+          </svg>
         </button>
       </div>
       <div
@@ -205,30 +226,55 @@ export function Header() {
           if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
       >
-        <details>
-          <summary className={allOn ? "active" : undefined}>{t("nav_all")}</summary>
-          <div className="m-cats">
-            <Link href="/all-equipment/" onClick={() => tellListing()}>
-              {t("all_equipment")}
-            </Link>
+        {/* the name opens the page; the arrow beside it opens the submenu */}
+        <div className={`m-row${mSub === "all" ? " open" : ""}`}>
+          <Link href="/all-equipment/" className={allOn ? "active" : undefined} onClick={() => tellListing()}>
+            {t("nav_all")}
+          </Link>
+          <button
+            type="button"
+            className="m-sub-btn"
+            aria-label={`${t("nav_all")}: categories`}
+            aria-expanded={mSub === "all" ? "true" : "false"}
+            aria-controls="mSubAll"
+            onClick={() => setMSub(mSub === "all" ? "" : "all")}
+          >
+            <MenuChevron />
+          </button>
+        </div>
+        {mSub === "all" ? (
+          <div className="m-cats" id="mSubAll">
             {CATEGORIES.map((c) => (
               <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
                 {catLabel(c.key)} ({countFor(c.key)})
               </button>
             ))}
           </div>
-        </details>
-        <details>
-          <summary className={svcOn ? "active" : undefined}>{t("foot_services")}</summary>
-          <div className="m-cats">
-            <Link href="/services/">{t("foot_services")}</Link>
+        ) : null}
+        <div className={`m-row${mSub === "svc" ? " open" : ""}`}>
+          <Link href="/services/" className={svcOn ? "active" : undefined}>
+            {t("foot_services")}
+          </Link>
+          <button
+            type="button"
+            className="m-sub-btn"
+            aria-label={`${t("foot_services")}: list`}
+            aria-expanded={mSub === "svc" ? "true" : "false"}
+            aria-controls="mSubSvc"
+            onClick={() => setMSub(mSub === "svc" ? "" : "svc")}
+          >
+            <MenuChevron />
+          </button>
+        </div>
+        {mSub === "svc" ? (
+          <div className="m-cats" id="mSubSvc">
             {SERVICES.map((s) => (
               <Link key={s.id} href={`/services/#${s.id}`}>
                 {s.title}
               </Link>
             ))}
           </div>
-        </details>
+        ) : null}
         {navLink("/companies-for-sale/", t("nav_companies"))}
         {navLink("/about/", t("nav_about"))}
         {navLink("/contact/", t("nav_contact"))}

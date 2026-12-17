@@ -1844,3 +1844,13 @@
   .ts-social .ts-phone svg{width:15px;height:15px;fill:currentColor}
   .topstrip .ts-social .ts-phone svg{width:14px;height:14px}
   @media (min-width:761px){.topstrip .ts-social .ts-phone svg{width:15px;height:15px}}
+  /* Mobile menu: menu button shows a cross while open; All Equipment and Services rows have the page link and a submenu arrow */
+  .burger svg{display:block;margin:auto}
+  .mobile-menu .m-row{display:flex;align-items:stretch;border-bottom:1px solid rgba(var(--paper-rgb),.14)}
+  .mobile-menu .m-row>a{flex:1 1 auto;border-bottom:0}
+  .mobile-menu .m-sub-btn{flex:none;width:48px;min-height:44px;display:grid;place-items:center;background:none;border:0;border-left:1px solid rgba(var(--paper-rgb),.14);color:var(--paper);cursor:pointer;padding:0}
+  .mobile-menu .m-sub-btn svg{transition:transform .2s ease}
+  .mobile-menu .m-row.open .m-sub-btn{color:var(--orange)}
+  .mobile-menu .m-row.open .m-sub-btn svg{transform:rotate(180deg)}
+  .mobile-menu .m-sub-btn:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+  .mobile-menu .m-row+.m-cats{border-bottom:1px solid rgba(var(--paper-rgb),.14);padding:4px 0 8px}
