@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
   const p = seed.products.find((x) => x.slug === slug);
-  return { title: `${p?.title ?? "Equipment"} — Quantum Resource Facilius` };
+  return { title: `${p?.title ?? "Equipment"} | Quantum Resource Facilius` };
 }
 
 export default async function ProductPage({ params }: Props) {

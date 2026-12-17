@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = categoryOf((await params).slug);
-  return { title: `${c?.label ?? "Category"} — Quantum Resource Facilius` };
+  return { title: `${c?.label ?? "Category"} | Quantum Resource Facilius` };
 }
 
 /* One page per menu category. Categories with no listings on the live

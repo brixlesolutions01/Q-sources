@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AdminApp from "@/components/admin/AdminApp";
 
-export const metadata: Metadata = { title: "Admin — Quantum Resource Facilius" };
+export const metadata: Metadata = { title: "Admin | Quantum Resource Facilius" };
 
 /* The CMS admin panel. Everything happens in the browser against the PHP
    API in /api/admin/; only a logged-in admin can see or change anything.

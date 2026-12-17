@@ -5,7 +5,7 @@ import { CONTACT_FORM_URL } from "@/lib/data";
 import StoryTimeline from "@/components/StoryTimeline";
 import VideoFacade from "@/components/VideoFacade";
 
-export const metadata: Metadata = { title: "About — Quantum Resource Facilius" };
+export const metadata: Metadata = { title: "About | Quantum Resource Facilius" };
 
 /* Content of www.q-resources.com/about/ (imported into content/site.json).
    The live page shows its story as slide pictures; here each slide is a

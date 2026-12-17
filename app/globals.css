@@ -1984,3 +1984,19 @@
     .ae-layout>.ae-side .ae-sheet-x{width:40px;height:40px;border:0;border-radius:0;background:none;color:var(--matte);box-shadow:none}
     .ae-layout>.ae-side .ae-sheet-x:hover{background:none;color:var(--orange)}
   }
+  /* Admin: one popup style. Messages (saved, deleted, errors) pop up in the corner;
+     confirm boxes keep the shared card with a plain cross */
+  .adm-toasts{position:fixed;top:84px;right:20px;z-index:110;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 40px));pointer-events:none}
+  .adm-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 16px;background:var(--white);color:var(--matte);border-left:4px solid var(--orange);box-shadow:0 16px 40px rgba(var(--matte-rgb),.25);animation:adm-toast-in .22s ease-out}
+  .adm-toast.bad{border-left-color:var(--danger)}
+  .adm-toast p{flex:1 1 auto;margin:2px 0 0;font-weight:700;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
+  .adm-toast-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;background:var(--orange);color:var(--matte);font-weight:900;font-size:.95rem}
+  .adm-toast.bad .adm-toast-ico{background:var(--danger);color:var(--white)}
+  .adm-toast-x{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;color:var(--grey-600);cursor:pointer}
+  .adm-toast-x:hover{color:var(--orange)}
+  .adm-toast-x:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  @keyframes adm-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @media (max-width:640px){.adm-toasts{top:auto;bottom:16px;right:12px;left:12px;width:auto}}
+  .adm-modal-x{display:grid;place-items:center;border:0;border-radius:0;background:none;color:var(--grey-700)}
+  .adm-modal-x:hover{background:none;border:0;color:var(--orange)}
+  .adm-modal-x:focus-visible{outline:2px solid var(--orange);outline-offset:2px}

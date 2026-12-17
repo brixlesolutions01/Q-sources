@@ -5,7 +5,7 @@ import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import site from "@/content/site.json";
 import { CONTACT_PHONE } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Contact — Quantum Resource Facilius" };
+export const metadata: Metadata = { title: "Contact | Quantum Resource Facilius" };
 
 /* Content of www.q-resources.com/contact/ (imported into content/site.json),
    with lines from the site's About page, the request form and the site's FAQ. */

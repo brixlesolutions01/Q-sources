@@ -67,7 +67,7 @@ export function ProductScreen({ slug }: { slug?: string }) {
     const title = (seo && p.meta_title?.trim()) || p.title;
     const desc = (seo && p.meta_description?.trim()) || "";
     const before = document.title;
-    document.title = `${title} — Quantum Resource Facilius`;
+    document.title = `${title} | Quantum Resource Facilius`;
     const undo: (() => void)[] = [];
     if (seo) {
       const abs = (u: string) => (u.startsWith("/") ? location.origin + u : u);

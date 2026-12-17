@@ -3,7 +3,7 @@ import Listing from "@/components/Listing";
 import PageHead from "@/components/PageHead";
 import { COMPANIES_KEY } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Companies for Sale — Quantum Resource Facilius" };
+export const metadata: Metadata = { title: "Companies for Sale | Quantum Resource Facilius" };
 
 export default function CompaniesPage() {
   return (

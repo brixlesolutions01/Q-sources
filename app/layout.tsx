@@ -11,7 +11,7 @@ import { SiteProvider } from "@/components/SiteContext";
 
 /* Staging site: it must never be indexed by search engines (see CLAUDE.md). */
 export const metadata: Metadata = {
-  title: "Quantum Resource Facilius — Oilfield Equipment",
+  title: "Quantum Resource Facilius | Oilfield Equipment",
   description:
     "Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment. Sell, find, and project-manage energy equipment.",
   robots: {

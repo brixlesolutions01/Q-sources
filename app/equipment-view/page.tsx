@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductScreen } from "@/components/ProductView";
 
-export const metadata: Metadata = { title: "Equipment — Quantum Resource Facilius" };
+export const metadata: Metadata = { title: "Equipment | Quantum Resource Facilius" };
 
 /* Product page for listings added in the admin panel after the last build.
    Apache serves this page for /equipment/<slug>/ when no pre-built page

@@ -281,8 +281,35 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
             ))}
           </nav>
         ) : null}
-        {notice ? <p className="adm-notice">{notice}</p> : null}
-        {error ? <p className="adm-err">{error}</p> : null}
+        {/* saved / deleted / error messages pop up in the corner, in the admin's own style */}
+        <div className="adm-toasts">
+          {notice ? (
+            <div className="adm-toast ok" role="status" key={"n" + notice}>
+              <span className="adm-toast-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <p>{notice}</p>
+              <button type="button" className="adm-toast-x" aria-label="Close message" onClick={() => setNotice("")}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+          {error ? (
+            <div className="adm-toast bad" role="alert" key={"e" + error}>
+              <span className="adm-toast-ico" aria-hidden="true">!</span>
+              <p>{error}</p>
+              <button type="button" className="adm-toast-x" aria-label="Close message" onClick={() => setError("")}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ) : null}
+        </div>
 
         {view.mode === "password" ? (
           <PasswordForm onDone={() => setView({ mode: "list" })} onError={handle} onNotice={setNotice} />
@@ -489,7 +516,7 @@ function Editor({
 
   /* what the URL, title and description will be on the website */
   const slugNow = toSlug(f.slug) || toSlug(f.title) || "…";
-  const seoTitle = (f.meta_title.trim() || f.title.trim() || "Product title") + " — Quantum Resource Facilius";
+  const seoTitle = (f.meta_title.trim() || f.title.trim() || "Product title") + " | Quantum Resource Facilius";
   const seoDesc = f.meta_description.trim() || plain(f.html).slice(0, 160) || f.summary.split("\n").filter(Boolean).join(" · ").slice(0, 160);
   /* the SEO checklist */
   const kw = f.seo.focus_keyword.trim().toLowerCase();
