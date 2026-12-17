@@ -29,7 +29,7 @@ function mailtoFor(f: FormState) {
   );
 }
 
-/* The request form on /contact/ (#contact-form): every call to action on the site leads here. */
+/* The request form on /contact/: every call to action on the site leads to that page. */
 export function RequestForm() {
   const { t, catLabel, form, setForm } = useSite();
   const [sentHref, setSentHref] = useState<string | null>(null);

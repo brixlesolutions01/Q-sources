@@ -89,7 +89,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* every call to action on the site links here: /contact/#contact-form */}
+          {/* every call to action on the site links to this page (/contact/) */}
           <div className="ct-formbox" id="contact-form">
             <h3>Send a request</h3>
             <p>Tell us what you need or what you want to sell, and we will reply within one business day.</p>
