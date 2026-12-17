@@ -202,9 +202,6 @@ export default function GalleryManager({ onError, onNotice }: Props) {
       <div className="adm-bar">
         <h1>Gallery</h1>
         <div className="adm-bar-btns">
-          <a className="adm-btn" href="/gallery/" target="_blank" rel="noopener">
-            View on website ↗
-          </a>
           <label className={`adm-btn primary${busy ? " is-busy" : ""}`}>
             {busy ? `Uploading ${uploading.done + 1} of ${uploading.total}…` : "+ Add photos"}
             <input
