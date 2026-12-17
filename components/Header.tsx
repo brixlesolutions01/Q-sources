@@ -141,7 +141,7 @@ export function Header() {
           <img className="blogo" src="/assets/images/q-resources-logo.webp" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
-              <span className="bl1">Quantum Resource</span> <span className="bl2">Facilius</span>
+              <span className="bl1">Quantum</span> <span className="bl2">Resource Facilius</span>
             </span>
           </span>
         </Link>
