@@ -1746,6 +1746,9 @@
   @media (min-width:1021px){#spotlight .spot-sheet .spec-list{min-height:0;flex:1}}
   /* top strip: "What can Q do for you?" links to Contact, bold, underline on hover */
   a.ts-tagline{font-weight:800;text-decoration:none}
+  @media (min-width:1200px){a.ts-tagline{font-size:13.5px;letter-spacing:.01em}}
+  /* 1000-1199px: the four social icons need the room, so the company name (also in the logo below) steps aside */
+  @media (min-width:1000px) and (max-width:1199px){.ts-co{display:none}}
   a.ts-tagline:hover,a.ts-tagline:focus-visible{text-decoration:underline;text-underline-offset:3px}
   /* The site's arrow (same shape as the slider buttons) without a circle */
   .arrow-plain{display:inline-grid;place-items:center;flex:none;line-height:0;font-size:0;transition:transform .18s ease,color .18s ease}

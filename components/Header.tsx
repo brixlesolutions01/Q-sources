@@ -8,21 +8,19 @@ import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
 import { SERVICES } from "./Services";
-import { LinkedInIcon, PhoneIcon } from "./icons";
+import { PhoneIcon, SocialLinks } from "./icons";
 
 export function TopStrip() {
   return (
     <div className="topstrip">
       <div className="wrap">
         <span className="ts-left">
-          Quantum Resource Facilius, LLC — <b>Used Oilfield and Wireline Equipment.</b>{" "}
+          <span className="ts-co">Quantum Resource Facilius, LLC — </span><b>Used Oilfield and Wireline Equipment.</b>{" "}
           <Link className="ts-tagline" href="/contact/">“What can Q do for you?”</Link>
         </span>
         <div className="ts-right">
           <div className="ts-social" aria-label="Q-Resources on social media">
-            <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <LinkedInIcon />
-            </a>
+            <SocialLinks />
           </div>
           <a className="ts-phone" href={CONTACT_PHONE.href} dir="ltr">
             <PhoneIcon />

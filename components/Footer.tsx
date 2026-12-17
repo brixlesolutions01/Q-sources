@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { LinkedInIcon, MailIcon, PhoneIcon } from "./icons";
+import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
 import { IntentLink, Reveal } from "./ui";
 
 export default function Footer() {
@@ -61,9 +61,7 @@ export default function Footer() {
           <div>
             <h4>{t("foot_contact")}</h4>
             <div className="f-social" aria-label="Q-Resources on social media">
-              <a href="https://www.linkedin.com/company/quantum-resource-facilius-llc" target="_blank" rel="noopener" aria-label="LinkedIn">
-                <LinkedInIcon />
-              </a>
+              <SocialLinks />
             </div>
             <p className="f-contact-line">
               <MailIcon />
