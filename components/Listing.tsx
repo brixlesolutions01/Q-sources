@@ -13,6 +13,20 @@ import { sized } from "@/lib/img";
    the listing named in it; Details opens the listing's page. Details also
    stretches over the whole card or row (CSS), so a click anywhere else on it
    opens the page as before. */
+/* A card shows whole details only, never a cut-off "…": the first details of
+   the listing, as many as fit in about two lines (always at least one). */
+function shortSpec(spec: string, max = 80) {
+  const parts = spec.split(" · ").map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const p of parts) {
+    const next = [...out, p].join(" · ");
+    if (out.length && next.length > max) break;
+    out.push(p);
+    if (next.length > max) break;
+  }
+  return out.join(" · ");
+}
+
 function ListingCtas({ it }: { it: Item }) {
   const { t } = useSite();
   return (
@@ -92,7 +106,7 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
       <div className="pc-body">
         <span className="mcat">{it.catLabel}</span>
         <h3>{it.t}</h3>
-        <p className="pc-spec">{it.spec}</p>
+        <p className="pc-spec">{shortSpec(it.spec)}</p>
         <div className="pc-foot">
           <span className="mprice">
             {it.was ? <s>{it.was}</s> : null}

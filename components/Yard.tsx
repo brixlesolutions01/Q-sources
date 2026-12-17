@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCatalog } from "./CatalogContext";
 import { ListingCard, ListingRow } from "./Listing";
 import { useSite } from "./SiteContext";
@@ -11,6 +11,16 @@ export default function Yard() {
   const { t, lang } = useSite();
   const { ITEMS, inventoryPreview } = useCatalog();
   const [view, setView] = useState<"grid" | "list">("grid");
+  /* phones show the grid only (the switch is hidden there) */
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width:760px)");
+    const toGrid = () => {
+      if (mq.matches) setView("grid");
+    };
+    toGrid();
+    mq.addEventListener("change", toGrid);
+    return () => mq.removeEventListener("change", toGrid);
+  }, []);
   const [manRef, manShown] = useReveal();
 
   const renderKey = `${view}|${lang}`;
