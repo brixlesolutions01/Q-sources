@@ -2024,3 +2024,9 @@
   @media (max-width:760px){
     .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.ctaband h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2,.ae-head h1,.page-head h1{letter-spacing:.04em}
   }
+  /* All Equipment panel starts right under its button (like Services), no strip between them */
+  .has-drop:not(.drop-sm) .mega{top:auto;margin-top:-3px}
+  /* phones: no arrow on the category cards */
+  @media (max-width:760px){
+    .ccard .cc-arrow{display:none}
+  }
