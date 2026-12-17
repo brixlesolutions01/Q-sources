@@ -169,32 +169,6 @@ const toSpot = (p: Product): Spot => ({
   specs: specPairs(p),
 });
 
-function selectInventoryPreview(products: Product[]): Item[] {
-  // Prefer listings specific to a category, while keeping catalog order for ties.
-  const available = products.filter((p) => !p.sold).sort((a, b) => a.categories.length - b.categories.length);
-  const candidates = new Map(CATEGORIES.map(({ key }) => [key, available.filter((p) => p.categories.includes(key))]));
-  const selected = new Map<string, Product>();
-
-  function assign(category: string, visited: Set<string>): boolean {
-    for (const product of candidates.get(category) ?? []) {
-      if (visited.has(product.slug)) continue;
-      visited.add(product.slug);
-      const owner = [...selected].find(([, item]) => item.slug === product.slug)?.[0];
-      // Move a shared listing only if its current category can use another one.
-      if (owner && !assign(owner, visited)) continue;
-      selected.set(category, product);
-      return true;
-    }
-    return false;
-  }
-
-  for (const { key } of CATEGORIES) {
-    assign(key, new Set());
-    if (selected.size === 4) break;
-  }
-  return Array.from(selected.values(), toItem);
-}
-
 /* Everything the pages need, worked out from one product list. */
 export function buildCatalog(products: Product[]) {
   const ITEMS = products.map(toItem);
@@ -205,7 +179,7 @@ export function buildCatalog(products: Product[]) {
   const getProduct = (slug: string) => products.find((p) => p.slug === slug);
   /* home-page featured units: the products marked "featured" that have a photo */
   const SPOTLIGHT = products.filter((p) => p.featured && p.images.length).map(toSpot);
-  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products) };
+  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT };
 }
 
 export type Catalog = ReturnType<typeof buildCatalog>;

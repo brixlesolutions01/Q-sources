@@ -20,8 +20,7 @@ export default function Categories() {
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  /* the search bar starts open; its × folds it away to the icon */
-  const [searchOpen, setSearchOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const toggleSearch = () => {

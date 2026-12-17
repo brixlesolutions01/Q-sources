@@ -115,7 +115,7 @@ export default function Spotlight() {
               </div>
               {/* Enquire Now: the request form on Contact, with this unit named in it; Details: the unit's page */}
               <div className="spot-ctas">
-                <IntentLink className="btn-o" intent="Buy equipment" details={s.title} aria-label={`${t("feat_enquire")}: ${s.title}`}>
+                <IntentLink className="btn-o" intent="Buy equipment" details={s.title} cat={s.cat} aria-label={`${t("feat_enquire")}: ${s.title}`}>
                   {t("feat_enquire")}
                 </IntentLink>
                 <Link className="btn-o spot-details" href={s.url} aria-label={`${t("feat_details")}: ${s.title}`}>

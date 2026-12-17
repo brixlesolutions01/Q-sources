@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { Arrow, IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal, scrollToId } from "./ui";
 
 type Service = {
   id: string;
@@ -211,7 +211,7 @@ export default function Services({ compact = false }: { compact?: boolean }) {
               <h2>
                 <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
               </h2>
-              <Link className="btn-o" href={CONTACT_FORM_URL}>
+              <Link className="btn-o" href={CONTACT_FORM_URL} onClick={(e) => scrollToId(e, "contact")}>
                 Contact us
               </Link>
             </Reveal>

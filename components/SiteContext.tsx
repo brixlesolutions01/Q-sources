@@ -43,7 +43,7 @@ type Site = {
   /* contact form */
   form: FormState;
   setForm: (patch: Partial<FormState>) => void;
-  presetIntent: (intent: string, details?: string) => void;
+  presetIntent: (intent: string, details?: string, cat?: string) => void;
 };
 
 const SiteCtx = createContext<Site | null>(null);
@@ -143,10 +143,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
      also names the product in the details box. Text the visitor typed there is
      kept: only an empty box, or one still holding the last preset, changes. */
   const lastPreset = useRef("");
-  const presetIntent = useCallback((intent: string, details = "") => {
+  const presetIntent = useCallback((intent: string, details = "", cat?: string) => {
     const prev = lastPreset.current;
     lastPreset.current = details;
-    setFormState((f) => ({ ...f, intent, details: !f.details || f.details === prev ? details : f.details }));
+    /* a product's Enquire Now also picks its category in the form */
+    const category = CATEGORIES.find((c) => c.key === cat)?.label;
+    setFormState((f) => ({ ...f, intent, ...(category ? { category } : {}), details: !f.details || f.details === prev ? details : f.details }));
   }, []);
 
   const value = useMemo<Site>(

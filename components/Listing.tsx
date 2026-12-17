@@ -17,7 +17,7 @@ function ListingCtas({ it }: { it: Item }) {
   const { t } = useSite();
   return (
     <span className="lc-ctas">
-      <IntentLink className="lc-enq" intent="Buy equipment" details={it.t} aria-label={`${t("feat_enquire")}: ${it.t}`}>
+      <IntentLink className="lc-enq" intent="Buy equipment" details={it.t} cat={it.cat} aria-label={`${t("feat_enquire")}: ${it.t}`}>
         {t("feat_enquire")}
       </IntentLink>
       <Link className="lc-det" href={it.url} aria-label={`${t("feat_details")}: ${it.t}`}>

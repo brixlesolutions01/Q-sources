@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
 
@@ -67,21 +68,25 @@ export function scrollToId(e: { preventDefault: () => void }, id: string) {
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* Link to the request form on the Contact page, from any page. It presets
-   "I want to" and, for a product, the details box. */
+/* Link to the request form. It presets "I want to" and, for a product, the
+   details box and category. On the home page it scrolls to the form at the
+   bottom; elsewhere it opens the form on the Contact page. */
 export function IntentLink({
   intent,
   details,
+  cat,
   onClick,
   ...rest
-}: { intent: string; details?: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+}: { intent: string; details?: string; cat?: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const { presetIntent } = useSite();
+  const onHome = usePathname() === "/";
   return (
     <Link
       {...rest}
-      href={CONTACT_FORM_URL}
+      href={onHome ? "#contact" : CONTACT_FORM_URL}
       onClick={(e) => {
-        presetIntent(intent, details);
+        presetIntent(intent, details, cat);
+        if (onHome) scrollToId(e, "contact");
         onClick?.(e);
       }}
     />

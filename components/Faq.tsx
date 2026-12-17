@@ -15,7 +15,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
       <>
         Yes. Many wireline items are never publicly listed. We search multiple platforms and multiple potential suppliers, and work through our vast
         network and deep field of connections within the industry to find just what you need. Tell us what you&apos;re looking for in the{" "}
-        <IntentLink intent="Buy equipment">request form</IntentLink>.
+        <IntentLink intent="Buy equipment">request form</IntentLink> below.
       </>
     ),
   },
