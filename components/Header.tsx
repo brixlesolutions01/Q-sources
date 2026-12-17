@@ -194,6 +194,7 @@ export function Header() {
             </div>
           </div>
           {navLink("/companies-for-sale/", t("nav_companies"))}
+          {navLink("/gallery/", t("nav_gallery"))}
           {navLink("/about/", t("nav_about"))}
           {navLink("/contact/", t("nav_contact"))}
           <a className="cta" href={LOGIN_URL}>
@@ -276,6 +277,7 @@ export function Header() {
           </div>
         ) : null}
         {navLink("/companies-for-sale/", t("nav_companies"))}
+        {navLink("/gallery/", t("nav_gallery"))}
         {navLink("/about/", t("nav_about"))}
         {navLink("/contact/", t("nav_contact"))}
         <a className="m-cta" href={LOGIN_URL}>
