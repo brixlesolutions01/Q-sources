@@ -118,7 +118,7 @@ export default function Gallery() {
                 {thumbOf(it) ? (
                   <img src={thumbOf(it)} alt={it.alt || it.title} loading={i < 4 ? "eager" : "lazy"} />
                 ) : (
-                  <video src={it.src} muted preload="metadata" playsInline aria-hidden="true" />
+                  <video src={`${it.src}#t=0.5`} muted preload="metadata" playsInline aria-hidden="true" />
                 )}
                 <span className="gal-no" aria-hidden="true">
                   {num(i + 1)}
@@ -243,7 +243,7 @@ function Viewer({ items, index, onIndex, onClose }: { items: Item[]; index: numb
           <div className="gv-strip" ref={strip}>
             {items.map((x, i) => (
               <button key={x.id} type="button" data-i={i} className={i === index ? "on" : undefined} onClick={() => onIndex(i)} aria-label={`Show ${i + 1}: ${x.title || x.alt || ""}`}>
-                {thumbOf(x) ? <img src={thumbOf(x)} alt="" loading="lazy" /> : <video src={x.src} muted preload="metadata" aria-hidden="true" />}
+                {thumbOf(x) ? <img src={thumbOf(x)} alt="" loading="lazy" /> : <video src={`${x.src}#t=0.5`} muted preload="metadata" aria-hidden="true" />}
                 {x.kind === "video" ? <span className="gv-dot" aria-hidden="true" /> : null}
               </button>
             ))}

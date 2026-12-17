@@ -2142,3 +2142,9 @@
   section.block.gal-sec{padding-top:32px}
   @media (max-width:1020px){section.block.gal-sec{padding-top:24px}}
   @media (max-width:760px){section.block.gal-sec{padding-top:18px}}
+  /* admin gallery: drop photos anywhere on the list, and each item's place on the website */
+  .adm-gal-wrap{position:relative}
+  .adm-gal-dropmsg{display:none}
+  .adm-gal-wrap.is-drop .adm-gal-dropmsg{display:grid;place-items:center;position:absolute;inset:-8px;z-index:5;background:rgba(var(--orange-rgb),.12);border:3px dashed var(--orange);color:var(--matte);font-weight:800;font-size:1.1rem;pointer-events:none}
+  .adm-gal-pos{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:6px;background:var(--white);color:var(--matte);font-family:var(--font-m);font-size:.72rem;font-weight:800;padding:3px 7px;box-shadow:0 2px 6px rgba(var(--black-rgb),.18)}
+  .adm-gal-pos em{font-style:normal;font-family:var(--font-b);color:var(--orange);font-weight:800}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { api, type GalleryInput, type GalleryItem } from "./api";
 import { useConfirm } from "./Dialog";
 
@@ -29,6 +29,10 @@ const inputOf = (g: GalleryItem): GalleryInput => ({
 });
 
 type Filter = "all" | "image" | "video" | "hidden";
+
+/* How the website lays out the shown items (same rule as the gallery page):
+   in every run of eight, the 1st is a big tile and the 6th a wide one. */
+const tileOf = (i: number) => (i % 8 === 0 ? "Big tile" : i % 8 === 5 ? "Wide tile" : "");
 
 export default function GalleryManager({ onError, onNotice }: Props) {
   const confirm = useConfirm();
@@ -63,6 +67,13 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     [items, filter],
   );
   const photos = items.filter((g) => g.kind === "image").length;
+  /* each shown item's number and tile size on the website */
+  const site = useMemo(() => {
+    const m = new Map<number, { no: number; tile: string }>();
+    items.filter((g) => g.published).forEach((g, i) => m.set(g.id, { no: i + 1, tile: tileOf(i) }));
+    return m;
+  }, [items]);
+  const [dragOver, setDragOver] = useState(false);
 
   /* photos go straight into the gallery, one item each, at the top */
   const addPhotos = async (files: FileList | null) => {
@@ -88,12 +99,19 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     if (added) onNotice(`Added ${added} photo${added === 1 ? "" : "s"} to the gallery. Give each a title and alt text with Edit.`);
   };
 
-  const move = async (g: GalleryItem, dir: -1 | 1) => {
+  /* dir: -1 / 1 moves one place; "first" moves it to the start */
+  const move = async (g: GalleryItem, dir: -1 | 1 | "first") => {
     const i = items.findIndex((x) => x.id === g.id);
-    const j = i + dir;
-    if (j < 0 || j >= items.length) return;
     const next = [...items];
-    [next[i], next[j]] = [next[j], next[i]];
+    if (dir === "first") {
+      if (i <= 0) return;
+      next.splice(i, 1);
+      next.unshift(g);
+    } else {
+      const j = i + dir;
+      if (j < 0 || j >= items.length) return;
+      [next[i], next[j]] = [next[j], next[i]];
+    }
     setItems(next);
     try {
       await api.gallery.order(next.map((x) => x.id));
@@ -154,11 +172,39 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     );
 
   const busy = uploading.total > 0;
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (busy) return;
+    const files = Array.from(e.dataTransfer.files).filter((x) => /^image\/(jpeg|png|webp|gif)$/.test(x.type));
+    if (!files.length) return onError(new Error("Drop JPG, PNG, WebP or GIF photos here. Add videos with + Add video."));
+    const dt = new DataTransfer();
+    files.forEach((x) => dt.items.add(x));
+    addPhotos(dt.files);
+  };
   return (
-    <>
+    <div
+      className={`adm-gal-wrap${dragOver ? " is-drop" : ""}`}
+      onDragOver={(e) => {
+        if (Array.from(e.dataTransfer.types).includes("Files")) {
+          e.preventDefault();
+          setDragOver(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDragOver(false);
+      }}
+      onDrop={onDrop}
+    >
+      <div className="adm-gal-dropmsg" aria-hidden="true">
+        Drop photos to add them to the gallery
+      </div>
       <div className="adm-bar">
         <h1>Gallery</h1>
         <div className="adm-bar-btns">
+          <a className="adm-btn" href="/gallery/" target="_blank" rel="noopener">
+            View on website ↗
+          </a>
           <label className={`adm-btn primary${busy ? " is-busy" : ""}`}>
             {busy ? `Uploading ${uploading.done + 1} of ${uploading.total}…` : "+ Add photos"}
             <input
@@ -196,7 +242,8 @@ export default function GalleryManager({ onError, onNotice }: Props) {
       ) : items.length === 0 ? (
         <div className="adm-gal-empty">
           <b>The gallery is empty.</b>
-          <p>Add photos (JPG, PNG, WebP, up to 15 MB each) or a video (a YouTube link, or an MP4 file up to 50 MB).</p>
+          <p>Add photos (JPG, PNG, WebP, up to 15 MB each, or drag them here) or a video (a YouTube link, or an MP4 file up to 50 MB).</p>
+          <p>Until you add something, the website shows the site&apos;s own equipment photos and the company video.</p>
         </div>
       ) : shown.length === 0 ? (
         <p className="adm-muted">Nothing here.</p>
@@ -213,10 +260,16 @@ export default function GalleryManager({ onError, onNotice }: Props) {
                     <video src={`${g.src}#t=0.5`} preload="metadata" muted playsInline />
                   ) : null}
                   {g.kind === "video" ? <span className="adm-gal-kind">▶ {g.youtube ? "YouTube" : "Video"}</span> : null}
+                  {site.has(g.id) ? (
+                    <span className="adm-gal-pos" title="Its number and tile size on the gallery page">
+                      {String(site.get(g.id)!.no).padStart(2, "0")}
+                      {site.get(g.id)!.tile ? <em>{site.get(g.id)!.tile}</em> : null}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="adm-gal-body">
                   <b>{g.title || <em>No title</em>}</b>
-                  {g.kind === "image" && !g.alt ? <small className="adm-gal-warn">No alt text</small> : null}
+                  {!g.alt ? <small className="adm-gal-warn">No alt text</small> : null}
                   <span className="adm-tags">
                     <button type="button" className={`adm-chip ${g.published ? "on" : ""}`} onClick={() => toggle(g)} title="Show or hide on the website">
                       {g.published ? "On website" : "Hidden"}
@@ -225,6 +278,9 @@ export default function GalleryManager({ onError, onNotice }: Props) {
                   <span className="adm-actions">
                     {filter === "all" ? (
                       <>
+                        <button type="button" className="adm-icon" aria-label="Move to first" title="Move to first" onClick={() => move(g, "first")}>
+                          ⇤
+                        </button>
                         <button type="button" className="adm-icon" aria-label="Move earlier" onClick={() => move(g, -1)}>
                           ←
                         </button>
@@ -246,8 +302,11 @@ export default function GalleryManager({ onError, onNotice }: Props) {
           })}
         </ul>
       )}
-      {filter !== "all" && items.length ? <p className="adm-muted">Choose “All” to change the order with ← →.</p> : null}
-    </>
+      {filter !== "all" && items.length ? <p className="adm-muted">Choose “All” to change the order with ⇤ ← →.</p> : null}
+      {filter === "all" && items.length ? (
+        <p className="adm-muted">The order here is the order on the website. In every eight shown items, the 1st is a big tile and the 6th a wide one, so put your best photos there.</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -372,16 +431,16 @@ function GalleryEditor({
               )}
               <div className="adm-gal-preview">
                 {source === "youtube" && yt ? (
-                  <img src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" />
+                  <img src={f.poster || `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" />
                 ) : source === "file" && isFile ? (
                   <video src={f.src} poster={f.poster || undefined} controls preload="metadata" playsInline />
                 ) : (
                   <span className="adm-muted">The video shows here.</span>
                 )}
               </div>
-              {source === "file" ? (
+              {f.kind === "video" ? (
                 <div className="adm-field">
-                  <span>Cover picture (optional)</span>
+                  <span>Cover picture (optional{source === "youtube" ? ", otherwise YouTube's picture is used" : ""})</span>
                   <div className="adm-bar-btns">
                     <label className="adm-btn">
                       {busy === "Uploading the picture…" ? busy : f.poster ? "Replace cover" : "Upload cover"}
@@ -401,19 +460,17 @@ function GalleryEditor({
 
         <div className="adm-panel">
           <label className="adm-field">
-            <span>Title</span>
+            <span>Title (shown on the tile and in the full-screen view)</span>
             <input value={f.title} maxLength={255} onChange={(e) => set("title", e.target.value)} />
           </label>
           <label className="adm-field">
-            <span>Caption (shown under it on the gallery page)</span>
+            <span>Caption (shown in the full-screen view)</span>
             <textarea rows={3} maxLength={2000} value={f.caption} onChange={(e) => set("caption", e.target.value)} />
           </label>
-          {f.kind === "image" ? (
-            <label className="adm-field">
-              <span>Alt text (describes the photo for Google and screen readers)</span>
-              <input value={f.alt} maxLength={300} onChange={(e) => set("alt", e.target.value)} />
-            </label>
-          ) : null}
+          <label className="adm-field">
+            <span>Alt text (describes the {f.kind === "video" ? "video's picture" : "photo"} for Google and screen readers)</span>
+            <input value={f.alt} maxLength={300} onChange={(e) => set("alt", e.target.value)} />
+          </label>
           <label className="adm-check">
             <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} />
             Show on the website
