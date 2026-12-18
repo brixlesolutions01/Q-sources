@@ -27,6 +27,11 @@ export function TopStrip() {
             </a>
           </div>
         </div>
+        {/* phones: only the phone number, centred */}
+        <a className="ts-mphone" href={CONTACT_PHONE.href} dir="ltr">
+          <PhoneIcon />
+          {CONTACT_PHONE.label}
+        </a>
       </div>
     </div>
   );

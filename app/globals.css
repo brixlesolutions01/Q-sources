@@ -2175,3 +2175,12 @@
   .mobile-menu .m-cats a.m-co,.mobile-menu .m-cats a.m-co.active{background:var(--orange);color:var(--matte);font-weight:700;margin-top:6px;padding-left:14px}
   /* the orange item reaches the bottom edge: no dark strip under it */
   .mega.mega-sm a.mega-co{margin-bottom:-6px}
+  /* phones: the top strip shows only the phone number, centred */
+  .ts-mphone{display:none}
+  @media (max-width:760px){
+    .topstrip .ts-right{display:none}
+    .topstrip .wrap{justify-content:center}
+    .ts-mphone{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;color:var(--white);text-decoration:none;font-family:var(--font-m);font-size:.8rem;font-weight:600;letter-spacing:.06em;white-space:nowrap;min-height:28px}
+    .ts-mphone svg{width:14px;height:14px;fill:var(--orange);flex:none;display:block}
+    .ts-mphone:hover{color:var(--orange-hot)}
+  }
