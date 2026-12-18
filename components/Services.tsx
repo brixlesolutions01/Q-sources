@@ -74,7 +74,7 @@ export const SERVICES: Service[] = [
   {
     id: "project-management",
     no: "03",
-    img: "/assets/images/project-management.webp",
+    img: "/assets/images/project-management.webp?v=2", // ?v=2: the picture was replaced; phones had the old one cached
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
     title: "Project Management",
     summary: "Buying equipment from another country? With over 15 years of project management experience, we represent buyers and sellers and track work at the supplier’s site.",
