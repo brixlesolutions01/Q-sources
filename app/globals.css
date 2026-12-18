@@ -2169,3 +2169,7 @@
     footer.site .legal{grid-template-columns:1fr;text-align:center;gap:6px}
     footer.site .legal>span:last-child{text-align:center}
   }
+  /* Companies for Sale: same size as the categories, on the site orange */
+  .mega.mega-sm a.mega-co,.mega.mega-sm a.mega-co.active{background:var(--orange);color:var(--matte);border-top:0;font-weight:700}
+  .mega.mega-sm a.mega-co:hover{background:var(--orange-hot);color:var(--matte)}
+  .mobile-menu .m-cats a.m-co,.mobile-menu .m-cats a.m-co.active{background:var(--orange);color:var(--matte);font-weight:700;margin-top:6px;padding-left:14px}
