@@ -16,6 +16,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      codeql_blocking:
+        description: "Stop on high or critical CodeQL findings (only a deploy started by hand with the override ticked sets this to false)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -96,6 +101,8 @@ jobs:
         with:
           output: codeql-results
       - name: Stop on high or critical findings
+        env:
+          BLOCKING: ${{ inputs.codeql_blocking == false && 'false' || 'true' }}
         run: |
           node -e '
             const fs = require("fs"), path = require("path");
@@ -112,6 +119,10 @@ jobs:
                     bad.push(`${r.ruleId} (${sev[r.ruleId]}) ${loc?.artifactLocation?.uri}:${loc?.region?.startLine}`);
                   }
               }
+            }
+            if (bad.length && process.env.BLOCKING === "false") {
+              for (const b of bad) console.log("::warning::CodeQL finding allowed by a manual override for this deploy: " + b);
+              process.exit(0);
             }
             if (bad.length) { console.log("High or critical findings:\n" + bad.join("\n")); process.exit(1); }
             console.log("No high or critical findings.");

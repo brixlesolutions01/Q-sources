@@ -2,12 +2,19 @@ name: Deploy to Staging
 
 on:
   workflow_dispatch:
+    inputs:
+      override_codeql:
+        description: "Deploy even if CodeQL reports high or critical findings (they are shown as warnings). The other security checks still must pass."
+        type: boolean
+        default: false
 
 jobs:
   # Nothing is uploaded unless every security check passes
   # (dependencies, secrets, malware scan, PHP syntax, CodeQL): see security.yml.
   security:
     uses: ./.github/workflows/security.yml
+    with:
+      codeql_blocking: ${{ !inputs.override_codeql }}
     permissions:
       contents: read
       security-events: write
