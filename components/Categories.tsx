@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CAT_ALTS, CAT_IMGS, CATEGORIES } from "@/lib/data";
+import { CAT_ALTS, CAT_IMGS, CATEGORIES, COMPANIES_KEY } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -241,11 +241,27 @@ export default function Categories() {
               </Link>
             );
           })}
+          {/* Companies for Sale sits after the equipment categories */}
+          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href="/companies-for-sale/">
+            <span className="cc-media">
+              <img src="/assets/images/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
+            </span>
+            <span className="cc-badge" aria-hidden="true">
+              {plural(countFor(COMPANIES_KEY))}
+            </span>
+            <span className="cc-body">
+              <span className="cc-name">{t("nav_companies")}</span>
+              <span className="cc-count">{plural(countFor(COMPANIES_KEY))}</span>
+            </span>
+            <span className="cc-arrow arrow-plain" aria-hidden="true">
+              <Arrow />
+            </span>
+          </Link>
         </div>
         </div>
         <button
           type="button"
-          className={`cat-all-btn${CATEGORIES.length > 6 ? " has-extra" : ""}`}
+          className={`cat-all-btn${CATEGORIES.length + 1 > 6 ? " has-extra" : ""}`}
           aria-expanded={showAll ? "true" : "false"}
           onClick={() => setShowAll((s) => !s)}
         >
