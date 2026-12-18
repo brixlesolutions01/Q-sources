@@ -9,9 +9,10 @@ import { IntentLink, Reveal } from "./ui";
 
 export default function Footer() {
   const { t, catLabel } = useSite();
-  /* categories up to Swab Rigs; "More" opens the rest (Downhole Tooling onwards) */
+  /* categories up to Support Equipment; "More" opens the rest (Swab Rigs onwards) */
   const [moreCats, setMoreCats] = useState(false);
-  const cutAt = CATEGORIES.findIndex((c) => c.key === "swab-rigs") + 1 || 4;
+  const swabAt = CATEGORIES.findIndex((c) => c.key === "swab-rigs");
+  const cutAt = swabAt > 0 ? swabAt : 3;
   const cats = moreCats ? CATEGORIES : CATEGORIES.slice(0, cutAt);
   return (
     <footer className="site" id="dealers">
@@ -61,11 +62,6 @@ export default function Footer() {
               <li>
                 <Link href="/#spotlight">Featured Equipment</Link>
               </li>
-              <li>
-                <a href="https://www.q-resources.com/product-category/all-items/" target="_blank" rel="noopener">
-                  All listings on Q-Resources.com
-                </a>
-              </li>
             </ul>
           </div>
           <div>
@@ -91,7 +87,6 @@ export default function Footer() {
               Brixle Solutions
             </a>
           </span>
-          <span>Integrity · Respect · Honor</span>
         </div>
       </div>
     </footer>

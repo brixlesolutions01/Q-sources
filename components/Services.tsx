@@ -25,8 +25,8 @@ export const SERVICES: Service[] = [
   {
     id: "sell",
     no: "01",
-    img: "/assets/images/slickline-service-truck.webp",
-    alt: "Slickline service truck parked outdoors — sell your equipment with Q-Resources",
+    img: "/assets/images/sell-your-equipment-truck.webp",
+    alt: "Wireline service truck at sunset, sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
     summary: "Turn idle oilfield equipment into cash. We put your listing in front of buyers and investors looking for trucks, rigs and support equipment.",
     highlights: [
@@ -49,8 +49,8 @@ export const SERVICES: Service[] = [
   {
     id: "find",
     no: "02",
-    img: "/assets/images/pumpjack-at-sunset.webp",
-    alt: "Pumpjack silhouetted against an orange sunset — find your equipment with Q-Resources",
+    img: "/assets/images/find-your-equipment-truck.webp",
+    alt: "White wireline truck on the highway, find your equipment with Q-Resources",
     title: "Find Your Equipment",
     summary: "Tell us what your next job requires. We use our industry contacts to find oilfield equipment that fits your operation, from slickline trucks to coiled tubing units.",
     highlights: [
