@@ -242,7 +242,7 @@ export default function Categories() {
             );
           })}
           {/* Companies for Sale sits after the equipment categories */}
-          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href="/companies-for-sale/">
+          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href="/all-equipment/?cat=companies-for-sale">
             <span className="cc-media">
               <img src="/assets/images/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
             </span>

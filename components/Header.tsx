@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
@@ -141,7 +141,6 @@ export function Header() {
     );
   };
   const allOn = here("/all-equipment/", "/equipment/", "/category/", "/companies-for-sale/");
-  const coOn = here("/companies-for-sale/");
   const svcOn = here("/services/");
 
   /* a category opens All Equipment filtered to it (/all-equipment/?cat=key) */
@@ -184,9 +183,10 @@ export function Header() {
                   <span className="cnt">{countFor(c.key)}</span>
                 </button>
               ))}
-              <Link role="menuitem" className={`mega-co${coOn ? " active" : ""}`} href="/companies-for-sale/" aria-current={coOn ? "page" : undefined}>
+              <button type="button" role="menuitem" className="mega-co" onClick={() => openCategory(COMPANIES_KEY)}>
                 {t("nav_companies")}
-              </Link>
+                <span className="cnt">{countFor(COMPANIES_KEY)}</span>
+              </button>
             </div>
           </div>
           <div className="has-drop drop-sm">
@@ -257,9 +257,9 @@ export function Header() {
                 {catLabel(c.key)} ({countFor(c.key)})
               </button>
             ))}
-            <Link href="/companies-for-sale/" className={`m-co${coOn ? " active" : ""}`}>
-              {t("nav_companies")}
-            </Link>
+            <button type="button" className="m-co" onClick={() => openCategory(COMPANIES_KEY)}>
+              {t("nav_companies")} ({countFor(COMPANIES_KEY)})
+            </button>
           </div>
         ) : null}
         <div className={`m-row${mSub === "svc" ? " open" : ""}`}>

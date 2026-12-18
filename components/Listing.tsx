@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, type Item } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, type Item } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -183,7 +183,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
     const readCat = (e?: Event) => {
       const sent = e instanceof CustomEvent ? String(e.detail || "") : null;
       const key = sent ?? (new URLSearchParams(window.location.search).get("cat") || "");
-      setCat(CATEGORIES.some((c) => c.key === key) ? key : "all");
+      setCat(key === COMPANIES_KEY || CATEGORIES.some((c) => c.key === key) ? key : "all");
     };
     readCat();
     window.addEventListener("ae-url", readCat);
@@ -418,6 +418,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
               <>
                 {catBtn("all", t("all_equipment"), items.length)}
                 {CATEGORIES.map((c) => catBtn(c.key, catLabel(c.key), countFor(c.key)))}
+                {catBtn(COMPANIES_KEY, t("nav_companies"), countFor(COMPANIES_KEY))}
               </>,
             )}
             {group(

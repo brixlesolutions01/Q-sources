@@ -109,7 +109,7 @@ export default function ProductView({ p }: { p: Product }) {
   const { t } = useSite();
   const [rawIdx, setIdx] = useState(0);
   const cats = [
-    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/companies-for-sale/" }] : []),
+    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/all-equipment/?cat=companies-for-sale" }] : []),
     ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
   ];
   /* photos can be removed in the admin while the page is open */

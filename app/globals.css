@@ -2155,8 +2155,8 @@
   .mega.mega-sm button{display:flex;justify-content:space-between;align-items:center;gap:22px;width:100%;padding:12px 22px;background:none;border:0;border-bottom:1px solid var(--grey-870);color:var(--grey-100);font-family:var(--font-b);font-weight:700;font-size:.95rem;text-align:left;white-space:nowrap;cursor:pointer}
   .mega.mega-sm button:hover,.mega.mega-sm a.active{color:var(--orange)}
   .mega.mega-sm .cnt{font-family:var(--font-m);font-size:.68rem;font-weight:400;color:var(--orange)}
-  .mega.mega-sm a.mega-co{border-top:1px solid var(--grey-800)}
-  .mobile-menu .m-cats a.m-co.active{color:var(--orange)}
+  .mega.mega-sm .mega-co{border-top:1px solid var(--grey-800)}
+  .mobile-menu .m-cats .m-co.active{color:var(--orange)}
   /* both dropdowns (All Equipment, Services): smaller, lighter text */
   .mega.mega-sm a,.mega.mega-sm button{font-size:.86rem;font-weight:500;padding:11px 20px}
   /* footer: "More / Less" under the categories */
@@ -2173,11 +2173,11 @@
     footer.site .legal>span:last-child{text-align:center}
   }
   /* Companies for Sale: same size as the categories, on the site orange */
-  .mega.mega-sm a.mega-co,.mega.mega-sm a.mega-co.active{background:var(--orange);color:var(--matte);border-top:0;font-weight:700}
-  .mega.mega-sm a.mega-co:hover{background:var(--orange-hot);color:var(--matte)}
-  .mobile-menu .m-cats a.m-co,.mobile-menu .m-cats a.m-co.active{background:var(--orange);color:var(--matte);font-weight:700;margin-top:6px;padding-left:14px}
+  .mega.mega-sm .mega-co,.mega.mega-sm .mega-co.active{background:var(--orange);color:var(--matte);border-top:0;font-weight:700}
+  .mega.mega-sm .mega-co:hover{background:var(--orange-hot);color:var(--matte)}
+  .mobile-menu .m-cats .m-co,.mobile-menu .m-cats .m-co.active{background:var(--orange);color:var(--matte);font-weight:700;margin-top:6px;padding-left:14px}
   /* the orange item reaches the bottom edge: no dark strip under it */
-  .mega.mega-sm a.mega-co{margin-bottom:-6px}
+  .mega.mega-sm .mega-co{margin-bottom:-6px}
   /* phones: the top strip shows only the phone number, centred */
   .ts-mphone{display:none}
   @media (max-width:760px){
@@ -2220,4 +2220,11 @@
   /* phones: section titles that wrap to two lines get a little more room between the lines */
   @media (max-width:760px){
     .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.ctaband h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2,.ae-head h1,.page-head h1{line-height:1.18}
+  }
+  /* bottom line: © on the left, "Designed by Brixle Solutions" at the right end */
+  footer.site .legal{display:flex;justify-content:space-between}
+  footer.site .legal .legal-credit{margin-left:auto;text-align:right}
+  @media (max-width:760px){
+    footer.site .legal{flex-direction:column;align-items:center}
+    footer.site .legal .legal-credit{margin-left:0;text-align:center}
   }
