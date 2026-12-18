@@ -2207,3 +2207,10 @@
     .ctaband .row{flex-direction:column;justify-content:center;align-items:center;text-align:center}
     .ctaband h2{text-align:center}
   }
+  /* Our Story on phones: a normal scrolling list; cards fade up as they come into view
+     and the orange line grows down to the last one reached */
+  .tl-reveal .tl-line i{height:0;transition:height .7s ease}
+  .tl-reveal .tl-item .tl-card{transition:opacity .6s ease,transform .6s ease,border-color .35s ease}
+  .tl-reveal .tl-item:not(.is-reached) .tl-card{opacity:0;transform:translateY(24px)}
+  .tl-reveal .tl-item.is-now .tl-card{border-color:var(--orange)}
+  @media (max-width:760px){.tl-reveal .tl-stick{padding:var(--sec-y,56px) 0}.tl-reveal .tl-view{margin-top:28px}}

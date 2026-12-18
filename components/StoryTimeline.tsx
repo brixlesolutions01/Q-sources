@@ -18,10 +18,42 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
   const track = useRef<HTMLDivElement>(null);
   const fillEl = useRef<HTMLElement>(null);
   const [pinned, setPinned] = useState(false);
+  const [reveal, setReveal] = useState(false);
   const [reached, setReached] = useState(items.length - 1);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    /* phones: no pinning (it fights the phone's own touch scrolling and stutters).
+       The timeline scrolls like the rest of the page; each card fades in as it
+       comes into view and the orange line grows down to it. */
+    if (window.innerWidth <= 760) {
+      const t = track.current, f = fillEl.current;
+      if (!t || !f || !("IntersectionObserver" in window)) return;
+      const els = Array.from(t.querySelectorAll<HTMLElement>(".tl-item"));
+      let top = -1;
+      setReveal(true);
+      setReached(-1);
+      f.style.height = "0px";
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const i = els.indexOf(e.target as HTMLElement);
+            if (i > top) {
+              top = i;
+              setReached(i);
+              const el = els[i], dot = el.querySelector<HTMLElement>(".tl-dot");
+              f.style.height = `${el.offsetTop + (dot ? dot.offsetTop + dot.offsetHeight / 2 : 0)}px`;
+            }
+          }
+        },
+        { rootMargin: "0px 0px -25% 0px", threshold: 0.15 }
+      );
+      els.forEach((el) => io.observe(el));
+      return () => io.disconnect();
+    }
+
     setPinned(true);
     setReached(0);
     const n = items.length;
@@ -151,7 +183,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
   }, [items.length]);
 
   return (
-    <section ref={outer} className={`tl-sec${pinned ? " tl-pinned" : ""}`} style={{ "--steps": items.length } as CSSProperties}>
+    <section ref={outer} className={`tl-sec${pinned ? " tl-pinned" : ""}${reveal ? " tl-reveal" : ""}`} style={{ "--steps": items.length } as CSSProperties}>
       <div className="tl-stick">
         <div className="wrap">
           <h2 className="tl-title">{title}</h2>
