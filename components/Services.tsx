@@ -6,15 +6,36 @@ import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import { Arrow, IntentLink, Reveal } from "./ui";
 
+const SERVICE_ICONS = {
+  sell: (
+    <>
+      <path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.7 7.7a2 2 0 0 1 0 2.8Z" />
+      <circle cx="7.5" cy="7.5" r="1" />
+    </>
+  ),
+  find: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.1 15.1 5.4 5.4" />
+    </>
+  ),
+  "project-management": (
+    <>
+      <path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+      <rect x="8" y="2" width="8" height="5" rx="1" />
+      <path d="m8.5 14 2.5 2.5 4.5-5" />
+    </>
+  ),
+};
+
 type Service = {
-  id: string;
+  id: keyof typeof SERVICE_ICONS;
   no: string;
   img: string;
-  previewImg?: string;
+  showcaseImage?: string;
   alt: string;
   title: string;
-  summary: string;
-  highlights: string[];
+  showcaseDescription: string;
   intro: string;
   will: string;
   points: string[];
@@ -27,15 +48,10 @@ export const SERVICES: Service[] = [
     id: "sell",
     no: "01",
     img: "/assets/images/sell-your-equipment-truck.webp",
-    previewImg: "/assets/images/sell-truck-portrait.webp",
+    showcaseImage: "/assets/images/sell-truck-portrait.webp",
     alt: "Wireline service truck at sunset, sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
-    summary: "Turn idle oilfield equipment into cash. We put your listing in front of buyers and investors looking for trucks, rigs and support equipment.",
-    highlights: [
-      "List your equipment across multiple platforms",
-      "Contact potential buyers directly",
-      "Negotiate the sale price while protecting your privacy",
-    ],
+    showcaseDescription: "We list your wireline and oilfield equipment across multiple platforms. We reach out to buyers, negotiate on your behalf, and protect your privacy throughout the sale.",
     intro:
       "Let us sell your equipment and turn your assets into usable cash flow. We reach across multiple platforms to reach the right buyers and investors.",
     will: "We will:",
@@ -52,15 +68,10 @@ export const SERVICES: Service[] = [
     id: "find",
     no: "02",
     img: "/assets/images/find-your-equipment-truck.webp",
-    previewImg: "/assets/images/find-truck-portrait.webp",
+    showcaseImage: "/assets/images/find-truck-portrait.webp",
     alt: "White wireline truck on the highway, find your equipment with Q-Resources",
     title: "Find Your Equipment",
-    summary: "Tell us what your next job requires. We use our industry contacts to find oilfield equipment that fits your operation, from slickline trucks to coiled tubing units.",
-    highlights: [
-      "Search listings across multiple platforms",
-      "Reach out to suppliers in our network",
-      "Keep your purchasing plans confidential",
-    ],
+    showcaseDescription: "Tell us what your next job requires. We search our supplier network and multiple platforms for used wireline, slickline, and oilfield equipment that fits your operation.",
     intro:
       "Let us find the right equipment that you need to propel your business forward. We have deep connections in the industry to find just what you need.",
     will: "We will:",
@@ -72,7 +83,7 @@ export const SERVICES: Service[] = [
       "Protect your privacy and interests",
     ],
     intent: "Buy equipment",
-    cta: "Find your equipment",
+    cta: "Tell Your Need",
   },
   {
     id: "project-management",
@@ -80,12 +91,7 @@ export const SERVICES: Service[] = [
     img: "/assets/images/project-management.webp?v=2", // ?v=2: the picture was replaced; phones had the old one cached
     alt: "Project manager in a hard hat reviewing plans at a desk — project management by Q-Resources",
     title: "Project Management",
-    summary: "Buying equipment from another country? With over 15 years of project management experience, we represent buyers and sellers and track work at the supplier’s site.",
-    highlights: [
-      "Visit and audit supplier facilities",
-      "Check progress against delivery commitments",
-      "Provide regular reports so you can follow the project remotely",
-    ],
+    showcaseDescription: "We represent buyers and sellers who are managing equipment projects remotely. We visit suppliers, check work against your requirements, and report back on progress.",
     intro:
       "Purchasing new equipment and concerned about managing the project remotely? Purchasing from another country but want to have quantifiable progress reporting? Let us do the work.",
     will: "We provide:",
@@ -154,40 +160,34 @@ function ServiceCard({ s }: { s: Service }) {
   );
 }
 
-function ServicePreview({ service }: { service: Service }) {
-  const [open, setOpen] = useState(false);
+function ServiceShowcase() {
   return (
-    <article className="service-preview" id={service.id}>
-      <div className="service-photo" onMouseLeave={() => setOpen(false)}>
-        <img src={service.previewImg ?? service.img} alt={service.alt} loading="lazy" />
-        <button
-          type="button"
-          aria-label={service.title}
-          aria-controls={service.id + "-summary"}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        />
-        <div className="service-caption" id={service.id + "-summary"}>
-          <p>{service.summary}</p>
-          <ul>
-            {service.highlights.map((point) => <li key={point}>{point}</li>)}
-          </ul>
-          <div className="service-actions">
-            <IntentLink className="btn-o" intent={service.intent}>
-              {service.cta}
-            </IntentLink>
-            <Link
-              className="btn-o"
-              href={`/services/#${service.id}`}
-              aria-label={`View More about ${service.title}`}
-            >
-              View More
-            </Link>
+    <div className="service-showcase">
+      {SERVICES.map((service) => (
+        <Reveal as="article" key={service.id} className="service-preview" id={service.id}>
+          <img src={service.showcaseImage ?? service.img} alt={service.alt} loading="lazy" />
+          <div className="service-preview-body">
+            <div className="service-preview-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                {SERVICE_ICONS[service.id]}
+              </svg>
+              <span>{service.no}</span>
+            </div>
+            <h3>{service.title}</h3>
+            <p>{service.showcaseDescription}</p>
+            <div className="service-preview-actions">
+              <Link
+                className="btn-o service-preview-cta"
+                href={`/services/#${service.id}`}
+                aria-label={`View Details for ${service.title}`}
+              >
+                View Details <Arrow />
+              </Link>
+            </div>
           </div>
-        </div>
-      </div>
-      <h3>{service.title}</h3>
-    </article>
+        </Reveal>
+      ))}
+    </div>
   );
 }
 
@@ -212,7 +212,7 @@ export function QCta() {
 export default function Services({ compact = false }: { compact?: boolean }) {
   const { t } = useSite();
   return (
-    <section className="block" id="services">
+    <section className={compact ? "block home-services" : "block"} id="services">
       <div className="wrap">
         <Reveal className="sec-head">
           <div>
@@ -221,13 +221,7 @@ export default function Services({ compact = false }: { compact?: boolean }) {
         </Reveal>
 
         {compact ? (
-          <>
-            <div className="service-previews">
-              {SERVICES.map((service) => (
-                <ServicePreview key={service.id} service={service} />
-              ))}
-            </div>
-          </>
+          <ServiceShowcase />
         ) : (
           SERVICES.map((s) => <ServiceCard key={s.no} s={s} />)
         )}
