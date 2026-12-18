@@ -57,7 +57,11 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
         const T = el.offsetTop + Math.min(...parts.map((p) => p.offsetTop));
         const B = el.offsetTop + Math.max(...parts.map((p) => p.offsetTop + p.offsetHeight));
         let s0: number, s1: number;
-        if (B - T <= viewH - 2 * edge) s0 = s1 = (T + B) / 2 - viewH / 2;
+        /* phones: the last year settles at the bottom of the view, not the middle,
+           so no tall empty space is left under it before the next section
+           (tall phones such as iPhones showed a big gap) */
+        const lastOnPhone = i === els.length - 1 && window.innerWidth <= 760;
+        if (B - T <= viewH - 2 * edge) s0 = s1 = lastOnPhone ? Math.min((T + B) / 2 - viewH / 2, B - viewH + edge) : (T + B) / 2 - viewH / 2;
         else {
           s0 = T - edge;
           s1 = B - viewH + edge;
@@ -73,12 +77,17 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
     };
 
     let raf = 0;
+    let lastReached = -1;
     const frame = () => {
       raf = 0;
       const o = outer.current, t = track.current, f = fillEl.current;
       if (!o || !t || !f || !pts.length) return;
       const hdr = parseFloat(o.style.getPropertyValue("--hdr")) || 0;
-      const total = o.offsetHeight - (window.innerHeight - hdr);
+      /* the pinned box's own height, not window.innerHeight: on phones the
+         address bar shows and hides while scrolling, which changes innerHeight
+         and made the timeline jump */
+      const stick = o.querySelector<HTMLElement>(".tl-stick");
+      const total = o.offsetHeight - (stick ? stick.offsetHeight : window.innerHeight - hdr);
       const p = total > 0 ? Math.min(1, Math.max(0, (hdr - o.getBoundingClientRect().top) / total)) : 1;
       /* the last year is reached a little before the end, so it rests on screen */
       let q = Math.min(1, p / 0.85) * totalW;
@@ -101,19 +110,31 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
       mids.forEach((m, i) => {
         if (m <= mid + viewH * 0.18) r = i;
       });
-      setReached(r);
+      if (r !== lastReached) {
+        lastReached = r;
+        setReached(r); // re-render only when a new year is reached, not on every frame
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
-    const onResize = () => {
+    /* phones fire "resize" whenever the address bar slides in or out; only a
+       real change of width (or a big change of height, e.g. turning the phone)
+       needs a new layout */
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    const onResize = (e?: Event) => {
+      const w = window.innerWidth, h = window.innerHeight;
+      if (e && w === lastW && Math.abs(h - lastH) < 160) return;
+      lastW = w;
+      lastH = h;
       layout();
       onScroll();
     };
 
     /* measure once the pinned layout (and the fonts) are in place */
-    const start = window.setTimeout(onResize, 60);
-    document.fonts?.ready.then(onResize);
+    const start = window.setTimeout(() => onResize(), 60);
+    document.fonts?.ready.then(() => onResize());
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {

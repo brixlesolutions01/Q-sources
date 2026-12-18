@@ -2184,3 +2184,21 @@
     .ts-mphone svg{width:14px;height:14px;fill:var(--orange);flex:none;display:block}
     .ts-mphone:hover{color:var(--orange-hot)}
   }
+  /* Our Story: the scroll length uses the small viewport height too, so it does not
+     change while a phone's address bar slides in and out */
+  .tl-pinned{height:calc(100svh + var(--steps) * 35svh + var(--pan, 0px))}
+  /* phones: fade the top and bottom edges with white overlays instead of a CSS mask
+     (a mask over a moving layer is repainted on every frame and stutters on phones) */
+  @media (max-width:760px){
+    .tl-pinned .tl-view{-webkit-mask-image:none;mask-image:none}
+    .tl-pinned .tl-view::before,.tl-pinned .tl-view::after{content:"";position:absolute;left:0;right:0;height:7%;z-index:2;pointer-events:none}
+    .tl-pinned .tl-view::before{top:0;background:linear-gradient(var(--white),rgba(var(--white-rgb),0))}
+    .tl-pinned .tl-view::after{bottom:0;background:linear-gradient(rgba(var(--white-rgb),0),var(--white))}
+    .tl-pinned .tl{backface-visibility:hidden}
+  }
+  /* "What can Q do for you?" box: centred on phones */
+  @media (max-width:760px){
+    .q-cta-sec .svc-cta{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .q-cta-sec .svc-cta h2{text-align:center}
+    .q-cta-sec .svc-cta .btn-o{align-self:center}
+  }
