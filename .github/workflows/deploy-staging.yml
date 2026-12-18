@@ -4,7 +4,16 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Nothing is uploaded unless every security check passes
+  # (dependencies, secrets, malware scan, PHP syntax, CodeQL): see security.yml.
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+      security-events: write
+
   deploy:
+    needs: security
     runs-on: ubuntu-latest
 
     steps:
