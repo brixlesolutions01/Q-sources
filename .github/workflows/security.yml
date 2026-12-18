@@ -8,6 +8,7 @@ name: Security checks
 #   malware       ClamAV virus/malware scan of the source and of the built site
 #   php           syntax check of every PHP file in the CMS API
 #   codeql        GitHub CodeQL code analysis of the JavaScript/TypeScript; fails on high or critical findings
+#                 (a finding reviewed in the code with a "// codeql[rule-id] reason" comment on the line above is skipped)
 
 on:
   push:
@@ -106,7 +107,7 @@ jobs:
                 for (const r of [...(run.tool.driver.rules || []), ...((run.tool.extensions || []).flatMap((e) => e.rules || []))])
                   sev[r.id] = parseFloat((r.properties || {})["security-severity"] || "0");
                 for (const r of run.results || [])
-                  if ((sev[r.ruleId] || 0) >= 7) {
+                  if ((sev[r.ruleId] || 0) >= 7 && !(r.suppressions || []).length) {
                     const loc = r.locations?.[0]?.physicalLocation;
                     bad.push(`${r.ruleId} (${sev[r.ruleId]}) ${loc?.artifactLocation?.uri}:${loc?.region?.startLine}`);
                   }

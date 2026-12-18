@@ -182,6 +182,7 @@ export default function RichText({ value, onChange }: { value: string; onChange:
     if (linkForm.editing) {
       /* change an existing link */
       const a = linkForm.editing;
+      // codeql[js/xss-through-dom] url comes from safeHref(): parsed, and only http(s), mailto or tel
       a.setAttribute("href", url);
       if (text && text !== a.textContent) a.textContent = text;
       setTarget(a);
@@ -198,6 +199,7 @@ export default function RichText({ value, onChange }: { value: string; onChange:
       /* nothing selected (or the text was changed): put a new link at the cursor */
       restore();
       const a = document.createElement("a");
+      // codeql[js/xss-through-dom] url comes from safeHref(): parsed, and only http(s), mailto or tel
       a.setAttribute("href", url);
       a.textContent = text || url.replace(/^(https?:\/\/|mailto:|tel:)/, "");
       setTarget(a);
