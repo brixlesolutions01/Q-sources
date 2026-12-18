@@ -135,7 +135,8 @@ export function Header() {
       </Link>
     );
   };
-  const allOn = here("/all-equipment/", "/equipment/", "/category/");
+  const allOn = here("/all-equipment/", "/equipment/", "/category/", "/companies-for-sale/");
+  const coOn = here("/companies-for-sale/");
   const svcOn = here("/services/");
 
   /* a category opens All Equipment filtered to it (/all-equipment/?cat=key) */
@@ -160,7 +161,7 @@ export function Header() {
           </span>
         </Link>
         <nav className="navlinks" aria-label="Main">
-          <div className="has-drop">
+          <div className="has-drop drop-sm">
             <Link
               className={`dropbtn${allOn ? " active" : ""}`}
               href="/all-equipment/"
@@ -170,15 +171,17 @@ export function Header() {
             >
               <span>{t("nav_all")}</span> <span className="caret" aria-hidden="true"></span>
             </Link>
-            <div className={`mega${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
-              <div className="mega-grid">
-                {CATEGORIES.map((c) => (
-                  <button key={c.key} type="button" role="menuitem" onClick={() => openCategory(c.key)}>
-                    {catLabel(c.key)}
-                    <span className="cnt">{countFor(c.key)}</span>
-                  </button>
-                ))}
-              </div>
+            {/* one item per line, like Services; Companies for Sale sits at the end */}
+            <div className={`mega mega-sm${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
+              {CATEGORIES.map((c) => (
+                <button key={c.key} type="button" role="menuitem" onClick={() => openCategory(c.key)}>
+                  {catLabel(c.key)}
+                  <span className="cnt">{countFor(c.key)}</span>
+                </button>
+              ))}
+              <Link role="menuitem" className={`mega-co${coOn ? " active" : ""}`} href="/companies-for-sale/" aria-current={coOn ? "page" : undefined}>
+                {t("nav_companies")}
+              </Link>
             </div>
           </div>
           <div className="has-drop drop-sm">
@@ -193,7 +196,6 @@ export function Header() {
               ))}
             </div>
           </div>
-          {navLink("/companies-for-sale/", t("nav_companies"))}
           {navLink("/gallery/", t("nav_gallery"))}
           {navLink("/about/", t("nav_about"))}
           {navLink("/contact/", t("nav_contact"))}
@@ -250,6 +252,9 @@ export function Header() {
                 {catLabel(c.key)} ({countFor(c.key)})
               </button>
             ))}
+            <Link href="/companies-for-sale/" className={`m-co${coOn ? " active" : ""}`}>
+              {t("nav_companies")}
+            </Link>
           </div>
         ) : null}
         <div className={`m-row${mSub === "svc" ? " open" : ""}`}>
@@ -276,7 +281,6 @@ export function Header() {
             ))}
           </div>
         ) : null}
-        {navLink("/companies-for-sale/", t("nav_companies"))}
         {navLink("/gallery/", t("nav_gallery"))}
         {navLink("/about/", t("nav_about"))}
         {navLink("/contact/", t("nav_contact"))}
