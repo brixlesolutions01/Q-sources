@@ -7,6 +7,21 @@ import { cleanHtml } from "@/lib/sanitize";
 export { cleanHtml };
 
 const SAFE_URL = /^(https?:\/\/|mailto:|tel:|\/)/i;
+const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
+
+/* the only way a typed address reaches a link: parsed, and rebuilt only for
+   web, email and phone addresses (never javascript: or data:) */
+function safeHref(raw: string): string {
+  let u: URL;
+  try {
+    u = new URL(raw, window.location.origin);
+  } catch {
+    return "";
+  }
+  if (!SAFE_PROTOCOLS.includes(u.protocol)) return "";
+  if (u.protocol === "mailto:" || u.protocol === "tel:") return `${u.protocol}${encodeURI(decodeURI(u.pathname))}`;
+  return u.origin === window.location.origin && raw.startsWith("/") ? `${u.pathname}${u.search}${u.hash}` : u.href;
+}
 
 /* "www.site.com" → "https://www.site.com"; "name@x.com" → "mailto:name@x.com" */
 function fixUrl(raw: string): string {
@@ -151,8 +166,9 @@ export default function RichText({ value, onChange }: { value: string; onChange:
 
   const applyLink = () => {
     if (!linkForm) return;
-    const url = fixUrl(linkForm.url);
-    if (!url || !SAFE_URL.test(url)) {
+    const typed = fixUrl(linkForm.url);
+    const url = typed && SAFE_URL.test(typed) ? safeHref(typed) : "";
+    if (!url) {
       setLinkError("Please enter a web address, e.g. https://www.q-resources.com");
       urlInput.current?.focus();
       return;
