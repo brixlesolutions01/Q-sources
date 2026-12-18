@@ -2214,3 +2214,7 @@
   .tl-reveal .tl-item:not(.is-reached) .tl-card{opacity:0;transform:translateY(24px)}
   .tl-reveal .tl-item.is-now .tl-card{border-color:var(--orange)}
   @media (max-width:760px){.tl-reveal .tl-stick{padding:var(--sec-y,56px) 0}.tl-reveal .tl-view{margin-top:28px}}
+  /* phones: section titles that wrap to two lines get a little more room between the lines */
+  @media (max-width:760px){
+    .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.ctaband h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2,.ae-head h1,.page-head h1{line-height:1.18}
+  }
