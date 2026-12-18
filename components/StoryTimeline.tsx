@@ -60,8 +60,13 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
         /* phones: the last year settles at the bottom of the view, not the middle,
            so no tall empty space is left under it before the next section
            (tall phones such as iPhones showed a big gap) */
-        const lastOnPhone = i === els.length - 1 && window.innerWidth <= 760;
-        if (B - T <= viewH - 2 * edge) s0 = s1 = lastOnPhone ? Math.min((T + B) / 2 - viewH / 2, B - viewH + edge) : (T + B) / 2 - viewH / 2;
+        /* and the first year starts at the top, right under the heading, not in the middle */
+        const phone = window.innerWidth <= 760;
+        const lastOnPhone = phone && i === els.length - 1;
+        const firstOnPhone = phone && i === 0;
+        const mid = (T + B) / 2 - viewH / 2;
+        if (B - T <= viewH - 2 * edge)
+          s0 = s1 = lastOnPhone ? Math.min(mid, B - viewH + edge) : firstOnPhone ? Math.max(mid, T - edge) : mid;
         else {
           s0 = T - edge;
           s1 = B - viewH + edge;

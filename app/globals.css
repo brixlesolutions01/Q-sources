@@ -2202,3 +2202,8 @@
     .q-cta-sec .svc-cta h2{text-align:center}
     .q-cta-sec .svc-cta .btn-o{align-self:center}
   }
+  /* phones: the orange "What can Q do for you?" band on About is centred, button included */
+  @media (max-width:760px){
+    .ctaband .row{flex-direction:column;justify-content:center;align-items:center;text-align:center}
+    .ctaband h2{text-align:center}
+  }
