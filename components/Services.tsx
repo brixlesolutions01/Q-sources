@@ -10,6 +10,7 @@ type Service = {
   id: string;
   no: string;
   img: string;
+  previewImg?: string;
   alt: string;
   title: string;
   summary: string;
@@ -26,6 +27,7 @@ export const SERVICES: Service[] = [
     id: "sell",
     no: "01",
     img: "/assets/images/sell-your-equipment-truck.webp",
+    previewImg: "/assets/images/sell-truck-portrait.webp",
     alt: "Wireline service truck at sunset, sell your equipment with Q-Resources",
     title: "Sell Your Equipment",
     summary: "Turn idle oilfield equipment into cash. We put your listing in front of buyers and investors looking for trucks, rigs and support equipment.",
@@ -50,6 +52,7 @@ export const SERVICES: Service[] = [
     id: "find",
     no: "02",
     img: "/assets/images/find-your-equipment-truck.webp",
+    previewImg: "/assets/images/find-truck-portrait.webp",
     alt: "White wireline truck on the highway, find your equipment with Q-Resources",
     title: "Find Your Equipment",
     summary: "Tell us what your next job requires. We use our industry contacts to find oilfield equipment that fits your operation, from slickline trucks to coiled tubing units.",
@@ -156,7 +159,7 @@ function ServicePreview({ service }: { service: Service }) {
   return (
     <article className="service-preview" id={service.id}>
       <div className="service-photo" onMouseLeave={() => setOpen(false)}>
-        <img src={service.img} alt={service.alt} loading="lazy" />
+        <img src={service.previewImg ?? service.img} alt={service.alt} loading="lazy" />
         <button
           type="button"
           aria-label={service.title}
