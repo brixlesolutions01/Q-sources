@@ -1584,13 +1584,14 @@
   /* a service opened from the menu sits below the sticky header */
   .svc-card,.service-preview{scroll-margin-top:110px}
 
-.home-services .wrap {
-  max-width: 480px;
-}
+/* the section uses the normal .wrap width so its heading lines up with the
+   other sections; only the cards keep their own (smaller) size */
 .service-showcase {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+  max-width: 480px;
+  margin-inline: auto;
 }
 .service-preview {
   display: flex;
@@ -1680,11 +1681,15 @@
   }
 }
 @media (min-width: 761px) {
-  .home-services .wrap {
-    max-width: 1200px;
-  }
   .service-showcase {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 374px));
+    justify-content: space-between;
+    column-gap: 18px;
+  }
+  .service-preview-actions {
+    display: flex;
+    justify-content: flex-end;
   }
 }
 
