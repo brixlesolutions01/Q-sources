@@ -2234,3 +2234,6 @@
     .contact-page .contact-grid{align-items:start}
     .contact-page .contact-left{position:sticky;top:112px}
   }
+  /* Our Story: lighter, quicker fade-in so cards never trail the scroll */
+  .tl-reveal .tl-item .tl-card,.tl-reveal .tl-item .tl-pic{transition:opacity .4s ease-out,transform .4s ease-out,border-color .3s ease}
+  .tl-reveal .tl-item:not(.is-reached) .tl-card,.tl-reveal .tl-item:not(.is-reached) .tl-pic{transform:translateY(14px)}

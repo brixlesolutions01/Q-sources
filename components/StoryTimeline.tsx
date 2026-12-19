@@ -26,6 +26,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
     setReached(-1);
 
     let mids: number[] = [];
+    let tops: number[] = [];
     let lineH = 1;
     const layout = () => {
       const els = Array.from(t.querySelectorAll<HTMLElement>(".tl-item"));
@@ -33,6 +34,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
         const dot = el.querySelector<HTMLElement>(".tl-dot");
         return el.offsetTop + (dot ? dot.offsetTop + dot.offsetHeight / 2 : el.offsetHeight / 2);
       });
+      tops = els.map((el) => el.offsetTop + 40);
       lineH = t.offsetHeight || 1;
     };
 
@@ -41,13 +43,17 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
     const frame = () => {
       raf = 0;
       /* how far down the timeline the middle-low part of the screen is */
-      const at = window.innerHeight * 0.62 - t.getBoundingClientRect().top;
+      const top = t.getBoundingClientRect().top;
+      const at = window.innerHeight * 0.62 - top;
+      /* cards show as soon as they come up from the bottom, not only when they
+         reach the middle, so no empty space scrolls by waiting for them */
+      const seen = window.innerHeight * 0.88 - top;
       const end = mids[mids.length - 1] ?? 0;
       const fill = t.getBoundingClientRect().bottom <= window.innerHeight ? end : Math.min(end, Math.max(0, at));
       f.style.transform = `scaleY(${fill / lineH})`;
       let r = -1;
       mids.forEach((m, i) => {
-        if (m <= at + 1) r = i;
+        if (tops[i] <= seen) r = i;
       });
       /* the whole timeline is on screen: every year counts as reached */
       if (t.getBoundingClientRect().bottom <= window.innerHeight) r = mids.length - 1;
@@ -107,7 +113,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
                       <span className="tl-ghost" aria-hidden="true">
                         {it.year}
                       </span>
-                      <img className="tl-pic" src={it.image} alt="" loading="lazy" style={{ objectPosition: it.imagePos }} />
+                      <img className="tl-pic" src={it.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: it.imagePos }} />
                     </div>
                   ) : (
                     <span className="tl-ghost" aria-hidden="true">
@@ -116,7 +122,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
                   )}
                   <span className="tl-dot" aria-hidden="true" />
                   <div className="tl-card">
-                    {it.image ? <img className="tl-card-pic" src={it.image} alt="" loading="lazy" style={{ objectPosition: it.imagePos }} /> : null}
+                    {it.image ? <img className="tl-card-pic" src={it.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: it.imagePos }} /> : null}
                     <span className="tl-year">{it.year}</span>
                     <h3>{it.label}</h3>
                     {it.paragraphs.map((t) => (
