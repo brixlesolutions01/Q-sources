@@ -1,14 +1,9 @@
-import largeImages from "./large-images.json";
-
+export const defaultVideoPoster = "/assets/images/about-video-poster.webp";
 const catalog = "/assets/images/catalog/";
-const large = new Set(largeImages);
 
 export function sized(url: string, width: number) {
-  if (!url.startsWith(catalog)) return url;
+  if (!url.startsWith(catalog) || width > 600) return url;
   const file = url.slice(catalog.length);
-  if (width > 600) {
-    return width === 1400 && large.has(file) ? catalog + "1400/" + file : url;
-  }
   const size = width <= 240 ? 240 : 600;
   return catalog + size + "/" + file;
 }

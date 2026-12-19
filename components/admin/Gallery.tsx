@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { api, type GalleryInput, type GalleryItem } from "./api";
 import { useConfirm } from "./Dialog";
+import { defaultVideoPoster } from "@/lib/img";
 
 /* ============ Admin: gallery photos and videos ============
    Photos are uploaded straight into the gallery (several at once); a video
@@ -16,7 +17,7 @@ const ytId = (url: string) => YT_RE.exec(url.trim())?.[1] ?? "";
 
 /* the picture shown for an item in the admin list */
 const thumbOf = (g: Pick<GalleryItem, "kind" | "src" | "poster" | "youtube">) =>
-  g.kind === "image" ? g.src : g.poster;
+  g.kind === "image" ? g.src : g.poster || (g.youtube ? defaultVideoPoster : "");
 
 const inputOf = (g: GalleryItem): GalleryInput => ({
   kind: g.kind,
@@ -427,8 +428,8 @@ function GalleryEditor({
                 </div>
               )}
               <div className="adm-gal-preview">
-                {source === "youtube" && yt && f.poster ? (
-                  <img src={f.poster} alt="" />
+                {source === "youtube" && yt ? (
+                  <img src={f.poster || defaultVideoPoster} alt="" />
                 ) : source === "file" && isFile ? (
                   <video src={f.src} poster={f.poster || undefined} controls preload="metadata" playsInline />
                 ) : (

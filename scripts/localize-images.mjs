@@ -13,7 +13,10 @@ async function savePhoto(url, key) {
   const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
   if (!response.ok) throw new Error(`Image download failed (${response.status}): ${url}`);
   const source = sharp(Buffer.from(await response.arrayBuffer())).autoOrient();
-  await source.webp({ quality: 85 }).toFile("public" + directory + file);
+  await source
+    .resize(1400, 1400, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 78, effort: 3 })
+    .toFile("public" + directory + file);
   return directory + file;
 }
 
@@ -30,14 +33,11 @@ export async function localizeImages(data) {
     replacements.set(url, images[key]);
   }
 
-  const large = [];
   for (const url of Object.values(images)) {
     const file = path.basename(url);
     const photo = sharp("public" + url);
     const { width } = await photo.metadata();
-    if (width > 1400) large.push(file);
-    for (const size of [240, 600, 1400]) {
-      if (size === 1400 && width <= size) continue;
+    for (const size of [240, 600]) {
       const dest = `public${directory}${size}/${file}`;
       if (fs.existsSync(dest)) continue;
       fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -45,7 +45,6 @@ export async function localizeImages(data) {
       else await photo.clone().resize(size).webp({ quality: 84, effort: 2 }).toFile(dest);
     }
   }
-  fs.writeFileSync("lib/large-images.json", JSON.stringify(large.sort(), null, 2) + "\n");
   fs.writeFileSync(manifest, JSON.stringify(images, null, 2) + "\n");
   return JSON.parse(json, (_, value) => replacements.get(value) ?? value);
 }

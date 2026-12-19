@@ -41,7 +41,7 @@ export const metadata: Metadata = {
       { url: "/assets/images/q-resources-favicon-32.webp?v=2", type: "image/webp", sizes: "32x32" },
       { url: "/assets/images/q-resources-favicon.webp?v=2", type: "image/webp", sizes: "64x64" },
     ],
-    apple: { url: "/assets/images/apple-touch-icon.webp", type: "image/webp", sizes: "180x180" },
+    apple: { url: "/assets/images/apple-touch-icon.png?v=2", sizes: "180x180" },
   },
 };
 
