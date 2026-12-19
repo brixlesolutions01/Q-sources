@@ -56,7 +56,7 @@ export default function Spotlight() {
               }}
             >
               {/* every unit in the same fixed frame; the photo is cropped to fill it */}
-              <img className="spot-photo" src={sized(s.img, 600)} alt={s.alt} />
+              <img className="spot-photo" src={sized(s.img, 1400)} alt={s.alt} />
               <span className={`pill spot-badge ${s.badge === "Available" ? "avail" : "sold"}`}>{s.badge}</span>
               <span className="spot-sku">{s.sku}</span>
               <button type="button" className="spot-nav prev arrow-btn" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
