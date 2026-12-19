@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "@/lib/preload";
 import Link from "next/link";
 import { API_BASE } from "./CatalogContext";
 import VideoFacade from "./VideoFacade";
@@ -153,6 +154,10 @@ function Viewer({ items, index, onIndex, onClose }: { items: Item[]; index: numb
   const strip = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const touch = useRef<number | null>(null);
+  /* the photos either side load in the background, so next/previous is instant */
+  useEffect(() => {
+    preload([-2, -1, 1, 2].map((d) => items[(index + d + n) % n]).filter((x) => x && x.kind === "image").map((x) => x.src));
+  }, [index, n, items]);
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;

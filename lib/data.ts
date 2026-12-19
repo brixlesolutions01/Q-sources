@@ -93,12 +93,12 @@ export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, { key: COMPANIES
 /* category card photos (local copies of q-resources.com listing photos);
    a category without one shows its icon panel instead */
 export const CAT_IMGS: Record<string, string> = {
-  "e-line-cased-hole": "/assets/images/cased-hole-wireline-truck.webp",
-  slickline: "/assets/images/oilfield-truck-at-sunset.webp",
-  "support-equipment": "/assets/images/warrior-logging-system.webp",
-  "swab-rigs": "/assets/images/swab-rig-2015-kenworth-t800.webp",
-  "coiled-tubing": "/assets/images/coiled-tubing-unit.webp",
-  "downhole-tooling": "/assets/images/downhole-tooling-measuring-heads.webp",
+  "e-line-cased-hole": "/assets/images/cat/cased-hole-wireline-truck.webp",
+  slickline: "/assets/images/cat/oilfield-truck-at-sunset.webp",
+  "support-equipment": "/assets/images/cat/warrior-logging-system.webp",
+  "swab-rigs": "/assets/images/cat/swab-rig-2015-kenworth-t800.webp",
+  "coiled-tubing": "/assets/images/cat/coiled-tubing-unit.webp",
+  "downhole-tooling": "/assets/images/cat/downhole-tooling-measuring-heads.webp",
 };
 
 export const CAT_ALTS: Record<string, string> = {

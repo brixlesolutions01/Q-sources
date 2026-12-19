@@ -6,6 +6,7 @@ import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { Arrow, IntentLink, Reveal } from "./ui";
 import { sized } from "@/lib/img";
+import { usePreloadNear } from "@/lib/preload";
 
 /* Featured units: photo + detail sheet. Desktop picks a unit from the
    thumbnails under the photo; phones/tablets get arrows, dots and swipe. */
@@ -29,10 +30,14 @@ export default function Spotlight() {
     if (b.left < t.left) track.scrollBy({ left: b.left - t.left, behavior: "smooth" });
     else if (b.right > t.right) track.scrollBy({ left: b.right - t.right, behavior: "smooth" });
   }, [idx]);
+  /* every featured photo is fetched once the section is near, so switching
+     units shows the next photo at once */
+  const sectionRef = useRef<HTMLElement>(null);
+  usePreloadNear(sectionRef, SPOTLIGHT.map((u) => sized(u.img, 1400)));
   if (!s) return null;
 
   return (
-    <section className="block spotlight on-dark" id="spotlight">
+    <section ref={sectionRef} className="block spotlight on-dark" id="spotlight">
       <div className="wrap">
         <Reveal className="sec-head">
           <div>

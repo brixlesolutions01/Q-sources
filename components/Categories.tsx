@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { CAT_ALTS, CAT_IMGS, CATEGORIES, COMPANIES_KEY } from "@/lib/data";
+import { usePreloadNear } from "@/lib/preload";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -16,6 +17,9 @@ export default function Categories() {
   const { t, catLabel } = useSite();
   const { countFor, ITEMS } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
+  /* carousel cards off to the side are fetched before the arrows reach them */
+  const secRef = useRef<HTMLElement>(null);
+  usePreloadNear(secRef, [...CATEGORIES.map((c) => CAT_IMGS[c.key]).filter(Boolean), "/assets/images/cat/slickline-company-trucks.webp"]);
   const [rvRef, shown] = useReveal();
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -85,7 +89,7 @@ export default function Categories() {
   const plural = (n: number) => `${n} ${n === 1 ? t("listing") : t("listings")}`;
 
   return (
-    <section className="block cats-sec" id="categories">
+    <section ref={secRef} className="block cats-sec" id="categories">
       <div className="wrap">
         <Reveal className="sec-head">
           <div>
@@ -244,7 +248,7 @@ export default function Categories() {
           {/* Companies for Sale sits after the equipment categories */}
           <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href="/all-equipment/?cat=companies-for-sale">
             <span className="cc-media">
-              <img src="/assets/images/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
+              <img src="/assets/images/cat/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
             </span>
             <span className="cc-badge" aria-hidden="true">
               {plural(countFor(COMPANIES_KEY))}

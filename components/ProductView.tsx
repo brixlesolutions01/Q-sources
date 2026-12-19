@@ -5,6 +5,7 @@ import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, altFor, type Product } from
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { sized } from "@/lib/img";
+import { preload } from "@/lib/preload";
 import { cleanHtml } from "@/lib/sanitize";
 import { useSite } from "./SiteContext";
 import { Arrow, IntentLink } from "./ui";
@@ -115,6 +116,16 @@ export default function ProductView({ p }: { p: Product }) {
   /* photos can be removed in the admin while the page is open */
   const idx = p.images.length ? rawIdx % p.images.length : 0;
   const img = p.images[idx];
+  /* next photos load in the background: all of them for a short set, the
+     two either side for a long one (some listings have 70+ photos) */
+  const many = p.images.length > 10;
+  const near = many ? [-2, -1, 1, 2].map((d) => p.images[(idx + d + p.images.length) % p.images.length]) : p.images;
+  const nearKey = near.join("|");
+  useEffect(() => {
+    if (!nearKey) return;
+    const t = window.setTimeout(() => preload(nearKey.split("|").map((u) => sized(u, 1400))), 300);
+    return () => window.clearTimeout(t);
+  }, [nearKey]);
 
   return (
     <section className="block pd">
@@ -145,7 +156,7 @@ export default function ProductView({ p }: { p: Product }) {
           {p.images.length > 1 ? (
             <div className="pd-thumbs" role="group" aria-label="Choose photo">
               {p.images.map((src, i) => (
-                <button key={src} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={`Photo ${i + 1}`} onClick={() => setIdx(i)}>
+                <button key={src} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={`Photo ${i + 1}`} onPointerEnter={() => preload([sized(src, 1400)])} onClick={() => setIdx(i)}>
                   <img src={sized(src, 240)} alt="" loading="lazy" />
                 </button>
               ))}
