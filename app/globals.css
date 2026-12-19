@@ -960,8 +960,28 @@
      the paper colour fills any space around it */
   .ab-fit-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--story-paper);box-shadow:0 18px 38px rgba(var(--matte-rgb),.18)}
   .ab-split.flip .ab-fit-media{order:2}
-  .ab-trust-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
-  .ab-trust-img{display:block;width:100%;aspect-ratio:749/572;object-fit:cover;box-shadow:0 18px 38px rgba(var(--matte-rgb),.18)}
+  /* We Value Trust: dark like the founder section above, with the photo in
+     the same white border; the heading, a short lead and the three values as
+     rows on the left, the photo on the right */
+  .ab-split.ab-trust{background:var(--matte-2);color:var(--white)}
+  .ab-trust-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+  /* the text column is the taller one: the photo starts level with the heading
+     and stays in view while the visitor reads down it */
+  .ab-trust-media{margin:0;position:sticky;top:120px;order:2}
+  .ab-trust-img{display:block;width:100%;aspect-ratio:749/572;object-fit:cover;border:4px solid var(--white)}
+  .ab-trust-text{max-width:560px}
+  .ab-trust .ab-split-text h2{color:var(--white)}
+  .ab-split-text .ab-trust-lead{margin:0 0 24px;font-size:1.28rem;font-weight:600;line-height:1.5;color:var(--white)}
+  .ab-trust-points{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-d)}
+  .ab-trust-points li{padding:18px 0;border-bottom:1px solid var(--line-d)}
+  .ab-split-text .ab-trust-points p{margin:0;font-size:1.05rem;line-height:1.65;color:var(--grey-100)}
+  .ab-trust-points strong{font-weight:700;color:var(--white)}
+  /* the proof box echoes the founder's quote box: thin frame, orange left edge */
+  .ab-trust-proof{margin-top:28px;padding:18px 22px;background:rgba(var(--paper-rgb),.04);border:1px solid var(--line-d);border-left:4px solid var(--orange)}
+  .ab-split-text .ab-trust-proof-title{margin:0 0 10px;font-family:var(--font-m);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+  .ab-trust-proof ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ab-trust-proof li{display:flex;gap:10px;align-items:flex-start;font-size:1rem;line-height:1.55;color:var(--grey-100)}
+  .ab-trust-proof svg{flex:none;margin-top:3px;color:var(--orange)}
   .ab-window{position:relative;isolation:isolate;background-color:var(--matte-3);background-size:cover;background-position:center 62%;background-repeat:no-repeat;background-attachment:fixed;min-height:min(80vh,660px);display:flex;align-items:center}
   .ab-window::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(var(--shade-rgb),.88) 0%,rgba(var(--shade-rgb),.7) 45%,rgba(var(--shade-rgb),.15) 100%)}
   .ab-window>.wrap{width:100%}
@@ -1025,7 +1045,9 @@
     .ab-founder-photo{max-width:320px}
     .ab-split.flip .ab-split-img{order:0}
     .ab-split.flip .ab-fit-media{order:0}
-    .ab-trust-grid{grid-template-columns:1fr}
+    .ab-trust-grid{grid-template-columns:1fr;gap:44px}
+    .ab-trust-text{max-width:none}
+    .ab-trust-media{position:static;order:0}
     .ab-fit-media{min-height:0}
     .ab-fit-media img{position:static;width:100%;height:auto}
     .ab-window{min-height:0}
@@ -1826,6 +1848,15 @@
   /* Home: "What can Q do for you?" card as the last section, after the FAQ */
   .q-cta-sec{background:var(--paper)}
   .q-cta-sec .svc-cta{margin-top:0}
+  /* About adds a line under the question */
+  .q-cta-copy{min-width:0}
+  .svc-cta.has-text{gap:28px 48px}
+  .svc-cta.has-text .q-cta-copy{flex:1 1 520px}
+  .q-cta-copy p{margin:12px 0 0;max-width:62ch;color:var(--grey-200);font-size:1.05rem;font-weight:500;line-height:1.6}
+  /* About's FAQ: a wider heading column, so the title is not squeezed, and
+     narrower questions */
+  #about-faq .faq-layout{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px}
+  @media (max-width:860px){#about-faq .faq-layout{grid-template-columns:1fr;gap:24px}}
   section.block.q-cta-sec{padding-top:76px;padding-bottom:76px}
   @media (max-width:1020px){section.block.q-cta-sec{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}}
   /* every section title (h2) is one size: 46px on desktop down to 25.6px on phones */
@@ -2191,6 +2222,8 @@
   @media (max-width:760px){
     .q-cta-sec .svc-cta{flex-direction:column;align-items:center;justify-content:center;text-align:center}
     .q-cta-sec .svc-cta h2{text-align:center}
+    .q-cta-copy p{margin-left:auto;margin-right:auto}
+    .svc-cta.has-text .q-cta-copy{flex:none}
     .q-cta-sec .svc-cta .btn-o{align-self:center}
   }
   /* phones: the orange "What can Q do for you?" band on About is centred, button included */

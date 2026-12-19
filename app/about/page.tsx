@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import site from "@/content/site.json";
-import { CONTACT_FORM_URL } from "@/lib/data";
 import StoryTimeline from "@/components/StoryTimeline";
 import VideoFacade from "@/components/VideoFacade";
 import Faq, { type FaqEntry } from "@/components/Faq";
@@ -116,29 +115,60 @@ export default function AboutPage() {
 
       {/* 6. We Value Trust */}
       <section className="block ab-split ab-trust">
-        {/* same look as Our Story, mirrored: photo left, text right */}
+        {/* text left, photo right (on phones the photo comes first) */}
         <div className="wrap ab-split-grid ab-trust-grid">
-          <img className="ab-trust-img" src={a.trust.image} alt="" loading="lazy" />
-          <div className="ab-split-text">
+          <figure className="ab-trust-media">
+            <img className="ab-trust-img" src={a.trust.image} alt="Two colleagues reviewing a wireline truck design on a computer screen" loading="lazy" />
+          </figure>
+          <div className="ab-split-text ab-trust-text">
             <h2>{a.trust.title}</h2>
             {a.trust.paragraphs.map((t) => (
-              <p key={t}>{t}</p>
+              <p key={t} className="ab-trust-lead">
+                {t}
+              </p>
             ))}
+            <ul className="ab-trust-points">
+              {a.trust.points.map((pt) => (
+                <li key={pt.title}>
+                  <p>
+                    <strong>{pt.title}.</strong> {pt.text}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {/* what the values mean in practice: facts stated elsewhere on the site */}
+            <div className="ab-trust-proof">
+              <p className="ab-trust-proof-title">{a.trust.proofTitle}</p>
+              <ul>
+                {a.trust.proof.map((t) => (
+                  <li key={t}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 7. FAQs about the company, same design as the home page */}
+      {/* 7. FAQs about the company, same design as the home page. No button:
+          the closing band below is the page's one call to action */}
       <Faq
         id="about-faq"
         items={faqs}
         title="About Q: Questions & Answers"
         desc="Who we are, where we started and how we work."
-        cta={{ label: a.ctaButton, href: CONTACT_FORM_URL }}
+        cta={null}
       />
 
       {/* closing call to action, the same one that ends the home page */}
-      <QCta />
+      <QCta
+        text="Russ and the Q team have worked in wireline since 2005. Tell us what you need, and we will handle it with you directly, honestly and in confidence."
+        button="Tell us what you need"
+      />
     </main>
   );
 }

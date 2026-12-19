@@ -1265,7 +1265,27 @@
         "title": "We Value Trust",
         "image": "https://i0.wp.com/www.q-resources.com/wp-content/uploads/2021/04/high-quality-006.jpg?crop=52,17.6,39.8,53.4&w=1000&ssl=1",
         "paragraphs": [
-          "Collaboration is key to reaching goals, and we follow that principle within our company, as well as when partnering with other companies. We know that trust is a driving factor and we instill that in all our actions. We believe that any issue, big or small can be resolved by healthy and honest communication among all parties."
+          "Collaboration is key to reaching goals."
+        ],
+        "points": [
+          {
+            "title": "Working together",
+            "text": "We follow that principle within our company, as well as when partnering with other companies."
+          },
+          {
+            "title": "Trust in every action",
+            "text": "Trust is a driving factor, and we instill it in all our actions."
+          },
+          {
+            "title": "Honest communication",
+            "text": "Any issue, big or small, can be resolved by healthy and honest communication among all parties."
+          }
+        ],
+        "proofTitle": "What this means for you",
+        "proof": [
+          "No online payments. Every transaction is arranged directly with you.",
+          "Your details are never shared publicly.",
+          "Certified auditor: ISO 9001-2015, 14001-2015, 45001-2015."
         ]
       },
       "video": "https://www.youtube.com/embed/C5ikghG8vzk",
