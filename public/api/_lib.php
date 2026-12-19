@@ -102,11 +102,28 @@ function list_of($v): array {
 
 /* Existing CMS rows may still store the original WordPress URLs.
    Match the exact source, including any crop parameters, before rendering. */
+/* plain syntax: the host runs an older PHP (no arrow functions, no ??=) */
 function product_image(string $url): string {
   if ($url === '' || strpos($url, '/assets/images/') === 0) return $url;
-  static $images;
-  $images ??= json_decode(file_get_contents(__DIR__ . '/image-map.json'), true);
-  return $images[hash('sha256', $url)] ?? (strpos($url, '/uploads/') === 0 ? $url : '');
+  static $images = null;
+  if ($images === null) {
+    $images = json_decode((string) @file_get_contents(__DIR__ . '/image-map.json'), true);
+    if (!is_array($images)) $images = [];
+  }
+  $key = hash('sha256', $url);
+  if (isset($images[$key])) return $images[$key];
+  return strpos($url, '/uploads/') === 0 ? $url : '';
+}
+
+/* a broken <img> tag inside a description line shows the product name instead */
+function description_lines(array $lines, string $title): array {
+  $out = [];
+  foreach ($lines as $line) {
+    $out[] = is_string($line)
+      ? preg_replace_callback('/<img\b[^>]*>/i', function () use ($title) { return $title; }, $line)
+      : $line;
+  }
+  return $out;
 }
 
 function product_out(array $r): array {
@@ -122,10 +139,7 @@ function product_out(array $r): array {
     'featured' => (bool) $r['featured'],
     'categories' => json_decode($r['categories'], true) ?: [],
     'summary' => json_decode($r['summary'], true) ?: [],
-    'description' => array_map(
-      fn($line) => preg_replace_callback('/<img\b[^>]*>/i', fn() => $r['title'], $line),
-      json_decode($r['description'], true) ?: []
-    ),
+    'description' => description_lines(json_decode($r['description'], true) ?: [], (string) $r['title']),
     'description_html' => (string) ($r['description_html'] ?? ''),
     'meta_title' => (string) ($r['meta_title'] ?? ''),
     'meta_description' => (string) ($r['meta_description'] ?? ''),
