@@ -2270,3 +2270,5 @@
   /* Our Story: lighter, quicker fade-in so cards never trail the scroll */
   .tl-reveal .tl-item .tl-card,.tl-reveal .tl-item .tl-pic{transition:opacity .4s ease-out,transform .4s ease-out,border-color .3s ease}
   .tl-reveal .tl-item:not(.is-reached) .tl-card,.tl-reveal .tl-item:not(.is-reached) .tl-pic{transform:translateY(14px)}
+  /* phones: Russ's photo is full width like the other pictures, not a small square on the left */
+  @media (max-width:760px){.ab-founder-photo{max-width:none}}
