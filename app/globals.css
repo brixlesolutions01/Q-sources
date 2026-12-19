@@ -2216,3 +2216,21 @@
     footer.site .legal{flex-direction:column;align-items:center}
     footer.site .legal .legal-credit{margin-left:0;text-align:center}
   }
+  /* Our Story scrolls with the page: same space above and below as every section;
+     the orange line grows as a transform (smooth), cards and pictures fade in */
+  .tl-reveal .tl-stick{padding:76px 0}
+  @media (max-width:760px){.tl-reveal .tl-stick{padding:var(--sec-y) 0}}
+  .tl-reveal .tl-line i{height:100%;transform:scaleY(0);transform-origin:top;transition:none;will-change:transform}
+  .tl-reveal .tl-item .tl-pic{transition:opacity .6s ease,transform .6s ease}
+  .tl-reveal .tl-item:not(.is-reached) .tl-pic{opacity:0;transform:translateY(24px)}
+  .tl-reveal .tl-item.is-now .tl-ghost{color:var(--orange)}
+  /* year chips stay at the bottom of the screen while Our Story scrolls past */
+  .tl-reveal .tl-progress{position:sticky;bottom:16px;z-index:3;margin-top:36px;pointer-events:none}
+  .tl-reveal .tl-progress span{box-shadow:0 4px 14px rgba(var(--matte-rgb),.12)}
+  @media (max-width:760px){.tl-reveal .tl-progress{bottom:12px;margin-top:24px;gap:6px}.tl-reveal .tl-progress span{font-size:.66rem;padding:4px 8px}}
+  /* Contact page, desktop: the text beside the form stays in view while the form
+     scrolls past, the same way the FAQ heading does */
+  @media (min-width:1021px){
+    .contact-page .contact-grid{align-items:start}
+    .contact-page .contact-left{position:sticky;top:112px}
+  }
