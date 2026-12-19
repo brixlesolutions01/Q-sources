@@ -98,6 +98,7 @@ export const CAT_IMGS: Record<string, string> = {
   "support-equipment": "/assets/images/warrior-logging-system.webp",
   "swab-rigs": "/assets/images/swab-rig-2015-kenworth-t800.webp",
   "coiled-tubing": "/assets/images/coiled-tubing-unit.webp",
+  "downhole-tooling": "/assets/images/downhole-tooling-measuring-heads.webp",
 };
 
 export const CAT_ALTS: Record<string, string> = {
@@ -106,6 +107,7 @@ export const CAT_ALTS: Record<string, string> = {
   "support-equipment": "Warrior logging system panel and power supply — support equipment",
   "swab-rigs": "2015 Kenworth T800 swab rig",
   "coiled-tubing": "Coiled tubing unit in the field",
+  "downhole-tooling": "BenchMark AM3K measuring heads on a workbench",
 };
 
 /* the starting list: published seed products, in order */
