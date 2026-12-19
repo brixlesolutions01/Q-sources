@@ -1,4 +1,14 @@
-/* Image from the live site at a smaller size, through the same wp.com
-   image CDN the live site itself uses. Other URLs are returned as-is. */
-export const sized = (url: string, w: number) =>
-  url.startsWith("https://www.q-resources.com/") ? `https://i0.wp.com/${url.replace(/^https:\/\//, "")}?w=${w}&ssl=1` : url;
+import largeImages from "./large-images.json";
+
+const catalog = "/assets/images/catalog/";
+const large = new Set(largeImages);
+
+export function sized(url: string, width: number) {
+  if (!url.startsWith(catalog)) return url;
+  const file = url.slice(catalog.length);
+  if (width > 600) {
+    return width === 1400 && large.has(file) ? catalog + "1400/" + file : url;
+  }
+  const size = width <= 240 ? 240 : 600;
+  return catalog + size + "/" + file;
+}

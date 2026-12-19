@@ -106,7 +106,7 @@ export default function VideoFacade({
         <button type="button" className="vf-shield" onClick={pause} aria-label={`Pause video: ${title}`} />
       ) : (
         <button type="button" className="vf-poster" onClick={play} aria-label={`Play video: ${title}`}>
-          <img src={poster || `https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" loading="lazy" />
+          {poster && <img src={poster} alt="" loading="lazy" />}
           <span
             className="vf-play"
             aria-hidden="true"

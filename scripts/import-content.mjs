@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "node-html-parser";
+import { localizeImages } from "./localize-images.mjs";
 
 const SITE = "https://www.q-resources.com";
 const OUT = path.join(process.cwd(), "content", "site.json");
@@ -88,7 +89,9 @@ async function importProduct(slug) {
     categories: root.querySelectorAll(".posted_in a").map((a) => slugOf(a.getAttribute("href"))),
     tags: root.querySelectorAll(".tagged_as a").map((a) => clean(a.text)),
     summary: lines(root.querySelector(".woocommerce-product-details__short-description")),
-    description: lines(root.querySelector("#tab-description")).filter((l) => l !== "Description"),
+    description: lines(root.querySelector("#tab-description"))
+      .filter((line) => line !== "Description")
+      .map((line) => line.replace(/<img\b[^>]*>/gi, title)),
     images,
   };
 }
@@ -137,5 +140,5 @@ const data = {
   pages: { about: await importAbout(), contact: await importContact() },
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
+fs.writeFileSync(OUT, JSON.stringify(await localizeImages(data), null, 2) + "\n");
 console.log(`\nImported ${products.length} products, ${categories.length} categories → ${path.relative(process.cwd(), OUT)}`);

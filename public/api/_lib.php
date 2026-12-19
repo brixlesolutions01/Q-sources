@@ -100,6 +100,15 @@ function list_of($v): array {
   return $out;
 }
 
+/* Existing CMS rows may still store the original WordPress URLs.
+   Match the exact source, including any crop parameters, before rendering. */
+function product_image(string $url): string {
+  if ($url === '' || strpos($url, '/assets/images/') === 0) return $url;
+  static $images;
+  $images ??= json_decode(file_get_contents(__DIR__ . '/image-map.json'), true);
+  return $images[hash('sha256', $url)] ?? (strpos($url, '/uploads/') === 0 ? $url : '');
+}
+
 function product_out(array $r): array {
   return [
     'id' => (int) $r['id'],
@@ -113,13 +122,16 @@ function product_out(array $r): array {
     'featured' => (bool) $r['featured'],
     'categories' => json_decode($r['categories'], true) ?: [],
     'summary' => json_decode($r['summary'], true) ?: [],
-    'description' => json_decode($r['description'], true) ?: [],
+    'description' => array_map(
+      fn($line) => preg_replace_callback('/<img\b[^>]*>/i', fn() => $r['title'], $line),
+      json_decode($r['description'], true) ?: []
+    ),
     'description_html' => (string) ($r['description_html'] ?? ''),
     'meta_title' => (string) ($r['meta_title'] ?? ''),
     'meta_description' => (string) ($r['meta_description'] ?? ''),
     'seo' => seo_out(json_decode((string) ($r['seo'] ?? ''), true)),
     'tags' => json_decode($r['tags'], true) ?: [],
-    'images' => json_decode($r['images'], true) ?: [],
+    'images' => array_map('product_image', json_decode($r['images'], true) ?: []),
     'image_alts' => json_decode((string) ($r['image_alts'] ?? ''), true) ?: [],
     'sort' => (int) $r['sort'],
     'updated_at' => $r['updated_at'],
@@ -191,7 +203,7 @@ function seo_out($s): array {
     'canonical' => (string) ($s['canonical'] ?? ''),
     'og_title' => (string) ($s['og_title'] ?? ''),
     'og_description' => (string) ($s['og_description'] ?? ''),
-    'og_image' => (string) ($s['og_image'] ?? ''),
+    'og_image' => product_image((string) ($s['og_image'] ?? '')),
   ];
 }
 
@@ -199,7 +211,7 @@ function seo_in($s, array $images): string {
   $s = is_array($s) ? $s : [];
   $canonical = trim((string) ($s['canonical'] ?? ''));
   if (!preg_match('#^https?://#i', $canonical)) $canonical = '';
-  $og = trim((string) ($s['og_image'] ?? ''));
+  $og = product_image(trim((string) ($s['og_image'] ?? '')));
   if (!in_array($og, $images, true)) $og = '';
   return json_encode([
     'enabled' => !empty($s['enabled']),
@@ -271,7 +283,8 @@ function product_in(array $d): array {
   $sentAlts = array_values((array) ($d['image_alts'] ?? []));
   foreach (array_values((array) ($d['images'] ?? [])) as $i => $url) {
     $url = trim((string) $url);
-    if (!preg_match('#^(https://|/uploads/)#', $url)) continue;
+    $url = product_image($url);
+    if ($url === '') continue;
     $images[] = $url;
     $alts[] = cut(trim((string) ($sentAlts[$i] ?? '')), 0, 250);
   }

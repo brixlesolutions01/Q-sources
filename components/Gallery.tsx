@@ -38,8 +38,7 @@ const STARTER: Item[] = [
 
 type Filter = "all" | "image" | "video";
 
-const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const thumbOf = (it: Item) => (it.kind === "image" ? it.src : it.poster || (it.youtube ? ytThumb(it.youtube) : ""));
+const thumbOf = (it: Item) => (it.kind === "image" ? it.src : it.poster);
 const num = (n: number) => String(n).padStart(2, "0");
 
 /* The grid's rhythm: in every run of eight tiles, the first is big (2×2)
@@ -117,7 +116,7 @@ export default function Gallery() {
               <button type="button" onClick={() => setOpen(i)} aria-label={`${it.kind === "video" ? "Play video" : "View photo"}: ${it.title || it.alt || ""}`}>
                 {thumbOf(it) ? (
                   <img src={thumbOf(it)} alt={it.alt || it.title} loading={i < 4 ? "eager" : "lazy"} />
-                ) : (
+                ) : it.youtube ? null : (
                   <video src={`${it.src}#t=0.5`} muted preload="metadata" playsInline aria-hidden="true" />
                 )}
                 <span className="gal-no" aria-hidden="true">
@@ -243,7 +242,7 @@ function Viewer({ items, index, onIndex, onClose }: { items: Item[]; index: numb
           <div className="gv-strip" ref={strip}>
             {items.map((x, i) => (
               <button key={x.id} type="button" data-i={i} className={i === index ? "on" : undefined} onClick={() => onIndex(i)} aria-label={`Show ${i + 1}: ${x.title || x.alt || ""}`}>
-                {thumbOf(x) ? <img src={thumbOf(x)} alt="" loading="lazy" /> : <video src={`${x.src}#t=0.5`} muted preload="metadata" aria-hidden="true" />}
+                {thumbOf(x) ? <img src={thumbOf(x)} alt="" loading="lazy" /> : x.youtube ? "▶" : <video src={`${x.src}#t=0.5`} muted preload="metadata" aria-hidden="true" />}
                 {x.kind === "video" ? <span className="gv-dot" aria-hidden="true" /> : null}
               </button>
             ))}
