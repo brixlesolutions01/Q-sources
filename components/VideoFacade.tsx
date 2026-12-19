@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { defaultVideoPoster } from "@/lib/img";
 
 const YT = "https://www.youtube-nocookie.com";
 
@@ -13,7 +14,7 @@ const YT = "https://www.youtube-nocookie.com";
      pauses the video through YouTube's player messages.
    - Paused or finished, our own picture and play button cover the player,
      so YouTube's pause and end screens stay hidden. */
-/* poster: our own cleaned-up still (else YouTube's thumbnail);
+/* poster: our own cleaned-up still or the local default cover;
    playAt: where the play button sits on it, in % from left and top */
 export default function VideoFacade({
   src,
@@ -106,7 +107,7 @@ export default function VideoFacade({
         <button type="button" className="vf-shield" onClick={pause} aria-label={`Pause video: ${title}`} />
       ) : (
         <button type="button" className="vf-poster" onClick={play} aria-label={`Play video: ${title}`}>
-          <img src={poster || `https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" loading="lazy" />
+          <img src={poster || defaultVideoPoster} alt="" loading="lazy" />
           <span
             className="vf-play"
             aria-hidden="true"

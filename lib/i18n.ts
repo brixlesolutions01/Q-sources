@@ -66,6 +66,6 @@ export const LANGUAGES: { code: string; name: string }[] = [
   { code: "pl", name: "Polski" },
 ];
 
-export const flagSrc = (code: string) => `/assets/images/flags/${code}.png`;
+export const flagSrc = (code: string) => `/assets/images/flags/${code}.webp`;
 
 export const RTL_LANGS = ["ur", "ar"];

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { API_BASE } from "./CatalogContext";
 import VideoFacade from "./VideoFacade";
+import { defaultVideoPoster } from "@/lib/img";
 
 /* One photo or video, as the CMS gallery API gives it. */
 type Item = {
@@ -38,8 +39,7 @@ const STARTER: Item[] = [
 
 type Filter = "all" | "image" | "video";
 
-const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const thumbOf = (it: Item) => (it.kind === "image" ? it.src : it.poster || (it.youtube ? ytThumb(it.youtube) : ""));
+const thumbOf = (it: Item) => it.kind === "image" ? it.src : it.poster || (it.youtube ? defaultVideoPoster : "");
 const num = (n: number) => String(n).padStart(2, "0");
 
 /* The grid's rhythm: in every run of eight tiles, the first is big (2×2)
