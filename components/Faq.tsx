@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSite } from "./SiteContext";
 import { IntentLink, Reveal } from "./ui";
@@ -55,21 +56,43 @@ function FaqItem({ q, a }: { q: string; a: ReactNode }) {
   );
 }
 
-export default function Faq() {
+export type FaqEntry = { q: string; a: ReactNode };
+
+/* Home uses the default questions. Other pages (About) pass their own
+   questions, title, line and button; the look stays the same. */
+export default function Faq({
+  items = FAQS,
+  title,
+  desc,
+  cta,
+  id = "faq",
+}: {
+  items?: FaqEntry[];
+  title?: string;
+  desc?: string;
+  cta?: { label: string; href: string };
+  id?: string;
+} = {}) {
   const { t } = useSite();
   return (
-    <section className="block faq-sec" id="faq">
+    <section className="block faq-sec" id={id}>
       <div className="wrap">
         <div className="faq-layout">
           <Reveal className="faq-side">
-            <h2>{t("faq_title")}</h2>
-            <p>{t("faq_desc")}</p>
-            <IntentLink className="btn-o faq-cta" intent="Buy equipment">
-              {t("faq_cta")}
-            </IntentLink>
+            <h2>{title ?? t("faq_title")}</h2>
+            <p>{desc ?? t("faq_desc")}</p>
+            {cta ? (
+              <Link className="btn-o faq-cta" href={cta.href}>
+                {cta.label}
+              </Link>
+            ) : (
+              <IntentLink className="btn-o faq-cta" intent="Buy equipment">
+                {t("faq_cta")}
+              </IntentLink>
+            )}
           </Reveal>
           <Reveal className="faq-list">
-            {FAQS.map((f) => (
+            {items.map((f) => (
               <FaqItem key={f.q} q={f.q} a={f.a} />
             ))}
           </Reveal>

@@ -4,6 +4,8 @@ import site from "@/content/site.json";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import StoryTimeline from "@/components/StoryTimeline";
 import VideoFacade from "@/components/VideoFacade";
+import Faq, { type FaqEntry } from "@/components/Faq";
+import { QCta } from "@/components/Services";
 
 export const metadata: Metadata = { title: "About | Quantum Resource Facilius" };
 
@@ -12,6 +14,33 @@ export const metadata: Metadata = { title: "About | Quantum Resource Facilius" }
    real section: About Us (hero, with the video) → founder → reviews → Our Story timeline → trust. */
 export default function AboutPage() {
   const a = site.pages.about;
+  /* About questions, answered only with the About page's own text */
+  const faqs: FaqEntry[] = [
+    {
+      q: "Who founded Quantum Resource Facilius?",
+      a: `${a.founder.name}, ${a.founder.role}. Russ co-founded another company in Northern Utah in 2005 manufacturing wireline trucks and equipment; the company was sold in 2017 and Russ continued on as General Manager.`,
+    },
+    {
+      q: "When and how did Q start?",
+      a: "In 2020 with the industry down turn and worldwide slowdown, the Utah facility was closed. That resulted in the Genesis of Quantum Resource Facilius, established in 2020 with only 1 client involved in the process.",
+    },
+    {
+      q: "How much experience does the team have?",
+      a: "Over 15 years in the oil & gas industry and over 30 years in manufacturing. Offering quality above quantity is part of our foundation.",
+    },
+    {
+      q: "Who does Q work with?",
+      a: "We partner globally and offer solutions for buyers and sellers of oilfield and energy equipment. As time passed, we quickly grew a multiple client base, and we still continue growing upward.",
+    },
+    {
+      q: "What does Q value most?",
+      a: "Trust. Collaboration is key to reaching goals, within our company and when partnering with other companies. We believe that any issue, big or small, can be resolved by healthy and honest communication among all parties.",
+    },
+    {
+      q: "What can I expect when working with Q?",
+      a: "To be treated with kindness, respect, honesty, and dignity. When our clients are successful, we are successful, and we believe that helping our clients succeed is the best way to accomplish this.",
+    },
+  ];
   return (
     <main>
       {/* 1. About Us */}
@@ -82,16 +111,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* call to action, just above the timeline */}
-      <section className="ctaband ab-cta">
-        <div className="wrap row">
-          <h2>{a.ctaTitle}</h2>
-          <Link className="btn-o" href={CONTACT_FORM_URL}>
-            {a.ctaButton}
-          </Link>
-        </div>
-      </section>
-
       {/* 4. Our Story: History and Story as one timeline (2005 → today) */}
       <StoryTimeline title={a.timeline.title} items={a.timeline.items} />
 
@@ -109,6 +128,17 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* 7. FAQs about the company, same design as the home page */}
+      <Faq
+        id="about-faq"
+        items={faqs}
+        title="About Q: Questions & Answers"
+        desc="Who we are, where we started and how we work."
+        cta={{ label: a.ctaButton, href: CONTACT_FORM_URL }}
+      />
+
+      {/* closing call to action, the same one that ends the home page */}
+      <QCta />
     </main>
   );
 }
