@@ -191,17 +191,21 @@ function ServiceShowcase() {
   );
 }
 
-/* The closing question, as one card: the last section of the home page */
-export function QCta() {
+/* The closing question, as one card: the last section of the home page and
+   the About page. A page can add a line under the question and name the button. */
+export function QCta({ text, button = "Contact us" }: { text?: string; button?: string } = {}) {
   return (
     <section className="block q-cta-sec" aria-label="Contact us">
       <div className="wrap">
-        <Reveal className="svc-cta">
-          <h2>
-            <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
-          </h2>
+        <Reveal className={`svc-cta${text ? " has-text" : ""}`}>
+          <div className="q-cta-copy">
+            <h2>
+              <span aria-hidden="true">“</span>What can <span>Q</span> do for you?<span aria-hidden="true">”</span>
+            </h2>
+            {text ? <p>{text}</p> : null}
+          </div>
           <Link className="btn-o" href={CONTACT_FORM_URL}>
-            Contact us
+            {button}
           </Link>
         </Reveal>
       </div>

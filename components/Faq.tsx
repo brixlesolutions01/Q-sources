@@ -59,7 +59,8 @@ function FaqItem({ q, a }: { q: string; a: ReactNode }) {
 export type FaqEntry = { q: string; a: ReactNode };
 
 /* Home uses the default questions. Other pages (About) pass their own
-   questions, title, line and button; the look stays the same. */
+   questions, title, line and button (cta={null}: no button, when the page
+   already ends with a call to action); the look stays the same. */
 export default function Faq({
   items = FAQS,
   title,
@@ -70,7 +71,7 @@ export default function Faq({
   items?: FaqEntry[];
   title?: string;
   desc?: string;
-  cta?: { label: string; href: string };
+  cta?: { label: string; href: string } | null;
   id?: string;
 } = {}) {
   const { t } = useSite();
@@ -81,7 +82,7 @@ export default function Faq({
           <Reveal className="faq-side">
             <h2>{title ?? t("faq_title")}</h2>
             <p>{desc ?? t("faq_desc")}</p>
-            {cta ? (
+            {cta === null ? null : cta ? (
               <Link className="btn-o faq-cta" href={cta.href}>
                 {cta.label}
               </Link>
