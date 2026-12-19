@@ -2272,3 +2272,8 @@
   .tl-reveal .tl-item:not(.is-reached) .tl-card,.tl-reveal .tl-item:not(.is-reached) .tl-pic{transform:translateY(14px)}
   /* phones: Russ's photo is full width like the other pictures, not a small square on the left */
   @media (max-width:760px){.ab-founder-photo{max-width:none}}
+  /* Google's page translator runs behind our language menu: hide its bar,
+     tooltips and highlight, and stop it pushing the page down */
+  #gt-el,.skiptranslate>iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.goog-te-spinner-pos,.goog-tooltip,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
+  body{top:0!important}
+  .goog-text-highlight,font[style]{background:none!important;box-shadow:none!important}

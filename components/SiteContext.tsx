@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { translatePage } from "@/lib/translate";
 import { CATEGORIES } from "@/lib/data";
-import { CAT_I18N, I18N, RTL_LANGS, type Dict } from "@/lib/i18n";
+import { I18N, RTL_LANGS, type Dict } from "@/lib/i18n";
 
 export type Status = "all" | "available" | "sold";
 export type Intent = "Buy equipment" | "Sell equipment" | "Project management";
@@ -88,6 +89,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     setLangState(next);
     document.documentElement.lang = next;
     document.documentElement.dir = RTL_LANGS.includes(next) ? "rtl" : "ltr";
+    /* the whole page is translated by Google; our text stays English underneath */
+    translatePage(next, save);
     if (save) {
       try {
         localStorage.setItem("q-lang", next);
@@ -100,11 +103,14 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     setLangReady(true);
   }, [applyLang]);
 
-  const dict: Dict = I18N[lang] || I18N.en;
+  /* the page is written in English and Google translates all of it, so our own
+     phrase list stays English (mixing the two would make Google re-translate
+     already-translated words) */
+  const dict: Dict = I18N.en;
   const t = useCallback((key: string) => dict[key] || I18N.en[key] || key, [dict]);
   const catLabel = useCallback(
-    (key: string) => (CAT_I18N[lang] || {})[key] || CATEGORIES.find((c) => c.key === key)?.label || key,
-    [lang],
+    (key: string) => CATEGORIES.find((c) => c.key === key)?.label || key,
+    [],
   );
 
   const setCat = useCallback((c: string) => {

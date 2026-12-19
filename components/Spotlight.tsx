@@ -58,7 +58,7 @@ export default function Spotlight() {
               {/* every unit in the same fixed frame; the photo is cropped to fill it */}
               <img className="spot-photo" src={sized(s.img, 1400)} alt={s.alt} />
               <span className={`pill spot-badge ${s.badge === "Available" ? "avail" : "sold"}`}>{s.badge}</span>
-              <span className="spot-sku">{s.sku}</span>
+              <span className="spot-sku" translate="no">{s.sku}</span>
               <button type="button" className="spot-nav prev arrow-btn" aria-label="Previous featured unit" onClick={() => stepBy(-1)}>
                 <Arrow dir="left" />
               </button>
@@ -87,7 +87,7 @@ export default function Spotlight() {
             </div>
           </div>
           <div className="spot-sheet">
-            <h3>{s.title}</h3>
+            <h3 translate="no">{s.title}</h3>
             {/* the listing's own short detail lines (not the "Label: value" ones shown below), up to three */}
             <ul className="ss-points">
               {s.sub
@@ -109,7 +109,7 @@ export default function Spotlight() {
             </dl>
             <div className="spot-foot">
               <div className="spot-price">
-                <span>{s.price}</span>
+                <span translate="no">{s.price}</span>
               </div>
               {/* Enquire Now: the request form on Contact, with this unit named in it; Details: the unit's page */}
               <div className="spot-ctas">

@@ -99,7 +99,7 @@ export function ProductScreen({ slug }: { slug?: string }) {
   }
   return (
     <main>
-      <PageHead title={p.title} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/equipment/${p.slug}/`, label: p.title }]} />
+      <PageHead title={p.title} keep crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/equipment/${p.slug}/`, label: p.title }]} />
       <ProductView p={p} />
     </main>
   );
@@ -164,10 +164,10 @@ export default function ProductView({ p }: { p: Product }) {
               ))}
             </span>
           ) : null}
-          <h2>{p.title}</h2>
-          {p.sku ? <p className="pd-sku">SKU: {p.sku}</p> : null}
+          <h2 translate="no">{p.title}</h2>
+          {p.sku ? <p className="pd-sku">SKU: <span translate="no">{p.sku}</span></p> : null}
           {p.price ? (
-            <p className="pd-price">
+            <p className="pd-price" translate="no">
               {p.was ? <s>{p.was}</s> : null}
               {p.price}
             </p>

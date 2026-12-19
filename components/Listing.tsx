@@ -62,7 +62,7 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
       )}
       <div className="mmain">
         <span className="mcat">{it.catLabel}</span>
-        <h3>{it.t}</h3>
+        <h3 translate="no">{it.t}</h3>
         <p className="mspec">{it.spec}</p>
         <span className="mdetail">
           <span>
@@ -77,7 +77,7 @@ export function ListingRow({ it, i }: { it: Item; i: number }) {
       </div>
       <div className="mright">
         <span className={`pill ${it.status === "available" ? "avail" : "sold"}`}>{statusText}</span>
-        <span className="mprice">
+        <span className="mprice" translate="no">
           {it.was ? <s>{it.was}</s> : null}
           {it.price}
         </span>
@@ -105,10 +105,10 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
       </span>
       <div className="pc-body">
         <span className="mcat">{it.catLabel}</span>
-        <h3>{it.t}</h3>
+        <h3 translate="no">{it.t}</h3>
         <p className="pc-spec">{shortSpec(it.spec)}</p>
         <div className="pc-foot">
-          <span className="mprice">
+          <span className="mprice" translate="no">
             {it.was ? <s>{it.was}</s> : null}
             {it.price}
           </span>

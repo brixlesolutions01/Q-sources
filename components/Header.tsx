@@ -69,10 +69,10 @@ function LangSwitcher() {
           <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" />
         </svg>
         <img className="lflag" src={flagSrc(lang)} alt="" width={22} height={15} aria-hidden="true" />
-        <span id="langCur">{LANG_CODES[lang]}</span>
+        <span id="langCur" translate="no">{LANG_CODES[lang]}</span>
         <span className="lcaret" aria-hidden="true"></span>
       </button>
-      <div ref={menuRef} className={`lang-menu${open ? " open" : ""}`} role="menu" aria-label="Language">
+      <div ref={menuRef} className={`lang-menu${open ? " open" : ""}`} role="menu" aria-label="Language" translate="no">
         {LANGUAGES.map((l) => (
           <button
             key={l.code}
@@ -160,7 +160,7 @@ export function Header() {
           <img className="blogo" src="/assets/images/q-resources-logo.webp" alt="Quantum Resource Facilius — Q logo" width={44} height={44} />
           <span>
             <span className="bname">
-              <span className="bl1">Quantum</span> <span className="bl2">Resource Facilius</span>
+              <span className="bl1" translate="no">Quantum</span> <span className="bl2" translate="no">Resource Facilius</span>
             </span>
           </span>
         </Link>

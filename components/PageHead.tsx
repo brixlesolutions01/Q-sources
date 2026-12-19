@@ -7,11 +7,14 @@ export default function PageHead({
   title,
   crumbs = [],
   here = true,
+  keep = false,
   children,
 }: {
   title: string;
   crumbs?: { href: string; label: string }[];
   here?: boolean;
+  /* keep: a product name, left untranslated (also in the breadcrumb) */
+  keep?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -22,13 +25,13 @@ export default function PageHead({
           {crumbs.map((c, i) => (
             <span key={c.href}>
               <span aria-hidden="true"> / </span>
-              <Link href={c.href} aria-current={here && i === crumbs.length - 1 ? "page" : undefined}>
+              <Link href={c.href} aria-current={here && i === crumbs.length - 1 ? "page" : undefined} translate={keep && i === crumbs.length - 1 ? "no" : undefined}>
                 {c.label}
               </Link>
             </span>
           ))}
         </nav>
-        <h1>{title}</h1>
+        <h1 translate={keep ? "no" : undefined}>{title}</h1>
         {children}
       </div>
     </section>
