@@ -28,6 +28,9 @@ export type Product = {
   tags: string[];
   images: string[];
   image_alts?: string[]; // alt text for each photo, same order as images
+  /* technical specs typed in the admin panel, in order; when there are none
+     they are read from the summary lines (lib/productSections.ts) */
+  specs?: { label: string; value: string }[];
 };
 
 /* alt text of a product photo: the admin's text, or the product title */

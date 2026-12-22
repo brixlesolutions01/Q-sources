@@ -1,6 +1,9 @@
 <?php
 /* Public: every product shown on the website (published only), in order.
-   The website reads this on every page and refreshes it every few seconds. */
+   The website reads this on every page and asks again every few seconds.
+   The reply carries a tag (ETag) of its content: when the browser sends the
+   tag it already has (If-None-Match) and nothing changed, the answer is an
+   empty 304, so an open page does not download the whole list each time. */
 
 require __DIR__ . '/_lib.php';
 
@@ -17,4 +20,18 @@ $products = array_map(function ($r) {
   return $p;
 }, $rows);
 
-reply(['products' => $products]);
+$json = json_encode(['products' => $products], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+$hash = substr(sha1((string) $json), 0, 24);
+/* a server that compresses the reply may mark the tag weak (W/) or add -gzip */
+$sent = str_replace(['W/', '"'], '', trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')));
+$sent = preg_replace('/-(gzip|br|deflate)$/', '', $sent);
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('ETag: "' . $hash . '"');
+if ($sent === $hash) {
+  http_response_code(304);
+  exit;
+}
+header('Content-Type: application/json; charset=utf-8');
+echo $json;

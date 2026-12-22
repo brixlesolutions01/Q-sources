@@ -22,12 +22,23 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let stop = false;
     let last = "";
+    /* the tag of the list we have: the API answers 304 (no body) while it is
+       still current. Only sent to our own server (a custom header would need
+       CORS from a separate dev API). */
+    let tag = "";
+    const sameSite = API_BASE.startsWith("/");
     const load = async () => {
       try {
-        const res = await fetch(`${API_BASE}/products.php`, { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/products.php`, { cache: "no-store", headers: sameSite && tag ? { "If-None-Match": tag } : undefined });
+        if (res.status === 304) {
+          if (!stop) setLive(true);
+          return;
+        }
         if (!res.ok) throw new Error(String(res.status));
         const text = await res.text();
         const data = JSON.parse(text) as { products?: Product[] };
+        /* only after the list was read whole: a cut-off reply must be asked for again */
+        tag = res.headers.get("ETag") ?? "";
         if (!stop && Array.isArray(data.products) && text !== last) {
           last = text;
           setProducts(data.products);

@@ -37,12 +37,12 @@ export async function localizeImages(data) {
     const file = path.basename(url);
     const photo = sharp("public" + url);
     const { width } = await photo.metadata();
-    for (const size of [240, 600]) {
+    for (const size of [240, 600, 1000]) {
       const dest = `public${directory}${size}/${file}`;
       if (fs.existsSync(dest)) continue;
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       if (width <= size) fs.copyFileSync("public" + url, dest);
-      else await photo.clone().resize(size).webp({ quality: 84, effort: 2 }).toFile(dest);
+      else await photo.clone().resize(size).webp({ quality: size > 600 ? 80 : 84, effort: size > 600 ? 4 : 2 }).toFile(dest);
     }
   }
   fs.writeFileSync(manifest, JSON.stringify(images, null, 2) + "\n");

@@ -20,6 +20,23 @@ export function preload(urls: (string | undefined | null)[]) {
   }
 }
 
+/* like preload, for photos shown with a srcset (lib/img.ts): the browser picks
+   the same copy it will pick for the <img> with these `sizes` */
+export function preloadSet(urls: string[], srcSet: (url: string) => string | undefined, sizes: string) {
+  if (typeof window === "undefined") return;
+  for (const src of urls) {
+    const key = `${src} @ ${sizes}`;
+    if (!src || fetched.has(key)) continue;
+    fetched.add(key);
+    const im = new Image();
+    im.decoding = "async";
+    im.sizes = sizes;
+    im.srcset = srcSet(src) ?? "";
+    im.src = src;
+    held.push(im);
+  }
+}
+
 /* fetch `urls` once the element comes within about one screen of view, so a
    first visit is not slowed by photos far down the page */
 export function usePreloadNear(ref: RefObject<HTMLElement | null>, urls: string[]) {

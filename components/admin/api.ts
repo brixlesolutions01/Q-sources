@@ -31,6 +31,8 @@ export type AdminProduct = {
   tags: string[];
   images: string[];
   image_alts: string[];
+  /* technical specs, in order: shown as rows on the product page */
+  specs: { label: string; value: string }[];
   sort: number;
   updated_at: string;
 };
