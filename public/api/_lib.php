@@ -147,6 +147,7 @@ function product_out(array $r): array {
     'tags' => json_decode($r['tags'], true) ?: [],
     'images' => array_map('product_image', json_decode($r['images'], true) ?: []),
     'image_alts' => json_decode((string) ($r['image_alts'] ?? ''), true) ?: [],
+    'specs' => specs_out(json_decode((string) ($r['specs'] ?? ''), true)),
     'sort' => (int) $r['sort'],
     'updated_at' => $r['updated_at'],
   ];
@@ -189,6 +190,7 @@ function migrate(): void {
     'meta_description' => "VARCHAR(600) NOT NULL DEFAULT ''",
     'image_alts' => "$text NULL",
     'seo' => "$text NULL",
+    'specs' => "$text NULL",
   ];
   foreach ($add as $name => $type) {
     if (!in_array($name, $cols, true)) $pdo->exec("ALTER TABLE products ADD COLUMN $name $type");
@@ -235,6 +237,21 @@ function seo_in($s, array $images): string {
     'og_description' => cut(trim((string) ($s['og_description'] ?? '')), 0, 500),
     'og_image' => $og,
   ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+}
+
+/* Technical specs typed in the admin panel: rows of a name and a value, in
+   order. Rows without both are dropped. */
+function specs_out($rows): array {
+  $out = [];
+  if (!is_array($rows)) $rows = [];
+  foreach ($rows as $row) {
+    if (!is_array($row)) continue;
+    $label = cut(trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($row['label'] ?? ''))) ?? ''), 0, 60);
+    $value = cut(trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($row['value'] ?? ''))) ?? ''), 0, 300);
+    if ($label !== '' && $value !== '') $out[] = ['label' => $label, 'value' => $value];
+    if (count($out) >= 60) break;
+  }
+  return $out;
 }
 
 /* Rich-text description from the admin editor: only simple formatting is
@@ -320,6 +337,7 @@ function product_in(array $d): array {
     'tags' => json_encode(list_of($d['tags'] ?? []), JSON_UNESCAPED_UNICODE),
     'images' => json_encode($images, JSON_UNESCAPED_SLASHES),
     'image_alts' => json_encode($alts, JSON_UNESCAPED_UNICODE),
+    'specs' => json_encode(specs_out($d['specs'] ?? []), JSON_UNESCAPED_UNICODE),
   ];
 }
 

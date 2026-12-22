@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ALL_CATEGORY_CHOICES, productUrl } from "@/lib/data";
+import { ALL_CATEGORY_CHOICES, productUrl, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
+import { productSections } from "@/lib/productSections";
 import { ApiError, api, type AdminProduct, type ProductInput, type Seo } from "./api";
 import RichText, { cleanHtml } from "./RichText";
 import { ConfirmProvider, useConfirm } from "./Dialog";
@@ -425,6 +426,7 @@ const EMPTY: AdminProduct = {
   tags: [],
   images: [],
   image_alts: [],
+  specs: [],
   sort: 0,
   updated_at: "",
 };
@@ -480,6 +482,7 @@ function Editor({
     seo: { ...EMPTY.seo, ...start.seo },
     tags: start.tags.join(", "),
     photos: start.images.map((url, i) => ({ url, alt: start.image_alts[i] ?? "" })),
+    specs: (start.specs ?? []).map((x) => ({ ...x })),
   });
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(0);
@@ -513,6 +516,24 @@ function Editor({
     set("photos", next);
   };
   const setAlt = (i: number, alt: string) => set("photos", f.photos.map((ph, k) => (k === i ? { ...ph, alt } : ph)));
+
+  /* technical specs: rows of a name and a value */
+  const setSpec = (i: number, k: "label" | "value", v: string) => set("specs", f.specs.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+  const moveSpec = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= f.specs.length) return;
+    const next = [...f.specs];
+    [next[i], next[j]] = [next[j], next[i]];
+    set("specs", next);
+  };
+  /* the specs the website reads from the summary and description today */
+  const readSpecs = () => {
+    const paragraphs = f.html.split(/<\/(?:p|li|h[2-4])>|<br\s*\/?>/i).map(plain).filter(Boolean);
+    const draft = { title: f.title, price: f.price, summary: f.summary.split("\n"), description: paragraphs, specs: [] } as unknown as Product;
+    const sec = productSections(draft);
+    return sec.specsInTop ? [...sec.highlights, ...sec.specs] : sec.specs;
+  };
+  const found = f.specs.length ? [] : readSpecs();
 
   /* what the URL, title and description will be on the website */
   const slugNow = toSlug(f.slug) || toSlug(f.title) || "…";
@@ -582,6 +603,7 @@ function Editor({
       tags: f.tags.split(","),
       images: f.photos.map((ph) => ph.url),
       image_alts: f.photos.map((ph) => ph.alt),
+      specs: f.specs.map((x) => ({ label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label && x.value),
     };
     setBusy(true);
     try {
@@ -642,9 +664,48 @@ function Editor({
             </label>
           </div>
           <label className="adm-field">
-            <span>Specs / summary — one per line. Write “Name: value” to show it as a spec row.</span>
+            <span>Summary — one per line. Until specs are entered below, lines written as “Name: value” are shown as spec rows.</span>
             <textarea rows={8} value={f.summary} onChange={(e) => set("summary", e.target.value)} placeholder={"Cased Hole Truck\nVIN: 1XKDD49X…\nMiles: 63,785\nHours: 8,128"} />
           </label>
+          <div className="adm-field">
+            <span>Technical specs — shown as rows on the product page, in this order. The first five appear beside the photos.</span>
+            {f.specs.length ? (
+              <ul className="adm-specs">
+                {f.specs.map((x, i) => (
+                  <li key={i}>
+                    <input value={x.label} onChange={(e) => setSpec(i, "label", e.target.value)} placeholder="Name, e.g. Cable" aria-label={`Spec ${i + 1} name`} maxLength={60} />
+                    <input value={x.value} onChange={(e) => setSpec(i, "value", e.target.value)} placeholder="Value, e.g. 17,000 ft of 5/16”" aria-label={`Spec ${i + 1} value`} maxLength={300} />
+                    <span className="adm-spec-ctl">
+                      <button type="button" aria-label="Move up" onClick={() => moveSpec(i, -1)} disabled={i === 0}>
+                        ↑
+                      </button>
+                      <button type="button" aria-label="Move down" onClick={() => moveSpec(i, 1)} disabled={i === f.specs.length - 1}>
+                        ↓
+                      </button>
+                      <button type="button" aria-label="Remove spec" onClick={() => set("specs", f.specs.filter((_, k) => k !== i))}>
+                        ✕
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <small className="adm-hint">
+                No specs entered: the website reads them from the summary and description
+                {found.length ? ` (${found.length} found now). Use “Fill from the text” to edit them here.` : "."}
+              </small>
+            )}
+            <div className="adm-spec-btns">
+              <button type="button" className="adm-btn" onClick={() => set("specs", [...f.specs, { label: "", value: "" }])}>
+                + Add spec
+              </button>
+              {!f.specs.length && found.length ? (
+                <button type="button" className="adm-btn" onClick={() => set("specs", found.map((x) => ({ ...x })))}>
+                  Fill from the text
+                </button>
+              ) : null}
+            </div>
+          </div>
           <div className="adm-field">
             <span>Description</span>
             <RichText value={f.html} onChange={(html) => set("html", html)} />

@@ -1,24 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_FORM_URL, altFor, type Product } from "@/lib/data";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
-import { sized } from "@/lib/img";
-import { preload } from "@/lib/preload";
+import { noCopies, sized, srcSetFor } from "@/lib/img";
+import { preloadSet } from "@/lib/preload";
 import { productSections } from "@/lib/productSections";
 import { cleanHtml } from "@/lib/sanitize";
 import Faq, { type FaqEntry } from "./Faq";
+import PhotoViewer from "./PhotoViewer";
 import RelatedSlider from "./RelatedSlider";
 import { useSite } from "./SiteContext";
-import { useProductScroll } from "./useProductScroll";
-import { Arrow, IntentLink } from "./ui";
+import { usePinnedGallery } from "./usePinnedGallery";
+import { useWheelSwipe } from "./useWheelSwipe";
+import { Arrow, IntentLink, scrollToId } from "./ui";
 
-/* One named box of the details column. */
-function Box({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
+/* how wide the main photo is drawn: the browser picks a copy to match */
+const MAIN_SIZES = "(min-width:1021px) 46vw, 100vw";
+
+/* One named section of the details column. */
+function Box({ id, title, className = "", children }: { id?: string; title: string; className?: string; children: ReactNode }) {
   return (
-    <section className={`pd-box ${className}`}>
+    <section id={id} className={`pd-box ${className}`}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -26,14 +31,14 @@ function Box({ title, className = "", children }: { title: string; className?: s
 }
 
 /* The description, kept short: its first paragraph, the rest on request. */
-function Why({ title, html, lines }: { title: string; html: string; lines: string[] }) {
+function Why({ id, title, html, lines }: { id: string; title: string; html: string; lines: string[] }) {
   const [open, setOpen] = useState(false);
   const cut = html.trimStart().startsWith("<p") ? html.indexOf("</p>") + 4 : html.length;
   const first = html ? [] : lines.slice(0, 1);
   const rest = html ? lines : lines.slice(1);
   const more = rest.length > 0 || html.slice(cut).trim() !== "";
   return (
-    <Box title={title}>
+    <Box id={id} title={title}>
       {/* formatted text from the admin editor, already cleaned by the API */}
       {html ? <div className="rich" dangerouslySetInnerHTML={{ __html: html.slice(0, cut) }} /> : null}
       {first.map((l) => (
@@ -175,40 +180,86 @@ export function ProductScreen({ slug }: { slug?: string }) {
   );
 }
 
+/* "Share" where the device has a share menu (phones), otherwise "Copy link" */
+function ShareButton({ title }: { title: string }) {
+  const [canShare, setCanShare] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === "function"), []);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2200);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const onClick = async () => {
+    const url = window.location.href;
+    if (canShare) {
+      try {
+        await navigator.share({ title, url });
+      } catch {
+        /* closed without sharing */
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy this link:", url);
+    }
+  };
+  return (
+    <button type="button" className="pd-tool" onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+      </svg>
+      <span aria-live="polite">{copied ? "Link copied" : canShare ? "Share" : "Copy link"}</span>
+    </button>
+  );
+}
+
 export default function ProductView({ p }: { p: Product }) {
   const { t } = useSite();
   const [rawIdx, setIdx] = useState(0);
+  const [viewer, setViewer] = useState(false);
+  const [pinOn, setPinOn] = useState(false);
+  const [pageUrl, setPageUrl] = useState("");
   const sec = useMemo(() => productSections(p), [p]);
   const enquiryCat = p.categories.find((k) => CATEGORIES.some((c) => c.key === k));
-  const runRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  useProductScroll(runRef, p.images.join("|"));
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const mainRef = useRef<HTMLDivElement>(null);
+  usePinnedGallery(gridRef, p.images.join("|"));
   const cats = [
     ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/all-equipment/?cat=companies-for-sale" }] : []),
     ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
   ];
   /* photos can be removed in the admin while the page is open */
-  const idx = p.images.length ? rawIdx % p.images.length : 0;
+  const n = p.images.length;
+  const idx = n ? rawIdx % n : 0;
   const img = p.images[idx];
+  const go = (d: number) => setIdx((i) => (((i % n) + d) % n + n) % n);
   /* next photos load in the background: all of them for a short set, the
      two either side for a long one (some listings have 70+ photos) */
-  const many = p.images.length > 10;
-  const near = many ? [-2, -1, 1, 2].map((d) => p.images[(idx + d + p.images.length) % p.images.length]) : p.images;
+  const many = n > 10;
+  const near = many ? [-2, -1, 1, 2].map((d) => p.images[(idx + d + n) % n]) : p.images;
   const nearKey = near.join("|");
   useEffect(() => {
     if (!nearKey) return;
-    const t = window.setTimeout(() => preload(nearKey.split("|").map((u) => sized(u, 1400))), 300);
+    const t = window.setTimeout(() => preloadSet(nearKey.split("|"), srcSetFor, MAIN_SIZES), 300);
     return () => window.clearTimeout(t);
   }, [nearKey]);
 
-  /* the film strip follows the chosen photo */
+  /* the film strip follows the chosen photo (a row, or a column on wide screens) */
   useEffect(() => {
     const strip = stripRef.current;
     const on = strip?.children[idx];
     if (!strip || !on) return;
     const a = strip.getBoundingClientRect();
     const b = on.getBoundingClientRect();
-    strip.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: "smooth" });
+    strip.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), top: b.top + b.height / 2 - (a.top + a.height / 2), behavior: "smooth" });
   }, [idx]);
   /* a mouse wheel over the strip slides it; at either end the page scrolls again */
   useEffect(() => {
@@ -225,7 +276,88 @@ export default function ProductView({ p }: { p: Product }) {
     };
     strip.addEventListener("wheel", onWheel, { passive: false });
     return () => strip.removeEventListener("wheel", onWheel);
-  }, [p.images.length]);
+  }, [n]);
+
+  /* the enquiry box under the pinned photos shows once the buttons at the
+     top have scrolled away (wide screens only, see globals.css) */
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    /* hidden under the header (the top margin) counts as scrolled away; gone
+       below the window (scrolled back up) does not */
+    const io = new IntersectionObserver(([e]) => setPinOn(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0)), { rootMargin: "-90px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  /* the page address, for the printed spec sheet */
+  useEffect(() => setPageUrl(window.location.href.split("#")[0]), []);
+
+  /* sliding the main photo changes it: a finger or mouse drag sideways, or a
+     sideways touchpad swipe. A plain click or tap opens it full screen. */
+  useWheelSwipe(mainRef, (d) => go(d), n > 1);
+  const onDown = (e: PointerEvent<HTMLElement>) => {
+    swiped.current = false;
+    swipe.current = e.button > 0 ? null : { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e: PointerEvent<HTMLElement>) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from || n < 2) return;
+    const dx = e.clientX - from.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - from.y) * 1.2) {
+      swiped.current = true;
+      go((dx < 0 ? 1 : -1) * (getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1));
+    }
+  };
+
+  const enquire = p.sold ? (
+    <IntentLink className="btn-o" intent="Buy equipment" details={`Similar to: ${p.title}`} cat={enquiryCat}>
+      Find a Similar Unit
+    </IntentLink>
+  ) : (
+    <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={enquiryCat}>
+      {t("feat_enquire")}
+    </IntentLink>
+  );
+  const featuresTitle = sec.features.length && sec.applications.length ? "Features & Applications" : sec.features.length ? sec.featuresTitle : "Applications";
+  const hasWhy = sec.why.length > 0 || !!p.description_html;
+  const jumps = [
+    hasWhy ? { id: "pd-why", label: "Overview" } : null,
+    sec.specs.length ? { id: "pd-specs", label: "Specs" } : null,
+    sec.features.length || sec.applications.length ? { id: "pd-feats", label: sec.applications.length && !sec.features.length ? "Applications" : "Features" } : null,
+  ].filter((x): x is { id: string; label: string } => !!x);
+  /* jump links for a long listing: two or more sections, then the FAQ */
+  const jumpList = jumps.length >= 2 ? [...jumps, { id: "unit-faq", label: "FAQ" }] : [];
+  const jumpKey = jumpList.map((j) => j.id).join("|");
+  const jumpRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState("");
+  /* the section being read: the last one whose top has passed the jump bar */
+  useEffect(() => {
+    if (!jumpKey) return;
+    const ids = jumpKey.split("|");
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const line = (jumpRef.current?.getBoundingClientRect().bottom ?? 120) + 24;
+      let cur = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) cur = id;
+      }
+      setActive(cur);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [jumpKey]);
 
   return (
     <section className="block pd">
@@ -246,43 +378,70 @@ export default function ProductView({ p }: { p: Product }) {
           </Link>
         </nav>
       </div>
-      <div className="pd-run" ref={runRef}>
-      <div className="wrap pd-grid">
-        <div className="pd-gallery">
-          <div className="pd-main">
-            {img ? <img src={sized(img, 1400)} alt={altFor(p, idx)} /> : null}
-            {p.images.length > 1 ? (
+      <div className="wrap">
+      <div className="pd-grid" ref={gridRef}>
+        {/* printed spec sheet only: how to reach Q, at the top of the page */}
+        <p className="pd-printinfo">
+          Quantum Resource Facilius · {CONTACT_PHONE.label} · {CONTACT_EMAIL}
+          {pageUrl ? (
+            <>
+              <br />
+              {pageUrl}
+            </>
+          ) : null}
+        </p>
+        <div className={`pd-gallery${n > 1 ? " has-rail" : ""}`}>
+          <div className="pd-main" ref={mainRef} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)}>
+            {img ? (
+              <button
+                type="button"
+                className="pd-open"
+                aria-label="Open the photos full screen"
+                onClick={() => {
+                  if (!swiped.current) setViewer(true);
+                }}
+              >
+                <img key={`bg-${img}`} className="pd-bg" src={sized(img, 240)} alt="" aria-hidden="true" draggable={false} />
+                <img key={img} src={sized(img, 1000)} srcSet={srcSetFor(img)} sizes={MAIN_SIZES} data-src={img} onError={noCopies} alt={altFor(p, idx)} draggable={false} />
+              </button>
+            ) : null}
+            {p.sold ? <span className="pd-ribbon">{t("st_sold")}</span> : null}
+            {n > 1 ? (
               <>
-                <button
-                  type="button"
-                  className="spot-nav prev pd-nav arrow-btn"
-                  aria-label="Previous photo"
-                  onClick={() => setIdx((i) => (i - 1 + p.images.length) % p.images.length)}
-                >
+                <button type="button" className="spot-nav prev pd-nav arrow-btn" aria-label="Previous photo" onClick={() => go(-1)}>
                   <Arrow dir="left" />
                 </button>
-                <button type="button" className="spot-nav next pd-nav arrow-btn" aria-label="Next photo" onClick={() => setIdx((i) => (i + 1) % p.images.length)}>
+                <button type="button" className="spot-nav next pd-nav arrow-btn" aria-label="Next photo" onClick={() => go(1)}>
                   <Arrow />
                 </button>
                 <span className="pd-count">
-                  {idx + 1} / {p.images.length}
+                  {idx + 1} / {n}
                 </span>
               </>
             ) : null}
           </div>
-          {p.images.length > 1 ? (
+          {n > 1 ? (
             <div className="pd-thumbs" ref={stripRef} role="group" aria-label="Choose photo">
               {p.images.map((src, i) => (
-                <button key={src} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={`Photo ${i + 1}`} onPointerEnter={() => preload([sized(src, 1400)])} onClick={() => setIdx(i)}>
+                <button key={src} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={`Photo ${i + 1}`} onPointerEnter={() => preloadSet([src], srcSetFor, MAIN_SIZES)} onClick={() => setIdx(i)}>
                   <img src={sized(src, 240)} alt="" loading="lazy" />
                 </button>
               ))}
             </div>
           ) : null}
+          <div className={`pd-pin${pinOn ? " on" : ""}`} inert={!pinOn || undefined}>
+            <div className="pd-pin-txt">
+              <b translate={p.price && !p.sold ? "no" : undefined}>{p.sold ? "This unit is sold" : p.price || sec.offer || "Ask for the price"}</b>
+              <span>
+                Questions? Call <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.label}</a>
+              </span>
+            </div>
+            {enquire}
+          </div>
         </div>
 
         <div className="pd-info">
-          <div className="pd-sheet">
+          <section className="pd-box pd-head">
           <h1 translate="no">{p.title}</h1>
           <p className="pd-sku">
             <span className={`pill ${p.sold ? "sold" : "avail"}`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
@@ -300,9 +459,9 @@ export default function ProductView({ p }: { p: Product }) {
             </p>
           ) : null}
           {!p.price && sec.offer ? <p className="pd-price">{sec.offer}</p> : null}
-          {sec.notes.map((n) => (
-            <p key={n} className="pd-note">
-              {n}
+          {sec.notes.map((note) => (
+            <p key={note} className="pd-note">
+              {note}
             </p>
           ))}
           {sec.highlights.length ? (
@@ -315,28 +474,37 @@ export default function ProductView({ p }: { p: Product }) {
               ))}
             </ul>
           ) : null}
-          <div className="pd-actions">
-            {p.sold ? (
-              <>
-                <span className="pd-soldbtn">Sold Item</span>
-                <IntentLink className="btn-o" intent="Buy equipment" details={`Similar to: ${p.title}`} cat={enquiryCat}>
-                  Find a Similar Unit
-                </IntentLink>
-              </>
-            ) : (
-              <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={enquiryCat}>
-                {t("feat_enquire")}
-              </IntentLink>
-            )}
+          <div className="pd-actions" ref={actionsRef}>
+            {enquire}
           </div>
+          <div className="pd-tools">
+            <ShareButton title={p.title} />
+            <button type="button" className="pd-tool" onClick={() => window.print()}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
+              </svg>
+              <span>Print spec sheet</span>
+            </button>
           </div>
+          </section>
 
-          {sec.why.length || p.description_html ? (
-            <Why title={p.categories.includes(COMPANIES_KEY) ? "About This Package" : "Why This Unit"} html={p.description_html ? cleanHtml(p.description_html) : ""} lines={sec.why} />
+          {/* stays under the header while the details scroll */}
+          {jumpList.length ? (
+            <nav className="pd-jump" aria-label="On this page" ref={jumpRef}>
+              {jumpList.map((j) => (
+                <a key={j.id} href={`#${j.id}`} className={active === j.id ? "on" : undefined} aria-current={active === j.id ? "location" : undefined} onClick={(e) => scrollToId(e, j.id)}>
+                  {j.label}
+                </a>
+              ))}
+            </nav>
+          ) : null}
+
+          {hasWhy ? (
+            <Why id="pd-why" title={p.categories.includes(COMPANIES_KEY) ? "About This Package" : "Why This Unit"} html={p.description_html ? cleanHtml(p.description_html) : ""} lines={sec.why} />
           ) : null}
 
           {sec.specs.length ? (
-            <Box title="Technical Specs">
+            <Box id="pd-specs" title={sec.specsInTop ? "More Specs" : "Technical Specs"}>
               <dl className="pd-spec-grid">
                 {sec.specs.map((x) => (
                   <div key={x.label}>
@@ -349,7 +517,7 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
 
           {sec.features.length || sec.applications.length ? (
-            <Box title={sec.features.length && sec.applications.length ? "Features & Applications" : sec.features.length ? sec.featuresTitle : "Applications"}>
+            <Box id="pd-feats" title={featuresTitle}>
               <ul className="pd-feats">
                 {[...sec.features, ...sec.applications].map((l) => (
                   <li key={l}>{l}</li>
@@ -361,9 +529,7 @@ export default function ProductView({ p }: { p: Product }) {
           {p.sold ? null : (
             <Box title="Interested in This Unit?" className="pd-ask">
               <p>Send an enquiry and we will come back to you about this exact unit.</p>
-              <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={enquiryCat}>
-                {t("feat_enquire")}
-              </IntentLink>
+              {enquire}
             </Box>
           )}
 
@@ -374,9 +540,11 @@ export default function ProductView({ p }: { p: Product }) {
               ))}
             </p>
           ) : null}
+
         </div>
       </div>
       </div>
+      {viewer && n ? <PhotoViewer p={p} index={idx} onIndex={setIdx} onClose={() => setViewer(false)} /> : null}
     </section>
   );
 }

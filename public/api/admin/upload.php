@@ -2,7 +2,8 @@
 /* Admin: upload one photo (form field "file"), or with ?media=video one
    MP4 or WebM video for the gallery.
    Saves it under /uploads/YYYY/MM/ and returns its URL. Large photos are
-   scaled down to 2000px on the long side when the server has GD. */
+   scaled down to 2000px on the long side when the server has GD, and get
+   600px and 1200px wide copies in 600/ and 1200/ beside them. */
 
 require dirname(__DIR__) . '/_lib.php';
 
@@ -97,5 +98,38 @@ if (!$video && function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w
 }
 if (!$saved && !move_uploaded_file($f['tmp_name'], $dest)) fail("Could not save the $what.", 500);
 @chmod($dest, 0644);
+
+/* Smaller copies, so phones do not load the full photo: 600/ and 1200/
+   beside it, same name (lib/img.ts srcSetFor). Without GD there are none and
+   the website shows the original. */
+if (!$video && $ext !== 'gif' && function_exists('imagecreatefromstring')) {
+  $img = @imagecreatefromstring((string) file_get_contents($dest));
+  if ($img) {
+    $iw = imagesx($img);
+    $ih = imagesy($img);
+    foreach ([600, 1200] as $size) {
+      $sub = $dir . '/' . $size;
+      if (!is_dir($sub) && !@mkdir($sub, 0755, true)) continue;
+      $out = $sub . '/' . $name;
+      $ok = false;
+      if ($iw > $size) {
+        $nh = max(1, (int) round($ih * $size / $iw));
+        $dst = imagecreatetruecolor($size, $nh);
+        if ($ext !== 'jpg') {
+          imagealphablending($dst, false);
+          imagesavealpha($dst, true);
+        }
+        imagecopyresampled($dst, $img, 0, 0, 0, 0, $size, $nh, $iw, $ih);
+        if ($ext === 'jpg') $ok = imagejpeg($dst, $out, 82);
+        elseif ($ext === 'png') $ok = imagepng($dst, $out, 6);
+        elseif ($ext === 'webp' && function_exists('imagewebp')) $ok = imagewebp($dst, $out, 82);
+        imagedestroy($dst);
+      }
+      if (!$ok) @copy($dest, $out);
+      @chmod($out, 0644);
+    }
+    imagedestroy($img);
+  }
+}
 
 reply(['url' => '/uploads/' . gmdate('Y/m') . '/' . $name], 201);

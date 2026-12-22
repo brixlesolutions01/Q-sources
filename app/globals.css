@@ -813,30 +813,25 @@
 
   /* product page */
   .pd{background:var(--storm-pale);padding-top:40px}
-  .pd-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:28px;align-items:start}
-  .pd-main{position:relative;background:var(--matte-3);aspect-ratio:4/3;overflow:hidden}
+  .pd-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .pd-main{position:relative;background:var(--paper);aspect-ratio:4/3;overflow:hidden}
   .pd-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  /* behind the photo: the same photo (its small copy), blurred, fills any
+     space the photo leaves, so there are no empty bars at its sides */
+  .pd-main .pd-bg{object-fit:cover;filter:blur(18px) brightness(.9) saturate(1.1);transform:scale(1.15)}
   .pd-main .pd-nav{display:flex}
   .pd-count{position:absolute;bottom:12px;right:14px;background:rgba(var(--matte-3-rgb),.85);color:var(--white);font-family:var(--font-m);font-size:.72rem;padding:5px 9px}
   .pd-gallery{min-width:0}
-  /* film strip: one row right under the photo */
-  .pd-thumbs{display:flex;gap:6px;padding:6px;background:var(--matte);overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--orange) var(--matte)}
-  .pd-thumbs button{flex:0 0 calc((100% - 24px)/5);border:3px solid transparent;padding:0;background:var(--matte-3);cursor:pointer;min-height:0;aspect-ratio:4/3;overflow:hidden}
-  .pd-thumbs button img{width:100%;height:100%;object-fit:cover;opacity:.75}
+  /* film strip: one row under the photo (a column beside it on wide screens) */
+  .pd-thumbs{display:flex;gap:8px;padding:8px 0 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+  .pd-thumbs button{flex:0 0 calc((100% - 32px)/5);border:2px solid transparent;padding:0;background:var(--paper);cursor:pointer;min-height:0;aspect-ratio:4/3;overflow:hidden}
+  .pd-thumbs button img{display:block;width:100%;height:100%;object-fit:cover;opacity:.7;transition:opacity .15s ease}
   .pd-thumbs button[aria-pressed="true"]{border-color:var(--orange)}
   .pd-thumbs button[aria-pressed="true"] img,.pd-thumbs button:hover img{opacity:1}
-  .pd-sheet{background:var(--paper);color:var(--matte);padding:22px 24px 24px;border-top:5px solid var(--orange);box-shadow:0 18px 38px rgba(var(--matte-rgb),.16)}
-  .pd-sheet h2{font-size:clamp(1.5rem,2.4vw,2.1rem);margin-top:8px;line-height:1.05}
   .pd-sku{margin:10px 0 0;font-family:var(--font-m);font-size:.78rem;color:var(--grey-700)}
   .pd-price{margin:10px 0 0;font-family:var(--font-d);font-size:2rem;line-height:1}
   .pd-price s{display:block;font-family:var(--font-m);font-size:.85rem;color:rgba(var(--matte-rgb),.62)}
-  .spec-list.pd-specs{min-height:0}
-  .pd-specs .pd-line dd{text-align:left;font-weight:600}
   .pd-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
-  .pd-more{margin-top:30px;display:grid;gap:16px}
-  .pd-desc{background:var(--white);border:1px solid rgba(var(--matte-rgb),.16);padding:20px 24px}
-  .pd-desc p{margin:0 0 8px}
-  .pd-desc p:last-child{margin-bottom:0}
   .pd-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0}
   .pd-tags span{font-family:var(--font-m);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;background:var(--matte);color:var(--grey-200);padding:5px 10px}
 
@@ -1057,7 +1052,6 @@
   }
   @media (max-width:560px){
     .page-head{padding:30px 0 26px}
-    .pd-sheet{padding:18px 16px 20px}
     .gallery-grid{grid-template-columns:1fr}
   }
 
@@ -1138,6 +1132,15 @@
   .adm-img-btns button{width:30px;height:30px;border:0;background:rgba(var(--white-rgb),.92);color:var(--matte);font-weight:800;cursor:pointer}
   .adm-img-btns button:hover{background:var(--orange)}
   .adm-img-btns button:disabled{opacity:.35;cursor:default}
+  /* technical specs rows in the product form */
+  .adm-specs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .adm-specs li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:6px;align-items:center}
+  .adm-spec-ctl{display:flex;gap:4px}
+  .adm-spec-ctl button{width:34px;height:40px;border:1px solid rgba(var(--matte-rgb),.25);background:var(--white);color:var(--matte);font-weight:800;cursor:pointer}
+  .adm-spec-ctl button:hover{border-color:var(--matte)}
+  .adm-spec-ctl button:disabled{opacity:.35;cursor:default}
+  .adm-spec-btns{display:flex;flex-wrap:wrap;gap:8px}
+  @media (max-width:600px){.adm-specs li{grid-template-columns:1fr}.adm-spec-ctl{justify-content:flex-end}}
 
   /* admin: Products / Gallery switch and the gallery manager */
   .adm-sections{display:flex;gap:4px;margin:0 0 18px;border-bottom:2px solid rgba(var(--matte-rgb),.12)}
@@ -2276,48 +2279,108 @@
   body{top:0!important}
   .goog-text-highlight,font[style]{background:none!important;box-shadow:none!important}
   /* ---------- product page ----------
-     Breadcrumbs, then photos (under half the width) beside a column of named
-     boxes. components/useProductScroll.ts sets --p (0 to 1) from the scroll
-     position; the photos and details follow it together. Without it (phones,
-     tablets, reduced motion) the plain layout applies. */
+     Breadcrumbs, then one panel: the photos on the left (under half the
+     width) and the details on the right, as sections that all share one
+     look (heading, then text or rows split by hairlines). On wide screens
+     the photos stay pinned under the header while the details scroll;
+     components/usePinnedGallery.ts measures where (--stick, --main-max). */
   section.block.pd{padding-top:26px}
   .pd-crumbs{margin-bottom:18px;color:var(--grey-600);line-height:1.6}
   .pd-crumbs a{color:var(--grey-700)}
   .pd-crumbs a:hover,.pd-crumbs a[aria-current="page"]{color:var(--orange-deep)}
-  .pd-info{min-width:0;display:grid;gap:20px}
-  .pd-sheet h1{font-size:clamp(1.6rem,2.7vw,2.4rem);margin-top:0;line-height:1.12}
+  .pd-grid{gap:0;background:var(--white);color:var(--matte);box-shadow:0 18px 38px rgba(var(--matte-rgb),.14)}
+  .pd-gallery{padding:28px}
+  .pd-info{min-width:0}
+  .pd-box{padding:28px 32px;border-top:1px solid var(--line-l)}
+  .pd-box:first-child{border-top:0}
+  .pd-box h2{font-size:clamp(1.35rem,2vw,1.75rem);line-height:1.15;margin:0 0 16px}
+  .pd-box p{margin:0 0 12px;line-height:1.65}
+  .pd-box p:last-child{margin-bottom:0}
+  .pd-head h1{font-size:clamp(1.6rem,2.7vw,2.4rem);margin:0;line-height:1.12}
+  .pd-head .pd-sku{margin-top:14px}
   .pd-sku{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
   .pd-sku .pill{position:static}
   .pd-sku b{color:var(--matte)}
-  .pd-sheet .pd-price{margin-top:16px;padding-top:16px;border-top:1px solid var(--line-l)}
-  .pd-note{margin:12px 0 0;font-size:.92rem;font-weight:600;color:var(--grey-700)}
-  .pd-box{background:var(--white);border-top:3px solid var(--matte);padding:24px 26px 26px}
-  .pd-box h2{font-size:clamp(1.35rem,2vw,1.75rem);line-height:1.15;margin:0 0 14px}
-  .pd-box p{margin:0 0 12px;line-height:1.65}
-  .pd-box p:last-child{margin-bottom:0}
-  .pd-lead{margin:14px 0 0;font-weight:600;line-height:1.5;color:var(--grey-700)}
-  .pd-key{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line-l)}
-  .pd-key li{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid var(--line-l);line-height:1.4}
-  .pd-key span{color:var(--grey-700);font-weight:600;flex:none}
-  .pd-key span+b{text-align:end}
+  /* the top block reads in order: photo, title, then the rest, quieter:
+     the title is the only big, heavy text beside the photo */
+  .pd-box .pd-lead{margin:14px 0 0;font-size:.95rem;font-weight:400;line-height:1.55;color:var(--grey-700)}
+  .pd-head .pd-price{margin-top:18px;font-size:1.55rem}
+  .pd-head .pd-price s{font-size:.78rem}
+  .pd-box .pd-note{margin:10px 0 0;font-size:.86rem;font-weight:500;color:var(--grey-700)}
+  /* every list in the details: rows split by hairlines */
+  .pd-key,.pd-spec-grid,.pd-feats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-l)}
+  .pd-head .pd-key{margin-top:18px}
+  .pd-key li,.pd-spec-grid div,.pd-feats li{padding:12px 0;border-bottom:1px solid var(--line-l);line-height:1.45}
+  /* spec rows: small, light labels; values in a normal weight */
+  .pd-key,.pd-spec-grid,.pd-key li,.pd-spec-grid div{border-color:rgba(var(--matte-rgb),.1)}
+  .pd-key li,.pd-spec-grid div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:9px 0;font-size:.9rem}
+  .pd-key span,.pd-spec-grid dt{flex:0 0 auto;max-width:45%;color:var(--grey-700);font-weight:400}
+  .pd-key b,.pd-spec-grid dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .pd-key span+b,.pd-spec-grid dd{text-align:end}
+  .pd-feats li{position:relative;padding-inline-start:30px;font-weight:600}
+  .pd-feats li::before{content:"";position:absolute;inset-inline-start:6px;top:14px;width:7px;height:13px;border:solid var(--orange);border-width:0 3px 3px 0;transform:rotate(45deg)}
   .pd-soldbtn{display:inline-flex;align-items:center;justify-content:center;padding:0 24px;min-height:48px;background:var(--matte);color:var(--white);font-weight:800}
   .pd-readmore{background:none;border:0;padding:4px 0;margin-top:10px;font:inherit;font-weight:800;color:var(--orange-deep);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   .pd-rest{margin-top:12px}
   .pd-rest[hidden]{display:none}
-  .pd-spec-grid{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line-l);border:1px solid var(--line-l)}
-  .pd-spec-grid div{background:var(--white);padding:13px 16px}
-  .pd-spec-grid div:last-child:nth-child(odd){grid-column:1/-1}
-  .pd-spec-grid dt{font-family:var(--font-m);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--grey-700)}
-  .pd-spec-grid dd{margin:4px 0 0;font-weight:800;overflow-wrap:anywhere}
-  .pd-feats{list-style:none;margin:0;padding:0}
-  .pd-feats li{position:relative;padding:11px 0 11px 34px;font-weight:600;line-height:1.45;border-bottom:1px solid var(--line-l)}
-  .pd-feats li:first-child{padding-top:0}
-  .pd-feats li:last-child{border-bottom:0;padding-bottom:0}
-  .pd-feats li::before{content:"";position:absolute;inset-inline-start:7px;top:13px;width:7px;height:13px;border:solid var(--orange);border-width:0 3px 3px 0;transform:rotate(45deg)}
-  .pd-feats li:first-child::before{top:2px}
-  .pd-ask{background:var(--matte);color:var(--grey-200);border-top-color:var(--orange)}
-  .pd-ask h2{color:var(--white)}
-  .pd-ask .btn-o{margin-top:6px}
+  .pd-ask .btn-o{margin-top:18px}
+  .pd-info .pd-tags{padding:22px 32px;border-top:1px solid var(--line-l)}
+  /* main photo: a click opens it full screen; on touch a sideways swipe
+     changes it (pan-y leaves up/down scrolling to the browser) */
+  .pd-main{touch-action:pan-y}
+  .pd-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .pd-open:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+  .pd-count{z-index:2;pointer-events:none}
+  .pd-ribbon{position:absolute;top:24px;left:-46px;z-index:2;width:180px;padding:7px 0;transform:rotate(-45deg);background:var(--matte);color:var(--white);border-block:2px solid var(--orange);text-align:center;font-family:var(--font-m);font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;pointer-events:none;box-shadow:0 6px 16px rgba(var(--matte-3-rgb),.35)}
+  /* share and print, under the buttons */
+  .pd-tools{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px}
+  .pd-tool{display:inline-flex;align-items:center;gap:7px;padding:4px 0;border:0;background:none;font:inherit;font-size:.88rem;font-weight:700;color:var(--grey-700);cursor:pointer}
+  .pd-tool:hover{color:var(--orange-deep)}
+  .pd-tool svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* jump links to the sections below: a bar that stays under the header
+     while the details scroll, the section being read underlined */
+  .pd-jump{position:sticky;top:var(--head,72px);z-index:5;display:flex;gap:4px;padding:0 20px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-top:1px solid var(--line-l);border-bottom:1px solid var(--line-l);box-shadow:0 8px 16px -12px rgba(var(--matte-rgb),.35)}
+  .pd-jump::-webkit-scrollbar{display:none}
+  .pd-jump a{flex:none;padding:15px 12px 13px;border-bottom:3px solid transparent;font-family:var(--font-m);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-700);text-decoration:none;white-space:nowrap}
+  .pd-jump a:hover{color:var(--matte)}
+  .pd-jump a.on{color:var(--orange-deep);border-bottom-color:var(--orange)}
+  .pd-jump+.pd-box{border-top:0}
+  .pd-box[id],#unit-faq{scroll-margin-top:calc(var(--head,72px) + 64px)}
+  /* enquiry box under the pinned photos: wide screens only, once the buttons
+     at the top have scrolled away (its space is kept, so nothing moves) */
+  .pd-pin{display:none}
+  .pd-pin-txt{flex:1;min-width:0;display:grid;gap:3px}
+  .pd-pin-txt b{font-family:var(--font-d);font-size:1.35rem;line-height:1.1;font-weight:400}
+  .pd-pin-txt span{font-size:.86rem;color:var(--grey-700)}
+  .pd-pin-txt a{color:var(--orange-deep);font-weight:800;white-space:nowrap}
+  .pd-pin .btn-o{flex:none}
+  .pd-printinfo{display:none}
+  /* full-screen photos (the Gallery page viewer, plus zoom) */
+  .pv .gv-media{overflow:hidden}
+  .pv .gv-media img{cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .25s ease}
+  .pv .gv-media img.on{cursor:zoom-out;box-shadow:none}
+  .pv .gv-media img.drag{transition:none;cursor:grabbing}
+  .pv-hint{margin-inline-end:12px;font-size:.82rem;font-weight:600;color:rgba(var(--paper-rgb),.6)}
+  /* bottom bar: a short title, and a wide thumbnail strip with round arrows
+     instead of a scrollbar */
+  .pv .gv-top{justify-content:flex-end}
+  .pv .gv-foot{grid-template-columns:minmax(0,1fr) minmax(0,3.4fr) auto;align-items:center}
+  /* the photo number, bottom right beside the thumbnails */
+  .pv-count{font-size:1rem;white-space:nowrap;padding-inline-start:6px}
+  .pv .gv-text h2{margin:0;font-size:clamp(.95rem,1.25vw,1.15rem);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pv-strip{display:flex;align-items:center;gap:10px;min-width:0}
+  .pv .gv-strip{flex:1;min-width:0;justify-self:auto;padding-bottom:0;scrollbar-width:none}
+  .pv .gv-strip::-webkit-scrollbar{display:none}
+  .pv-scroll{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(var(--paper-rgb),.25);border-radius:50%;background:none;color:var(--white);cursor:pointer;transition:border-color .15s ease,color .15s ease,opacity .15s ease}
+  .pv-scroll:hover:not(:disabled){border-color:var(--orange);color:var(--orange)}
+  .pv-scroll:disabled{opacity:.2;cursor:default}
+  .pv-strip.fits .pv-scroll{display:none}
+  .pv-scroll svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  @media (max-width:1020px){
+    .pv .gv-foot{grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
+    .pv .gv-foot .pv-strip{grid-column:1/-1;grid-row:2}
+  }
+  @media (hover:none){.pv-scroll{display:none}}
   .pd-related{background:var(--paper)}
   .rel-stage{position:relative}
   .rel-arrow.arrow-btn{position:absolute;top:calc(50% - 11px);z-index:3;display:grid;width:48px;height:48px;transform:translateY(-50%)}
@@ -2338,20 +2401,67 @@
   .rel-track>.pcard{flex:0 0 calc((100% - 44px)/3);min-width:0;scroll-snap-align:start}
   .rel-all{margin-top:14px;display:flex;justify-content:center}
   @media (max-width:1020px){.rel-track>.pcard{flex-basis:calc((100% - 22px)/2)}}
+  @media (max-width:1020px){
+    .pd-gallery{padding:24px}
+    .pd-info{border-top:1px solid var(--line-l)}
+    .pd-box{padding:26px 28px}
+    .pd-info .pd-tags{padding:22px 28px}
+  }
   @media (max-width:760px){
     .rel-track>.pcard{flex-basis:86%}
-    .pd-box{padding:20px 16px}
-    .pd-thumbs button{flex-basis:calc((100% - 18px)/4)}
+    .pd-gallery{padding:0}
+    .pd-info{border-top:0}
+    .pd-box{padding:22px 18px}
+    .pd-info .pd-tags{padding:18px}
+    .pd-jump{padding:0 6px}
+    .pd-thumbs{padding:8px 10px 10px}
+    .pd-thumbs button{flex-basis:calc((100% - 24px)/4)}
     .pd-actions>*{flex:1 1 auto}
-    .pd-spec-grid{grid-template-columns:1fr}
   }
   @media (min-width:1021px){
-    .pd-grid{grid-template-columns:calc((100% - 28px)*.48) minmax(0,1fr)}
-    .pd-sheet{padding:30px 32px 32px;min-height:450px;display:flex;flex-direction:column}
-    .pd-sheet .pd-actions{margin-top:auto;padding-top:24px}
-    .pd-run:not([data-live]) .pd-gallery{position:sticky;top:112px}
-    .pd-run[data-live]{overflow-anchor:none}
-    .pd-run[data-live] .pd-grid{grid-template-columns:calc((100% - 28px)*(.48 - .038*var(--p))) minmax(0,1fr)}
-    .pd-run[data-live] .pd-gallery{position:sticky;top:var(--stick)}
-    .pd-run[data-live] .pd-main{width:100%;max-height:var(--main-max)}
+    .pd-grid{grid-template-columns:60% minmax(0,1fr)}
+    /* thumbnails in a column left of the photo, as tall as the photo, so
+       they take no height from it */
+    .pd-gallery.has-rail{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"rail main" "pin pin";column-gap:10px;align-items:start}
+    .pd-gallery.has-rail .pd-main{grid-area:main}
+    .pd-gallery.has-rail .pd-pin{grid-area:pin}
+    .pd-gallery.has-rail .pd-thumbs{grid-area:rail;flex-direction:column;height:0;min-height:100%;padding:0;overflow-x:hidden;overflow-y:auto}
+    .pd-gallery.has-rail .pd-thumbs button{flex:0 0 auto;width:100%}
+    .pd-info{align-self:stretch;border-inline-start:1px solid var(--line-l)}
+    /* pinned: the photo itself stops just under the header */
+    .pd-gallery{position:sticky;top:calc(var(--stick,112px) - 28px)}
+    /* width stays full: the height limit must not narrow the photo (the
+       4:3 shape would pass it on to the width); the photo fits inside */
+    .pd-main{width:100%;max-height:var(--main-max,none)}
+  }
+  @media (max-width:760px){
+    /* breadcrumbs on one line: the product name is cut short with … */
+    .pd-crumbs{display:flex;white-space:pre;overflow:hidden}
+    .pd-crumbs>*{flex:none}
+    .pd-crumbs>a[aria-current="page"]{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .pv-hint{display:none}
+    .pd-ribbon{top:18px;left:-50px;font-size:.7rem}
+  }
+  @media (min-width:1021px){
+    .pd-pin{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px 18px;background:var(--paper);border-inline-start:4px solid var(--orange);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+    .pd-pin.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease}
+    /* the box under the photos asks instead */
+    .pd-ask{display:none}
+  }
+  /* Print spec sheet: the photo, the details and how to reach Q */
+  @media print{
+    header.site,footer.site,.topstrip,.pd-crumbs,.pd-thumbs,.pd-nav,.pd-count,.pd-pin,.pd-actions,.pd-tools,.pd-jump,.pd-ask,.pd-readmore,.pd-related,#unit-faq{display:none!important}
+    html,body,section.block.pd{background:var(--white)!important}
+    section.block.pd{padding:0}
+    .pd-grid{display:block;border:0;box-shadow:none}
+    .pd-gallery{position:static;padding:0 0 10px}
+    .pd-main{width:62%;max-height:none;margin:0 auto;background:none}
+    .pd-gallery.has-rail{display:block}
+    .pd-main .pd-bg{display:none}
+    .pd-info{border:0}
+    .pd-box{padding:12px 0}
+    .pd-rest[hidden]{display:block!important}
+    .pd-key li,.pd-spec-grid div,.pd-feats li{break-inside:avoid}
+    .pd-box h2{break-after:avoid}
+    .pd-printinfo{display:block;margin:0 0 16px;padding:0 0 12px;border-bottom:2px solid var(--orange);font-size:.9rem;font-weight:700;line-height:1.6}
   }

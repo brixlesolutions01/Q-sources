@@ -13,8 +13,11 @@ export type ProductSections = {
   lead: string;
   /* the main facts, for the title box */
   highlights: Spec[];
+  /* true when highlights are the first specs: the specs box then lists the rest */
+  specsInTop: boolean;
   /* first line is shown, the rest opens with Read more */
   why: string[];
+  /* the specs not already shown in highlights */
   specs: Spec[];
   featuresTitle: string;
   features: string[];
@@ -25,6 +28,17 @@ export type ProductSections = {
 const FORM = /^(name\s*\(required\)|email\s*\(required\)|website|message|submit)$/i;
 /* a heading typed as a line of its own: the boxes have their own headings */
 const HEADING = /^(features|key (specifications|features|details)\b.*|why this .* stands out)$/i;
+
+/* words that say nothing about the unit itself */
+const FILLER = new Set(["a", "an", "the", "and", "with", "for", "of", "in", "by", "sale", "used", "unit"]);
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length > 1 && !FILLER.has(w));
+
+/* the line under the title only names the unit again: every word of the title is in it */
+function repeatsTitle(line: string, title: string): boolean {
+  const have = new Set(words(line));
+  const need = words(title);
+  return need.length > 0 && need.every((w) => have.has(w));
+}
 
 function toSpec(line: string): Spec | null {
   let m = line.match(/^([^:]{1,30}):\s*(.+)$/);
@@ -44,7 +58,9 @@ function toSpec(line: string): Spec | null {
 }
 
 export function productSections(p: Product): ProductSections {
-  const out: ProductSections = { offer: "", notes: [], lead: "", highlights: [], why: [], specs: [], featuresTitle: "Features", features: [], applications: [] };
+  const out: ProductSections = { offer: "", notes: [], lead: "", highlights: [], specsInTop: false, why: [], specs: [], featuresTitle: "Features", features: [], applications: [] };
+  /* specs typed in the admin panel replace the ones read from the text */
+  const typed = (p.specs ?? []).filter((x) => x.label.trim() && x.value.trim()).map((x) => ({ label: x.label.trim(), value: x.value.trim() }));
   const lines = [...p.summary, ...p.description].map((l) => l.trim()).filter(Boolean);
   const seen = new Set<string>();
 
@@ -65,6 +81,7 @@ export function productSections(p: Product): ProductSections {
     } else if (line.length > 100 || /^(📞|don.t miss|contact us)/iu.test(line)) out.why.push(line.replace(/^📞\s*/u, ""));
     else {
       const spec = toSpec(line);
+      if (spec && typed.length) continue; /* the same fact, now typed as a spec */
       if (spec && !out.specs.some((s) => s.label.toLowerCase() === spec.label.toLowerCase())) out.specs.push(spec);
       else if (/\b(applications|operations|service equipment)$/i.test(line)) out.applications.push(line);
       else out.features.push(line);
@@ -73,7 +90,18 @@ export function productSections(p: Product): ProductSections {
   /* the description says it best, then the summary; a repeated sale line goes last */
   const rank = (l: string) => (/for sale$/i.test(l) ? 2 : p.description.some((d) => d.includes(l)) ? 0 : 1);
   out.why.sort((a, b) => rank(a) - rank(b));
-  const facts = out.specs.filter((x) => !/^(equipment type|condition note|configuration|model|qty)$/i.test(x.label));
-  out.highlights = facts.length > 1 ? facts.slice(0, 5) : out.features.slice(0, 5).map((value) => ({ label: "", value }));
+  if (typed.length) out.specs = typed;
+  if (out.lead && repeatsTitle(out.lead, p.title)) out.lead = "";
+
+  /* the top shows a few main facts; each fact appears once on the page */
+  const facts = typed.length ? typed : out.specs.filter((x) => !/^(equipment type|condition note|configuration|model|qty)$/i.test(x.label));
+  if (facts.length > 1) {
+    out.highlights = facts.slice(0, 5);
+    out.specsInTop = true;
+    out.specs = out.specs.filter((x) => !out.highlights.includes(x));
+  } else {
+    out.highlights = out.features.slice(0, 5).map((value) => ({ label: "", value }));
+    out.features = out.features.slice(5);
+  }
   return out;
 }
