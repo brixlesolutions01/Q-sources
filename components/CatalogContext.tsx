@@ -36,8 +36,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         }
         if (!res.ok) throw new Error(String(res.status));
         const text = await res.text();
-        tag = res.headers.get("ETag") ?? "";
         const data = JSON.parse(text) as { products?: Product[] };
+        /* only after the list was read whole: a cut-off reply must be asked for again */
+        tag = res.headers.get("ETag") ?? "";
         if (!stop && Array.isArray(data.products) && text !== last) {
           last = text;
           setProducts(data.products);

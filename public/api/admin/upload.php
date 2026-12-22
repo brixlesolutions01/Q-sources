@@ -103,6 +103,9 @@ if (!$saved && !move_uploaded_file($f['tmp_name'], $dest)) fail("Could not save 
    beside it, same name (lib/img.ts srcSetFor). Without GD there are none and
    the website shows the original. */
 if (!$video && $ext !== 'gif' && function_exists('imagecreatefromstring')) {
+  /* the full-size photo above can fill the memory: let it go first */
+  $src = null;
+  $dst = null;
   $img = @imagecreatefromstring((string) file_get_contents($dest));
   if ($img) {
     $iw = imagesx($img);

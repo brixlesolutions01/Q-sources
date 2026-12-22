@@ -125,7 +125,7 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
     if (!from) return;
     const dx = e.clientX - from.x;
     const dy = e.clientY - from.y;
-    if (!zoom && n > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    if (!zoom && n > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go((dx < 0 ? 1 : -1) * (getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1));
     else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
       setAt(spot(e));
       setZoom((z) => !z);

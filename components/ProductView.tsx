@@ -285,7 +285,10 @@ export default function ProductView({ p }: { p: Product }) {
     if (!el || typeof IntersectionObserver === "undefined") return;
     /* hidden under the header (the top margin) counts as scrolled away; gone
        below the window (scrolled back up) does not */
-    const io = new IntersectionObserver(([e]) => setPinOn(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0)), { rootMargin: "-90px 0px 0px 0px" });
+    const io = new IntersectionObserver((all) => {
+      const e = all[all.length - 1]; /* the newest, after a fast scroll */
+      setPinOn(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0));
+    }, { rootMargin: "-90px 0px 0px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -398,7 +401,9 @@ export default function ProductView({ p }: { p: Product }) {
                 className="pd-open"
                 aria-label="Open the photos full screen"
                 onClick={() => {
+                  /* the click that ends a slide does not open it; the next one (or Enter) does */
                   if (!swiped.current) setViewer(true);
+                  swiped.current = false;
                 }}
               >
                 <img key={`bg-${img}`} className="pd-bg" src={sized(img, 240)} alt="" aria-hidden="true" draggable={false} />
@@ -507,7 +512,7 @@ export default function ProductView({ p }: { p: Product }) {
             <Box id="pd-specs" title={sec.specsInTop ? "More Specs" : "Technical Specs"}>
               <dl className="pd-spec-grid">
                 {sec.specs.map((x) => (
-                  <div key={x.label}>
+                  <div key={x.label + x.value}>
                     <dt>{x.label}</dt>
                     <dd>{x.value}</dd>
                   </div>

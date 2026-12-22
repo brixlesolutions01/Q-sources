@@ -2435,10 +2435,10 @@
     .pd-main{width:100%;max-height:var(--main-max,none)}
   }
   @media (max-width:760px){
-    /* breadcrumbs on one line: the product name is cut short with … */
+    /* breadcrumbs on one line: the category and product name are cut short with … */
     .pd-crumbs{display:flex;white-space:pre;overflow:hidden}
     .pd-crumbs>*{flex:none}
-    .pd-crumbs>a[aria-current="page"]{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .pd-crumbs>a:nth-last-of-type(-n+2){flex:0 1 auto;min-width:3ch;overflow:hidden;text-overflow:ellipsis}
     .pv-hint{display:none}
     .pd-ribbon{top:18px;left:-50px;font-size:.7rem}
   }
