@@ -1,34 +1,95 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, altFor, type Product } from "@/lib/data";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_FORM_URL, altFor, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { sized } from "@/lib/img";
 import { preload } from "@/lib/preload";
+import { productSections } from "@/lib/productSections";
 import { cleanHtml } from "@/lib/sanitize";
+import Faq, { type FaqEntry } from "./Faq";
+import RelatedSlider from "./RelatedSlider";
 import { useSite } from "./SiteContext";
+import { useProductScroll } from "./useProductScroll";
 import { Arrow, IntentLink } from "./ui";
 
-/* "Key: value" summary lines become spec rows; other lines stay as text. */
-function SummaryLines({ lines }: { lines: string[] }) {
+/* One named box of the details column. */
+function Box({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
   return (
-    <dl className="spec-list pd-specs">
-      {lines.map((l, i) => {
-        const m = l.match(/^([^:]{1,30}):\s*(.+)$/);
-        return m ? (
-          <div key={i}>
-            <dt>{m[1].trim()}</dt>
-            <dd>{m[2].trim()}</dd>
-          </div>
-        ) : (
-          <div key={i} className="pd-line">
-            <dd>{l.replace(/\*\*/g, "")}</dd>
-          </div>
-        );
-      })}
-    </dl>
+    <section className={`pd-box ${className}`}>
+      <h2>{title}</h2>
+      {children}
+    </section>
   );
+}
+
+/* The description, kept short: its first paragraph, the rest on request. */
+function Why({ title, html, lines }: { title: string; html: string; lines: string[] }) {
+  const [open, setOpen] = useState(false);
+  const cut = html.trimStart().startsWith("<p") ? html.indexOf("</p>") + 4 : html.length;
+  const first = html ? [] : lines.slice(0, 1);
+  const rest = html ? lines : lines.slice(1);
+  const more = rest.length > 0 || html.slice(cut).trim() !== "";
+  return (
+    <Box title={title}>
+      {/* formatted text from the admin editor, already cleaned by the API */}
+      {html ? <div className="rich" dangerouslySetInnerHTML={{ __html: html.slice(0, cut) }} /> : null}
+      {first.map((l) => (
+        <p key={l}>{l}</p>
+      ))}
+      {more ? (
+        <>
+          <div className="pd-rest" hidden={!open}>
+            {html ? <div className="rich" dangerouslySetInnerHTML={{ __html: html.slice(cut) }} /> : null}
+            {rest.map((l) => (
+              <p key={l}>{l}</p>
+            ))}
+          </div>
+          <button type="button" className="pd-readmore" aria-expanded={open ? "true" : "false"} onClick={() => setOpen((o) => !o)}>
+            {open ? "Read less" : "Read more"}
+          </button>
+        </>
+      ) : null}
+    </Box>
+  );
+}
+
+/* Questions under a product. Status and price come from the listing; the rest
+   repeats how Q works as the home page FAQ describes it. */
+function unitFaqs(p: Product): FaqEntry[] {
+  const enquire = (text: string) => (
+    <IntentLink intent="Buy equipment" details={p.title}>
+      {text}
+    </IntentLink>
+  );
+  return [
+    {
+      q: "Is this unit still available?",
+      a: p.sold ? (
+        <>This unit is sold. Tell us what you need in the {enquire("request form")} and we will look for a similar one.</>
+      ) : (
+        <>It is currently listed as available. Please {enquire("send an enquiry")} to confirm before you make any arrangements.</>
+      ),
+    },
+    {
+      q: "How do I get the price and full details?",
+      a: <>Send us your questions through the {enquire("request form")}. The listing is already named in it, so we know which unit you mean.</>,
+    },
+    {
+      q: "Can I inspect the unit before buying?",
+      a: "Ask for it in your enquiry. Every transaction is arranged directly with you, so an inspection can be discussed before anything is agreed.",
+    },
+    {
+      q: "Do I pay online?",
+      a: "No. There are no online payments on this site. Every transaction is arranged and agreed directly with you, from first inquiry to delivery.",
+    },
+    {
+      q: "Can you find a different unit for me?",
+      a: "Yes. Many wireline items are never publicly listed. We search multiple platforms and potential suppliers and use our network in the industry to find what you need.",
+    },
+  ];
 }
 
 /* A product page: the listing as it is right now in the CMS. slug is
@@ -100,8 +161,16 @@ export function ProductScreen({ slug }: { slug?: string }) {
   }
   return (
     <main>
-      <PageHead title={p.title} keep crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/equipment/${p.slug}/`, label: p.title }]} />
-      <ProductView p={p} />
+      <ProductView key={p.slug} p={p} />
+      <RelatedSlider key={`rel-${p.slug}`} p={p} />
+      <Faq
+        key={`faq-${p.slug}`}
+        id="unit-faq"
+        items={unitFaqs(p)}
+        title="About This Unit"
+        desc="Common questions about buying this equipment. For anything else, ask us directly."
+        cta={{ label: "Ask a Question", href: CONTACT_FORM_URL }}
+      />
     </main>
   );
 }
@@ -109,6 +178,11 @@ export function ProductScreen({ slug }: { slug?: string }) {
 export default function ProductView({ p }: { p: Product }) {
   const { t } = useSite();
   const [rawIdx, setIdx] = useState(0);
+  const sec = useMemo(() => productSections(p), [p]);
+  const enquiryCat = p.categories.find((k) => CATEGORIES.some((c) => c.key === k));
+  const runRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  useProductScroll(runRef, p.images.join("|"));
   const cats = [
     ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/all-equipment/?cat=companies-for-sale" }] : []),
     ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
@@ -127,13 +201,56 @@ export default function ProductView({ p }: { p: Product }) {
     return () => window.clearTimeout(t);
   }, [nearKey]);
 
+  /* the film strip follows the chosen photo */
+  useEffect(() => {
+    const strip = stripRef.current;
+    const on = strip?.children[idx];
+    if (!strip || !on) return;
+    const a = strip.getBoundingClientRect();
+    const b = on.getBoundingClientRect();
+    strip.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: "smooth" });
+  }, [idx]);
+  /* a mouse wheel over the strip slides it; at either end the page scrolls again */
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const x = Math.abs(strip.scrollLeft);
+      const max = strip.scrollWidth - strip.clientWidth;
+      if (e.deltaY > 0 ? x >= max - 1 : x <= 1) return;
+      e.preventDefault();
+      const by = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      strip.scrollLeft += getComputedStyle(strip).direction === "rtl" ? -by : by;
+    };
+    strip.addEventListener("wheel", onWheel, { passive: false });
+    return () => strip.removeEventListener("wheel", onWheel);
+  }, [p.images.length]);
+
   return (
     <section className="block pd">
+      <div className="wrap">
+        <nav className="crumbs pd-crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true"> / </span>
+          <Link href="/all-equipment/">All Equipment</Link>
+          <span aria-hidden="true"> / </span>
+          {cats[0] ? (
+            <>
+              <Link href={cats[0].href}>{cats[0].label}</Link>
+              <span aria-hidden="true"> / </span>
+            </>
+          ) : null}
+          <Link href={`/equipment/${p.slug}/`} aria-current="page" translate="no">
+            {p.title}
+          </Link>
+        </nav>
+      </div>
+      <div className="pd-run" ref={runRef}>
       <div className="wrap pd-grid">
         <div className="pd-gallery">
           <div className="pd-main">
             {img ? <img src={sized(img, 1400)} alt={altFor(p, idx)} /> : null}
-            <span className={`pill ${p.sold ? "sold" : "avail"} pd-badge`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
             {p.images.length > 1 ? (
               <>
                 <button
@@ -154,7 +271,7 @@ export default function ProductView({ p }: { p: Product }) {
             ) : null}
           </div>
           {p.images.length > 1 ? (
-            <div className="pd-thumbs" role="group" aria-label="Choose photo">
+            <div className="pd-thumbs" ref={stripRef} role="group" aria-label="Choose photo">
               {p.images.map((src, i) => (
                 <button key={src} type="button" aria-pressed={i === idx ? "true" : "false"} aria-label={`Photo ${i + 1}`} onPointerEnter={() => preload([sized(src, 1400)])} onClick={() => setIdx(i)}>
                   <img src={sized(src, 240)} alt="" loading="lazy" />
@@ -164,48 +281,92 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
         </div>
 
-        <div className="pd-sheet">
-          {cats.length ? (
-            <span className="ss-cat">
-              {cats.map((c, i) => (
-                <span key={c.href}>
-                  {i ? " · " : ""}
-                  <a href={c.href}>{c.label}</a>
-                </span>
-              ))}
-            </span>
-          ) : null}
-          <h2 translate="no">{p.title}</h2>
-          {p.sku ? <p className="pd-sku">SKU: <span translate="no">{p.sku}</span></p> : null}
+        <div className="pd-info">
+          <div className="pd-sheet">
+          <h1 translate="no">{p.title}</h1>
+          <p className="pd-sku">
+            <span className={`pill ${p.sold ? "sold" : "avail"}`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
+            {p.sku ? (
+              <span>
+                SKU <b translate="no">{p.sku}</b>
+              </span>
+            ) : null}
+          </p>
+          {sec.lead ? <p className="pd-lead">{sec.lead}</p> : null}
           {p.price ? (
             <p className="pd-price" translate="no">
               {p.was ? <s>{p.was}</s> : null}
               {p.price}
             </p>
           ) : null}
-          {p.summary.length ? <SummaryLines lines={p.summary} /> : null}
-          {p.sold ? null : (
-          <div className="pd-actions">
-            <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={p.categories.find((k) => CATEGORIES.some((c) => c.key === k))}>
-              {t("feat_enquire")}
-            </IntentLink>
-          </div>
-          )}
-        </div>
-      </div>
-
-      {p.description_html || p.description.length || p.tags.length ? (
-        <div className="wrap pd-more">
-          {p.description_html ? (
-            /* formatted text from the admin editor, already cleaned by the API */
-            <div className="pd-desc rich" dangerouslySetInnerHTML={{ __html: cleanHtml(p.description_html) }} />
-          ) : p.description.length ? (
-            <div className="pd-desc">
-              {p.description.map((l, i) => (
-                <p key={i}>{l}</p>
+          {!p.price && sec.offer ? <p className="pd-price">{sec.offer}</p> : null}
+          {sec.notes.map((n) => (
+            <p key={n} className="pd-note">
+              {n}
+            </p>
+          ))}
+          {sec.highlights.length ? (
+            <ul className="pd-key">
+              {sec.highlights.map((x) => (
+                <li key={x.label + x.value}>
+                  {x.label ? <span>{x.label}</span> : null}
+                  <b>{x.value}</b>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : null}
+          <div className="pd-actions">
+            {p.sold ? (
+              <>
+                <span className="pd-soldbtn">Sold Item</span>
+                <IntentLink className="btn-o" intent="Buy equipment" details={`Similar to: ${p.title}`} cat={enquiryCat}>
+                  Find a Similar Unit
+                </IntentLink>
+              </>
+            ) : (
+              <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={enquiryCat}>
+                {t("feat_enquire")}
+              </IntentLink>
+            )}
+          </div>
+          </div>
+
+          {sec.why.length || p.description_html ? (
+            <Why title={p.categories.includes(COMPANIES_KEY) ? "About This Package" : "Why This Unit"} html={p.description_html ? cleanHtml(p.description_html) : ""} lines={sec.why} />
+          ) : null}
+
+          {sec.specs.length ? (
+            <Box title="Technical Specs">
+              <dl className="pd-spec-grid">
+                {sec.specs.map((x) => (
+                  <div key={x.label}>
+                    <dt>{x.label}</dt>
+                    <dd>{x.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Box>
+          ) : null}
+
+          {sec.features.length || sec.applications.length ? (
+            <Box title={sec.features.length && sec.applications.length ? "Features & Applications" : sec.features.length ? sec.featuresTitle : "Applications"}>
+              <ul className="pd-feats">
+                {[...sec.features, ...sec.applications].map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </Box>
+          ) : null}
+
+          {p.sold ? null : (
+            <Box title="Interested in This Unit?" className="pd-ask">
+              <p>Send an enquiry and we will come back to you about this exact unit.</p>
+              <IntentLink className="btn-o" intent="Buy equipment" details={p.title} cat={enquiryCat}>
+                {t("feat_enquire")}
+              </IntentLink>
+            </Box>
+          )}
+
           {p.tags.length ? (
             <p className="pd-tags">
               {p.tags.map((tag) => (
@@ -214,7 +375,8 @@ export default function ProductView({ p }: { p: Product }) {
             </p>
           ) : null}
         </div>
-      ) : null}
+      </div>
+      </div>
     </section>
   );
 }
