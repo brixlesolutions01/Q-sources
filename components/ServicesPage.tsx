@@ -76,8 +76,8 @@ const FIND_STEPS = [
 
 /* Facts already stated on the About page and in the home page FAQ: keep them in step. */
 const PROOF = [
-  { n: "40+", label: "years of oilfield equipment sales" },
-  { n: "15+", label: "years of project management" },
+  { n: "26", label: "years in the oilfield" },
+  { n: "20+", label: "years of project management" },
   { n: "40+", label: "years of manufacturing management" },
   { n: "ISO", label: "Certified auditor: ISO 9001, 14001 and 45001 (2015)" },
 ];

@@ -100,7 +100,7 @@ export const SERVICES: Service[] = [
       "Seller representation",
       "Onsite supplier visits",
       "Onsite supplier audits",
-      "Over 15 years of project management experience",
+      "Over 20 years of project management experience",
       "Over 40 years of manufacturing management",
       "Experience with multiple products and technologies",
       "Vast experience with purchasing, planning, MRP, production, account payables / receivables, collections, and shipping",

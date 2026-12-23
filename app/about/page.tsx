@@ -25,7 +25,7 @@ export default function AboutPage() {
     },
     {
       q: "How much experience does the team have?",
-      a: "Over 15 years in the oil & gas industry and over 30 years in manufacturing. Offering quality above quantity is part of our foundation.",
+      a: "26 years in the oil & gas industry, over 40 years in manufacturing and over 20 years of project management. Offering quality above quantity is part of our foundation.",
     },
     {
       q: "Who does Q work with?",
