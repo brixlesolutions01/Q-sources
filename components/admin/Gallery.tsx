@@ -31,9 +31,16 @@ const inputOf = (g: GalleryItem): GalleryInput => ({
 
 type Filter = "all" | "image" | "video" | "hidden";
 
-/* How the website lays out the shown items (same rule as the gallery page):
-   in every run of eight, the 1st is a big tile and the 6th a wide one. */
-const tileOf = (i: number) => (i % 8 === 0 ? "Big tile" : i % 8 === 5 ? "Wide tile" : "");
+/* A camera's or phone's own file name ("IMG_2041", "WhatsApp Image 2026...")
+   says nothing about the equipment, so it is not used as the title. */
+const CAMERA_NAME = /^((img|dsc|dscn|dscf|pxl|mvimg|image|photo|picture|screenshot|signal|fb img|whatsapp image|p)\b|[a-z]{0,4} ?\d+$|[\d ().]+$|[\da-f ]{16,}$)/i;
+const titleFromFile = (name: string) => {
+  const t = name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+  return CAMERA_NAME.test(t) ? "" : t;
+};
+
+/* Where a shown item appears on the gallery page. */
+const placeOf = (g: GalleryItem) => (g.kind === "video" ? "Videos" : "Previously handled");
 
 export default function GalleryManager({ onError, onNotice }: Props) {
   const confirm = useConfirm();
@@ -68,10 +75,11 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     [items, filter],
   );
   const photos = items.filter((g) => g.kind === "image").length;
-  /* each shown item's number and tile size on the website */
+  /* each shown item's section on the website, and its place among the photos or videos added here */
   const site = useMemo(() => {
-    const m = new Map<number, { no: number; tile: string }>();
-    items.filter((g) => g.published).forEach((g, i) => m.set(g.id, { no: i + 1, tile: tileOf(i) }));
+    const m = new Map<number, { no: number; place: string }>();
+    const count = { image: 0, video: 0 };
+    items.filter((g) => g.published).forEach((g) => m.set(g.id, { no: ++count[g.kind], place: placeOf(g) }));
     return m;
   }, [items]);
   const [dragOver, setDragOver] = useState(false);
@@ -85,7 +93,7 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     for (const file of list) {
       try {
         const { url } = await api.upload(file);
-        const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+        const title = titleFromFile(file.name);
         const { item } = await api.gallery.create({ kind: "image", src: url, poster: "", title, caption: "", alt: title, published: true });
         setItems((xs) => [item, ...xs]);
         added++;
@@ -241,7 +249,7 @@ export default function GalleryManager({ onError, onNotice }: Props) {
         <div className="adm-gal-empty">
           <b>The gallery is empty.</b>
           <p>Add photos (JPG, PNG, WebP, up to 15 MB each, or drag them here) or a video (a YouTube link, or an MP4 file up to 50 MB).</p>
-          <p>Until you add something, the website shows the site&apos;s own equipment photos and the company video.</p>
+          <p>Photos added here show under “Previously Handled Equipment”, so add only equipment that is no longer for sale. Videos replace the two YouTube videos already on the page. Units in Products show by themselves: under “Equipment in Focus” while for sale, and under “Previously Handled Equipment” once marked sold.</p>
         </div>
       ) : shown.length === 0 ? (
         <p className="adm-muted">Nothing here.</p>
@@ -259,9 +267,9 @@ export default function GalleryManager({ onError, onNotice }: Props) {
                   ) : null}
                   {g.kind === "video" ? <span className="adm-gal-kind">▶ {g.youtube ? "YouTube" : "Video"}</span> : null}
                   {site.has(g.id) ? (
-                    <span className="adm-gal-pos" title="Its number and tile size on the gallery page">
+                    <span className="adm-gal-pos" title="Its section on the gallery page, and its order there">
                       {String(site.get(g.id)!.no).padStart(2, "0")}
-                      {site.get(g.id)!.tile ? <em>{site.get(g.id)!.tile}</em> : null}
+                      <em>{site.get(g.id)!.place}</em>
                     </span>
                   ) : null}
                 </span>
@@ -302,7 +310,7 @@ export default function GalleryManager({ onError, onNotice }: Props) {
       )}
       {filter !== "all" && items.length ? <p className="adm-muted">Choose “All” to change the order with ⇤ ← →.</p> : null}
       {filter === "all" && items.length ? (
-        <p className="adm-muted">The order here is the order on the website. In every eight shown items, the 1st is a big tile and the 6th a wide one, so put your best photos there.</p>
+        <p className="adm-muted">Photos show under “Previously Handled Equipment”, after the sold units from Products and in this order, so add only equipment no longer for sale. Videos show under “Equipment Videos” in place of the two YouTube videos already there.</p>
       ) : null}
     </div>
   );
@@ -458,11 +466,11 @@ function GalleryEditor({
 
         <div className="adm-panel">
           <label className="adm-field">
-            <span>Title (shown on the tile and in the full-screen view)</span>
+            <span>{f.kind === "video" ? "Title (shown under the video)" : "Title (shown under the photo, for example “Cased hole truck, 2013 Peterbilt”)"}</span>
             <input value={f.title} maxLength={255} onChange={(e) => set("title", e.target.value)} />
           </label>
           <label className="adm-field">
-            <span>Caption (shown in the full-screen view)</span>
+            <span>{f.kind === "video" ? "Description (shown under the title)" : "Caption (optional, shown when the photo is opened)"}</span>
             <textarea rows={3} maxLength={2000} value={f.caption} onChange={(e) => set("caption", e.target.value)} />
           </label>
           <label className="adm-field">

@@ -57,7 +57,7 @@ export function YouTubeIcon() {
 }
 
 /* The company's social profiles (the same ones q-resources.com links to), used in the top strip and the footer */
-const SOCIAL = [
+export const SOCIAL = [
   { label: "Facebook", href: "https://www.facebook.com/Quantum-Resource-Facilius-LLC-106105101145587/", Icon: FacebookIcon },
   { label: "X (Twitter)", href: "https://twitter.com/QuantumAuctions", Icon: XIcon },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/quantum-resource-facilius-llc", Icon: LinkedInIcon },
