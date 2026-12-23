@@ -2124,6 +2124,7 @@
   /* bottom line: © on the left, "Designed by Brixle Solutions" at the right end */
   footer.site .legal{display:flex;justify-content:space-between}
   footer.site .legal .legal-credit{margin-left:auto;text-align:right}
+  footer.site .legal>a{padding:0}
   @media (max-width:760px){
     footer.site .legal{flex-direction:column;align-items:center}
     footer.site .legal .legal-credit{margin-left:0;text-align:center}
@@ -2607,3 +2608,11 @@
   .adm-photos.is-drop{outline:3px dashed var(--orange);outline-offset:-3px;background:rgba(var(--orange-rgb),.08)}
   .adm-toast p a{display:block;margin-top:5px;color:var(--orange-deep);text-decoration:underline}
   .adm-gal-note{max-width:86ch;margin:0 0 14px;line-height:1.55}
+  /* Privacy Policy */
+  .privacy{background:var(--white);color:var(--matte);padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
+  .privacy .wrap>div{max-width:760px}
+  .privacy .wrap>div+div{margin-top:34px}
+  .privacy h2{font-size:clamp(1.4rem,2.2vw,1.8rem);margin:0 0 10px}
+  .privacy p{margin:0 0 12px;color:var(--ink-soft);line-height:1.65}
+  .privacy p:last-child{margin-bottom:0}
+  .privacy a{color:var(--matte);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}

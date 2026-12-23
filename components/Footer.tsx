@@ -81,6 +81,7 @@ export default function Footer() {
         </Reveal>
         <div className="legal">
           <span>© Quantum Resource Facilius, LLC — Q-Resources</span>
+          <Link href="/privacy-policy/">Privacy Policy</Link>
           <span className="legal-credit">
             Designed by{" "}
             <a href="https://www.brixlesolutions.com/" target="_blank" rel="noopener">

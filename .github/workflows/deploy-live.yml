@@ -1,0 +1,97 @@
+name: Deploy to LIVE website
+
+# Puts the site on https://www.q-resources.com, in place of the old WordPress
+# website. Run by hand only, and only after the steps in GO-LIVE.md: back up
+# and move away the WordPress files first.
+#
+# Secrets used: LIVE_FTP_SERVER, LIVE_FTP_USERNAME, LIVE_FTP_PASSWORD (an FTP
+# account that opens in the live website's folder), LIVE_CONTACT_TO, and the
+# same DB_* as staging (one product list, one admin login).
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type LIVE to replace the public website"
+        type: string
+        required: true
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  # Nothing is uploaded unless every security check passes
+  # (dependencies, secrets, malware scan, PHP syntax, CodeQL): see security.yml.
+  security:
+    uses: ./.github/workflows/security.yml
+    if: inputs.confirm == 'LIVE' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      security-events: write
+
+  deploy:
+    needs: security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the live website
+        run: npm run build:live
+
+      - name: Check this is the live build
+        run: |
+          if grep -q 'name="robots" content="noindex' out/index.html; then echo "::error::Hidden from search engines"; exit 1; fi
+          if grep -qi 'X-Robots-Tag\|staging' out/.htaccess; then echo "::error::Staging rules in .htaccess"; exit 1; fi
+          test -f out/api/sitemap.php
+
+      # CMS: the MySQL settings come from GitHub secrets (never from the repo).
+      # Without them the site still works, showing the built-in product list.
+      - name: Write CMS database settings
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          CONTACT_TO: ${{ secrets.LIVE_CONTACT_TO }}
+        run: |
+          if [ -z "$DB_NAME" ]; then
+            echo "::warning::DB_NAME secret not set: the CMS stays off and the site shows the built-in products."
+            exit 0
+          fi
+          if [ -z "$CONTACT_TO" ]; then
+            echo "::warning::LIVE_CONTACT_TO secret not set: contact form requests are saved in the admin but not emailed."
+          fi
+          node -e '
+            const q = (v) => "\x27" + String(v).replace(/\\/g, "\\\\").replace(/\x27/g, "\\\x27") + "\x27";
+            const e = process.env;
+            const dsn = "mysql:host=" + (e.DB_HOST || "localhost") + ";dbname=" + e.DB_NAME + ";charset=utf8mb4";
+            require("fs").writeFileSync("out/api/config.php",
+              "<?php\nreturn [\n  \x27dsn\x27 => " + q(dsn) + ",\n  \x27user\x27 => " + q(e.DB_USER) + ",\n  \x27pass\x27 => " + q(e.DB_PASS) + ",\n  \x27contact_to\x27 => " + q(e.CONTACT_TO || "") + ",\n  \x27contact_from\x27 => \x27noreply@q-resources.com\x27,\n];\n");
+          '
+          php -l out/api/config.php
+
+      - name: Deploy to the live website
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.LIVE_FTP_SERVER }}
+          username: ${{ secrets.LIVE_FTP_USERNAME }}
+          password: ${{ secrets.LIVE_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./out/
+          server-dir: ./
+          dry-run: false
+          dangerous-clean-slate: false

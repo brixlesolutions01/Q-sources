@@ -18,6 +18,8 @@ This is the **staging** website, not the live one. It must never be indexed by s
 
 ## No indexing
 
+These rules are for staging, which is every normal build. Only `npm run build:live` (the "Deploy to LIVE website" workflow, run by hand) makes the public version: `scripts/make-live.mjs` changes `out/` only, never the files in `public/`. Steps: `GO-LIVE.md`.
+
 - Keep the noindex/nofollow robots metadata (robots, googlebot, bingbot, etc.) in `app/layout.tsx`; every page inherits it.
 - Keep `public/.htaccess`, which sends the `X-Robots-Tag: noindex, nofollow` header on every response.
 - Never add a sitemap, and never remove or weaken these tags.
