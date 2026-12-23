@@ -12,7 +12,7 @@ RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
 </IfModule>
 
 Require all denied
-<FilesMatch "(?i)^[a-f0-9]+\.(jpe?g|png|webp|gif|mp4|webm)$">
+<FilesMatch "(?i)^[a-z0-9-]+\.(jpe?g|png|webp|gif|mp4|webm)$">
     Require all granted
 </FilesMatch>
 

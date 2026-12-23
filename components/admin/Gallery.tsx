@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { api, type GalleryInput, type GalleryItem } from "./api";
 import { useConfirm } from "./Dialog";
+import { titleFromFile } from "./photo";
 import { defaultVideoPoster } from "@/lib/img";
 
 /* ============ Admin: gallery photos and videos ============
@@ -36,14 +37,6 @@ const inputOf = (g: GalleryItem): GalleryInput => ({
 });
 
 type Filter = "all" | "image" | "video" | "hidden";
-
-/* A camera's or phone's own file name ("IMG_2041", "WhatsApp Image 2026...")
-   says nothing about the equipment, so it is not used as the title. */
-const CAMERA_NAME = /^((img|dsc|dscn|dscf|pxl|mvimg|image|photo|picture|screenshot|signal|fb img|whatsapp image|p)\b|[a-z]{0,4} ?\d+$|[\d ().]+$|[\da-f ]{16,}$)/i;
-const titleFromFile = (name: string) => {
-  const t = name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
-  return CAMERA_NAME.test(t) ? "" : t;
-};
 
 /* Where a shown item appears on the gallery page. */
 const placeOf = (g: GalleryItem) => (g.kind === "video" ? "Videos" : "Previously handled");
@@ -360,7 +353,7 @@ function GalleryEditor({
     setFormError("");
     setBusy(what === "video" ? "Uploading the video…" : "Uploading the picture…");
     try {
-      const { url } = await api.upload(file, what === "video" ? "video" : "photo");
+      const { url } = await api.upload(file, what === "video" ? "video" : "photo", f.title);
       if (what === "poster") set("poster", url);
       else set("src", url);
     } catch (e) {

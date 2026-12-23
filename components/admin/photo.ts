@@ -36,3 +36,11 @@ export async function readyPhoto(file: File): Promise<File> {
     pic.close();
   }
 }
+
+/* A camera's or phone's own file name ("IMG_2041", "WhatsApp Image 2026...")
+   says nothing about the equipment, so it is not used as the title. */
+const CAMERA_NAME = /^((img|dsc|dscn|dscf|pxl|mvimg|image|photo|picture|screenshot|signal|fb img|whatsapp image|p)\b|[a-z]{0,4} ?\d+$|[\d ().]+$|[\da-f ]{16,}$)/i;
+export const titleFromFile = (name: string) => {
+  const t = name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+  return CAMERA_NAME.test(t) ? "" : t;
+};

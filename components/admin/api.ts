@@ -1,7 +1,7 @@
 /* Calls to the CMS admin API (public/api/admin/*.php). */
 
 import { API_BASE } from "../CatalogContext";
-import { readyPhoto } from "./photo";
+import { readyPhoto, titleFromFile } from "./photo";
 
 export type Seo = {
   enabled: boolean;
@@ -102,9 +102,11 @@ export const api = {
   update: (id: number, p: ProductInput) => call<{ product: AdminProduct }>(`products.php?id=${id}`, { method: "PUT", body: JSON.stringify(p) }),
   remove: (id: number) => call(`products.php?id=${id}`, { method: "DELETE" }),
   order: (ids: number[]) => call("products.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
-  upload: async (file: File, media: "photo" | "video" = "photo") => {
+  /* name: the product or title the file is named after */
+  upload: async (file: File, media: "photo" | "video" = "photo", name = "") => {
     const fd = new FormData();
     fd.append("file", media === "photo" ? await readyPhoto(file) : file);
+    fd.append("name", name.trim() || titleFromFile(file.name));
     return call<{ url: string }>(media === "video" ? "upload.php?media=video" : "upload.php", { method: "POST", body: fd });
   },
   gallery: {

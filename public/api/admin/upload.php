@@ -59,7 +59,7 @@ RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
 </IfModule>
 
 Require all denied
-<FilesMatch "(?i)^[a-f0-9]+\.(jpe?g|png|webp|gif|mp4|webm)$">
+<FilesMatch "(?i)^[a-z0-9-]+\.(jpe?g|png|webp|gif|mp4|webm)$">
     Require all granted
 </FilesMatch>
 
@@ -73,7 +73,11 @@ HTACCESS
   );
 }
 
-$name = bin2hex(random_bytes(10)) . '.' . $ext;
+/* named after the product or the title ("name" in the form), plus a few random
+   characters so two photos never get the same name */
+$words = trim(substr(slugify(cut((string) ($_POST['name'] ?? ''), 0, 200)), 0, 60), '-');
+if ($words === '' || $words === 'item') $words = $video ? 'oilfield-equipment-video' : 'oilfield-equipment';
+$name = $words . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
 $dest = $dir . '/' . $name;
 
 $saved = false;

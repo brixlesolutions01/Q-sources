@@ -104,7 +104,17 @@ function list_of($v): array {
    Match the exact source, including any crop parameters, before rendering. */
 /* plain syntax: the host runs an older PHP (no arrow functions, no ??=) */
 function product_image(string $url): string {
-  if ($url === '' || strpos($url, '/assets/images/') === 0) return $url;
+  if ($url === '') return $url;
+  if (strpos($url, '/assets/images/') === 0) {
+    /* the catalog photos were renamed after their products: a saved old name gives the new one */
+    static $names = null;
+    if ($names === null) {
+      $names = json_decode((string) @file_get_contents(__DIR__ . '/image-names.json'), true);
+      if (!is_array($names)) $names = [];
+    }
+    $old = basename($url);
+    return isset($names[$old]) ? dirname($url) . '/' . $names[$old] : $url;
+  }
   static $images = null;
   if ($images === null) {
     $images = json_decode((string) @file_get_contents(__DIR__ . '/image-map.json'), true);
@@ -410,8 +420,8 @@ function gallery_setup(): void {
   $done = true;
 }
 
-const UPLOAD_IMAGE_RE = '#^/uploads/\d{4}/\d{2}/[a-f0-9]+\.(jpe?g|png|webp|gif)$#i';
-const UPLOAD_VIDEO_RE = '#^/uploads/\d{4}/\d{2}/[a-f0-9]+\.(mp4|webm)$#i';
+const UPLOAD_IMAGE_RE = '#^/uploads/\d{4}/\d{2}/[a-z0-9-]+\.(jpe?g|png|webp|gif)$#i';
+const UPLOAD_VIDEO_RE = '#^/uploads/\d{4}/\d{2}/[a-z0-9-]+\.(mp4|webm)$#i';
 
 /* The 11-character id of a YouTube link (watch, youtu.be, shorts, embed), or ''. */
 function youtube_id(string $url): string {

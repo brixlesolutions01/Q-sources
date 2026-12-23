@@ -573,7 +573,7 @@ function Editor({
     setUploading((n) => n + list.length);
     for (const file of list) {
       try {
-        const r = await api.upload(file);
+        const r = await api.upload(file, "photo", f.title);
         setF((x) => ({ ...x, photos: [...x.photos, { url: r.url, alt: "" }] }));
       } catch (e) {
         setFormError(`${file.name}: ${(e as Error).message}`);
