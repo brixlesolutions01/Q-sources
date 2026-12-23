@@ -2483,7 +2483,7 @@
   .svp-head{margin-bottom:36px}
   .svp-head p{max-width:72ch;margin:14px 0 0;color:var(--ink-soft);font-size:1.06rem;line-height:1.7}
   /* pulled up over the hero; only the part below the hero gets the paper background */
-  .svp-over{position:relative;z-index:1;margin-top:calc(-1 * var(--svp-lap));padding-bottom:56px;background:linear-gradient(transparent var(--svp-lap),var(--paper) 0)}
+  .svp-over{position:relative;z-index:1;margin-top:calc(-1 * var(--svp-lap));padding-bottom:76px;background:linear-gradient(transparent var(--svp-lap),var(--paper) 0)}
   .svp-over-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   .svp-card{display:flex;flex-direction:column;padding:20px 28px 18px;background:var(--white);border-top:3px solid var(--orange);box-shadow:0 18px 40px -18px rgba(var(--matte-3-rgb),.45);color:var(--matte);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
   .svp-card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -18px rgba(var(--matte-3-rgb),.55)}
@@ -2567,6 +2567,7 @@
     .svp-split{grid-template-columns:1fr;gap:30px}
     .svp-split>picture,.svp-split>img{order:0;min-height:0;aspect-ratio:3/2}
     .svp{--svp-lap:56px;--svp-below:120px}
+    .svp-over{padding-bottom:var(--sec-y)}
     .svp-over-grid{grid-template-columns:1fr;gap:14px}
     .svp-card{padding:22px 22px 18px}
     .svp-card h3{font-size:1.4rem}
