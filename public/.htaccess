@@ -4,7 +4,8 @@
 </IfModule>
 
 # A wrong address shows the site's own "Page Not Found" page (app/not-found.tsx).
-# The server still answers 404, so search engines never keep the address.
+# The server still answers 404, so search engines never keep the address. This host
+# ignores the line below, so the last rule in this file does the same through 404.php.
 ErrorDocument 404 /404.html
 
 # Security: no folder listings, no hidden files (such as the deploy tool's
@@ -58,4 +59,12 @@ AddType font/woff2 .woff2
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^equipment/([^/]+)/?$ /equipment-view/index.html [L]
+
+    # Every other wrong page address shows the 404 page. The CMS API, uploads,
+    # SSL checks and missing files (pictures, scripts) keep the server's short answer.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/(api|uploads|_next|assets|fonts|\.well-known)/
+    RewriteCond %{REQUEST_URI} !\.(js|css|map|json|txt|xml|webp|png|jpe?g|gif|svg|ico|mp4|webm|woff2?)$ [NC]
+    RewriteRule ^ /404.php [L]
 </IfModule>
