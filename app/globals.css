@@ -2121,12 +2121,12 @@
   @media (max-width:760px){
     .sec-head h2,.spotlight .sec-head h2,.deal-head h2,.why-head h2,.contact-left h2,.faq-side h2,.ab-founder-body h2,.tl-title,.ab-split-text h2,.svc-cta h2,.ae-head h1,.page-head h1{line-height:1.18}
   }
-  /* bottom line: © on the left, "Designed by Brixle Solutions" at the right end */
-  footer.site .legal{display:flex;justify-content:space-between}
+  /* bottom line: © on the left, Privacy Policy in the centre, "Designed by Brixle Solutions" at the right end */
+  footer.site .legal{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
   footer.site .legal .legal-credit{margin-left:auto;text-align:right}
-  footer.site .legal-privacy{margin:12px 0 0;text-align:center;font-size:.84rem}
+  footer.site .legal .legal-privacy{padding:0}
   @media (max-width:760px){
-    footer.site .legal{flex-direction:column;align-items:center}
+    footer.site .legal{display:flex;flex-direction:column;align-items:center}
     footer.site .legal .legal-credit{margin-left:0;text-align:center}
   }
   /* Our Story scrolls with the page: same space above and below as every section;
