@@ -2467,3 +2467,94 @@
   }
   /* the top strip takes two lines here, so the header is taller */
   @media (min-width:761px) and (max-width:831px){.svp-hero{--svp-top:121px}}
+  /* 404 page: the 0 is a wireline reel that lowers a tool down the well (components/LostPage.tsx).
+     Everything rests in its end position; the animations only play the way there. */
+  .nf-hero{--nf-top:116px;display:flex;align-items:center;min-height:calc(100svh - var(--nf-top));overflow:hidden;background:var(--matte-3);color:var(--white)}
+  .nf-grid{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-top:32px;padding-bottom:32px}
+  /* the words and the picture start and end on the same lines: the words set the height */
+  .nf-copy{position:relative;z-index:1;display:flex;flex-direction:column;min-height:min(58svh,600px)}
+  .nf-tag{margin:clamp(12px,2.2svh,20px) 0 0;color:var(--orange);font-weight:800;font-size:1.05rem}
+  .nf-hero h1{margin:-.06em 0 0;font-size:clamp(2.6rem,min(5.4vw,11svh),5.6rem);line-height:1.06;text-wrap:balance}
+  .nf-text{max-width:46ch;margin:clamp(8px,1.4svh,14px) 0 0;font-size:clamp(1.05rem,1.3vw,1.25rem);line-height:1.7;color:var(--grey-100)}
+  .nf-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3.4svh,32px)}
+  .nf-ctas button{min-width:158px}
+  .nf-ctas [aria-disabled="true"]{cursor:default}
+  /* what came up; the empty box is as tall as a unit, so nothing moves when one appears */
+  .nf-out{margin-top:auto;padding-top:clamp(14px,2.6svh,24px)}
+  .nf-out p{margin:0 0 8px;color:var(--grey-250);font-size:1rem}
+  .nf-catch{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:16px;align-items:center;max-width:480px;min-height:96px;padding-right:18px;background:var(--matte-2);border:1px solid var(--grey-800);color:var(--white);text-decoration:none;animation:nf-land .5s cubic-bezier(.2,.8,.3,1.2) backwards;transition:border-color .18s ease}
+  .nf-catch.is-empty{padding-right:0;background:none;border:2px dashed var(--grey-700);animation:none}
+  .nf-none{text-align:center;font-family:var(--font-d);font-size:2.4rem;line-height:1;color:var(--grey-600)}
+  a.nf-catch:hover{border-color:var(--orange)}
+  .nf-catch img{display:block;width:112px;height:84px;object-fit:cover}
+  .nf-catch>span{padding:8px 0}
+  .nf-catch b{display:block;font-size:1rem;line-height:1.35}
+  .nf-catch small{display:block;margin-top:4px;color:var(--grey-500);font-size:.86rem}
+  .nf-catch .arrow-ico{color:var(--orange)}
+  .nf-ctas .btn-o,.nf-line{min-height:52px;padding:0 28px;font-size:1rem}
+  .nf-line{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(var(--white-rgb),.55);color:var(--white);font-weight:800;text-decoration:none;transition:border-color .18s ease,color .18s ease}
+  .nf-line:hover{border-color:var(--orange);color:var(--orange)}
+  .nf-scene{display:block;justify-self:center;width:100%;height:0;min-height:100%;overflow:visible}
+  .nf-dusk-in{stop-color:var(--orange);stop-opacity:.5}
+  .nf-dusk-out{stop-color:var(--orange);stop-opacity:0}
+  .nf-hill-far{fill:var(--grey-900)}
+  .nf-hill{fill:var(--matte)}
+  .nf-star{fill:var(--grey-300);animation:nf-twinkle 4s ease-in-out infinite}
+  .nf-star:nth-of-type(odd){animation-delay:-2s}
+  .nf-pump path{fill:none;stroke:var(--grey-600);stroke-width:5;stroke-linecap:round}
+  .nf-pump .nf-pump-rod{stroke-width:2;animation:nf-rod 3.2s ease-in-out infinite alternate}
+  .nf-pump .nf-pump-fill{fill:var(--grey-600)}
+  .nf-pump-beam{transform-origin:-80px 262px;animation:nf-nod 3.2s ease-in-out infinite alternate}
+  .nf-fossil path{fill:none;stroke:var(--grey-600);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+  .nf-load{fill:none;stroke:var(--orange);stroke-width:2.5}
+  .nf-l1{fill:var(--grey-800)}
+  .nf-l2{fill:var(--grey-850)}
+  .nf-l3{fill:var(--matte-2)}
+  .nf-l4{fill:var(--matte)}
+  .nf-surface{fill:none;stroke:var(--orange);stroke-width:4}
+  .nf-bore{fill:var(--matte-3)}
+  .nf-casing{fill:none;stroke:var(--grey-600);stroke-width:4}
+  .nf-head{fill:var(--grey-500);stroke:var(--matte-3);stroke-width:2}
+  .nf-depth path{stroke:var(--grey-600);stroke-width:2}
+  .nf-depth text{fill:var(--grey-500);font:700 15px var(--font-b)}
+  .nf-depth.is-end path{stroke:var(--orange)}
+  .nf-depth.is-end text{fill:var(--orange);font-size:20px;font-weight:800}
+  .nf-page path{fill:none;stroke:var(--grey-400);stroke-width:2;stroke-dasharray:4 3}
+  .nf-page text{fill:var(--grey-400);font:800 20px var(--font-b)}
+  .nf-4{fill:var(--white);font-family:var(--font-d);font-size:262px}
+  .nf-flange{fill:var(--matte);stroke:var(--orange);stroke-width:16}
+  .nf-wound{fill:none;stroke:var(--grey-500);stroke-width:5}
+  .nf-spoke{stroke:var(--orange);stroke-width:8}
+  .nf-hub{fill:var(--orange)}
+  .nf-pin{fill:var(--matte-3)}
+  .nf-cable{stroke:var(--grey-250);stroke-width:3}
+  .nf-tool{fill:var(--orange)}
+  .nf-band{stroke:var(--matte-3);stroke-width:3}
+  .nf-reel{transform-origin:260px 150px;transition:transform 1.5s cubic-bezier(.4,0,.3,1);animation:nf-spin 3.2s cubic-bezier(.3,0,.25,1) .3s backwards}
+  .nf-line-run{transition:transform 1.5s cubic-bezier(.4,0,.3,1);animation:nf-lower 3.2s cubic-bezier(.3,0,.25,1) .3s backwards}
+  /* fishing: down in 1.5s, up in 1.9s (the same times are in LostPage.tsx) */
+  .nf-scene.is-up .nf-reel{transform:rotate(-900deg);transition-duration:1.9s}
+  .nf-scene.is-up .nf-line-run{transform:translateY(-300px);transition-duration:1.9s}
+  .nf-page,.nf-depth.is-end{animation:nf-show .6s ease 3.2s backwards}
+  @keyframes nf-spin{from{transform:rotate(-900deg)}}
+  @keyframes nf-nod{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+  @keyframes nf-rod{from{transform:translateY(6px)}to{transform:translateY(-6px)}}
+  @keyframes nf-twinkle{50%{opacity:.25}}
+  @keyframes nf-land{from{opacity:0;transform:translateY(16px)}}
+  @keyframes nf-lower{from{transform:translateY(-300px)}}
+  @keyframes nf-show{from{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.nf-hero *{animation:none;transition:none}}
+  /* phones and tablets: the scene on top, the words below it */
+  @media (max-width:900px){
+    .nf-hero{--nf-top:114px}
+    .nf-grid{grid-template-columns:1fr;gap:0;padding-top:0;padding-bottom:0}
+    .nf-wide{mask:none}
+    .nf-out{scroll-margin:24px}
+    .nf-scene{order:-1;height:auto;min-height:0;max-height:54svh;margin:40px 0 32px}
+    .nf-copy{min-height:0;margin:0 calc(50% - 50vw);padding:40px calc(50vw - 50%);background:var(--matte)}
+  }
+  @media (max-width:760px){
+    .nf-hero h1{letter-spacing:.03em;line-height:1.14}
+    .nf-ctas>*{flex:1 1 0;padding:0 10px;white-space:nowrap}
+    .nf-ctas button{min-width:0}
+  }

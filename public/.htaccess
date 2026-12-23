@@ -3,6 +3,10 @@
     Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate"
 </IfModule>
 
+# A wrong address shows the site's own "Page Not Found" page (app/not-found.tsx).
+# The server still answers 404, so search engines never keep the address.
+ErrorDocument 404 /404.html
+
 # Security: no folder listings, no hidden files (such as the deploy tool's
 # .ftp-deploy-sync-state.json) and safe browser headers on every response.
 Options -Indexes
