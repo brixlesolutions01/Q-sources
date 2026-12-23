@@ -2558,3 +2558,23 @@
     .nf-ctas>*{flex:1 1 0;padding:0 10px;white-space:nowrap}
     .nf-ctas button{min-width:0}
   }
+  /* inner pages: the breadcrumb sits the same distance below the header everywhere (--crumb-y),
+     and the dark title bands keep that same space at the bottom */
+  :root{--crumb-y:40px}
+  @media (max-width:1020px){:root{--crumb-y:32px}}
+  @media (max-width:560px){:root{--crumb-y:28px}}
+  .crumbs{line-height:1.6}
+  section.block.list-page,section.block.pd{padding-top:var(--crumb-y)}
+  .page-head+section.block.list-page{padding-top:var(--sec-y)}
+  .page-head,.ab-hero-inner,.ct-hero-inner,.gl-hero-in{padding-top:var(--crumb-y);padding-bottom:var(--crumb-y)}
+  .ab-hero-text,.gl-hero-text{align-self:start}
+  .ab-hero-text>p:last-child{margin-bottom:0}
+  /* Services: the breadcrumb at the top, the rest centred in the space left */
+  .svp-hero{align-items:stretch}
+  .svp-hero .wrap{display:flex;flex-direction:column;padding-top:var(--crumb-y);padding-bottom:calc(var(--crumb-y) + var(--svp-lap))}
+  .svp-hero .crumbs,.svp-hero-ctas{margin-bottom:auto}
+  @media (max-width:1020px){.tl-stick,.tl-reveal .tl-stick{padding:var(--sec-y) 0}}
+  @media (max-width:1020px){.svp-tl>li:last-child ul li:last-child{padding-bottom:0}}
+  @media (min-width:1021px){.svp-tl ul li:last-child{padding-bottom:0}}
+  /* short laptop screens: less space above the cards, so they still show on the first screen */
+  @media (min-width:761px){.svp-hero .wrap{padding-bottom:calc(clamp(18px,3svh,var(--crumb-y)) + var(--svp-lap))}}
