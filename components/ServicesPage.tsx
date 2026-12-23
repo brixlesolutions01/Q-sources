@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
+import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
 import { Arrow, IntentLink, Reveal } from "./ui";
 
@@ -30,26 +31,67 @@ const OVERVIEW = [
   },
 ];
 
-const SELL_POINTS = [
-  "Equipment marketing and listings",
-  "Identification of potential buyers",
-  "Multi-platform equipment promotion",
-  "Price negotiation assistance",
-  "Equipment sales facilitation",
-  "Seller representation",
-  "Protection of client interests and confidentiality",
+/* How each service runs, in order. Together the steps cover everything the
+   old checklists named (listing, promotion, buyers, negotiation, sale,
+   representation, network, procurement, confidentiality). */
+/* line icons for the three service cards (24×24, stroke = currentColor) */
+const CARD_ICONS: Record<string, ReactNode> = {
+  /* price tag */
+  sell: (
+    <>
+      <path d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8 8a1 1 0 0 1 0 1.4l-8.2 8.2a1 1 0 0 1-1.4 0l-8-8a1 1 0 0 1-.3-.7z" />
+      <circle cx="7.8" cy="7.8" r="1.6" />
+    </>
+  ),
+  /* magnifier */
+  find: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.4 15.4L21 21" />
+    </>
+  ),
+  /* clipboard with a tick */
+  "project-management": (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="1.5" />
+      <path d="M9 4V2.8h6V4" />
+      <path d="M9 13l2.2 2.2L15.5 11" />
+    </>
+  ),
+};
+
+const SELL_STEPS = [
+  { title: "Share your equipment details", text: "Send us the specifications, condition and photos. Your details stay confidential." },
+  { title: "We market it", text: "Your equipment is listed and promoted across multiple platforms." },
+  { title: "We find buyers", text: "We identify potential buyers and represent you as the seller." },
+  { title: "Negotiate and sell", text: "We assist with the price negotiation and help the sale go through." },
 ];
 
-const FIND_POINTS = [
-  "Equipment requirement identification",
-  "Used equipment sourcing",
-  "Supplier and seller identification",
-  "Industry network utilization",
-  "Equipment procurement assistance",
-  "Buyer representation",
-  "Protection of client interests and confidentiality",
+const FIND_STEPS = [
+  { title: "Tell us what you need", text: "The equipment type, preferred specifications and any other requirements." },
+  { title: "We search our network", text: "Beyond our listings: suppliers and sellers across our industry network." },
+  { title: "We represent you", text: "We act for you as the buyer, with your interests and details protected." },
+  { title: "Procurement", text: "We assist with procuring the equipment you choose." },
 ];
 
+/* Facts already stated on the About page and in the home page FAQ: keep them in step. */
+const PROOF = [
+  { n: "40+", label: "years of oilfield equipment sales" },
+  { n: "15+", label: "years of project management" },
+  { n: "40+", label: "years of manufacturing management" },
+  { n: "ISO", label: "Certified auditor: ISO 9001, 14001 and 45001 (2015)" },
+];
+
+const NAV = [
+  { id: "sell", label: "Sell" },
+  { id: "find", label: "Find" },
+  { id: "equipment-we-source", label: "What We Source" },
+  { id: "project-management", label: "Project Management" },
+  { id: "why-q", label: "Why Q" },
+  { id: "services-faq", label: "FAQ" },
+];
+
+/* project management, in the order a project runs */
 const PM_GROUPS = [
   { title: "Representation", points: ["Buyer representation", "Seller representation"] },
   {
@@ -59,29 +101,6 @@ const PM_GROUPS = [
   {
     title: "Procurement & Progress",
     points: ["Procurement assistance", "Project progress reporting", "Delivery coordination where applicable"],
-  },
-];
-
-const WHY = [
-  {
-    title: "Specialized Equipment Expertise",
-    text: "Focused expertise in slickline, E-Line, and other used oilfield equipment categories.",
-  },
-  {
-    title: "Established Industry Network",
-    text: "Industry relationships that support equipment sourcing and connections between buyers and sellers.",
-  },
-  {
-    title: "Buyer & Seller Representation",
-    text: "Professional assistance throughout equipment sourcing, sales, and equipment-related transactions.",
-  },
-  {
-    title: "Industry Experience",
-    text: "Relevant experience in oilfield equipment sales, project management, and supplier coordination.",
-  },
-  {
-    title: "Integrity & Confidentiality",
-    text: "A professional approach focused on protecting client interests and facilitating fair transactions.",
   },
 ];
 
@@ -132,18 +151,23 @@ const FAQS: FaqEntry[] = [
   },
 ];
 
-function Points({ items, label }: { items: string[]; label: string }) {
+/* numbered steps, joined by a line (down the column; the project management
+   timeline runs the same steps across the page) */
+function Steps({ items, label }: { items: { title: string; text: string }[]; label: string }) {
   return (
-    <ul className="svp-points" aria-label={label}>
-      {items.map((p) => (
-        <li key={p}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          {p}
+    <ol className="svp-steps" aria-label={label}>
+      {items.map((s, i) => (
+        <li key={s.title}>
+          <span className="svp-step-n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 
@@ -180,31 +204,46 @@ export default function ServicesPage() {
             Q-Resources helps businesses buy, sell, and source used oilfield equipment, with specialized expertise in slickline and electric line
             (E-Line) equipment, alongside project management and buyer representation services.
           </p>
-          <a className="btn-o" href="#our-services">
-            Explore Our Services
-          </a>
+          <div className="svp-hero-ctas">
+            <a className="btn-o" href="#sell">
+              Sell Equipment
+            </a>
+            <a className="svp-btn-line" href="#find">
+              Find Equipment
+            </a>
+          </div>
         </div>
       </section>
 
-      <section className="block svp-over" id="our-services">
+      {/* the three services overlap the bottom of the hero, so they show on the first screen */}
+      <section className="svp-over" id="our-services" aria-labelledby="svp-over-title">
         <div className="wrap">
-          <Reveal className="svp-head">
-            <h2>Our Services</h2>
-            <p>Three ways we work with equipment owners and buyers. Choose the one you need.</p>
-          </Reveal>
-          <Reveal className="svp-over-grid">
-            {OVERVIEW.map((s) => (
-              <article key={s.id}>
+          <h2 className="sr-only" id="svp-over-title">
+            Our Services
+          </h2>
+          <div className="svp-over-grid">
+            {OVERVIEW.map((s, i) => (
+              <a key={s.id} className="svp-card" href={`#${s.id}`}>
+                <span className="svp-card-top" aria-hidden="true">
+                  <span className="svp-card-ic">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      {CARD_ICONS[s.id]}
+                    </svg>
+                  </span>
+                  <span className="svp-card-n">0{i + 1}</span>
+                </span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
-                <a href={`#${s.id}`}>
+                <span className="svp-card-go">
                   {s.link} <Arrow />
-                </a>
-              </article>
+                </span>
+              </a>
             ))}
-          </Reveal>
+          </div>
         </div>
       </section>
+
+      <ServicesNav items={NAV} />
 
       <section className="block svp-sell" id="sell">
         <div className="wrap svp-split">
@@ -227,7 +266,7 @@ export default function ServicesPage() {
               Our brokerage services support equipment owners throughout the selling process. We focus on used slickline and E-Line equipment,
               alongside other relevant equipment categories.
             </p>
-            <Points items={SELL_POINTS} label="What our selling service includes" />
+            <Steps items={SELL_STEPS} label="How selling works" />
             <div className="svp-actions">
               <IntentLink className="btn-o" intent="Sell equipment">
                 List Your Equipment
@@ -259,7 +298,7 @@ export default function ServicesPage() {
               Whether you are looking for a slickline unit, an E-Line truck, or other specialized oilfield equipment, our team can assist in
               identifying suitable opportunities.
             </p>
-            <Points items={FIND_POINTS} label="What our sourcing service includes" />
+            <Steps items={FIND_STEPS} label="How sourcing works" />
             <p className="svp-note">Not listed on our website? You can still request it.</p>
             <div className="svp-actions">
               <IntentLink className="btn-o" intent="Buy equipment">
@@ -355,14 +394,21 @@ export default function ServicesPage() {
               </div>
             </div>
           </div>
-          <div className="svp-pm-groups">
-            {PM_GROUPS.map((g) => (
-              <div key={g.title}>
+          <ol className="svp-tl" aria-label="What project management covers">
+            {PM_GROUPS.map((g, i) => (
+              <li key={g.title}>
+                <span className="svp-step-n" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <h3>{g.title}</h3>
-                <Points items={g.points} label={g.title} />
-              </div>
+                <ul>
+                  {g.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -371,11 +417,11 @@ export default function ServicesPage() {
           <Reveal className="svp-head">
             <h2>Why Work With Q-Resources?</h2>
           </Reveal>
-          <Reveal className="svp-why-grid">
-            {WHY.map((w) => (
-              <div key={w.title}>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
+          <Reveal className="svp-proof">
+            {PROOF.map((p) => (
+              <div key={p.label}>
+                <b>{p.n}</b>
+                <span>{p.label}</span>
               </div>
             ))}
           </Reveal>
