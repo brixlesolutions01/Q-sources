@@ -232,6 +232,14 @@ function Wall({ photos, onOpen, more, label }: { photos: Photo[]; onOpen: (items
   );
 }
 
+/* The hero's big photo beside two stacked ones, every photo whole: --big is the
+   width at which the big one is exactly as tall as the two others and the 10px
+   gap between them. */
+function mosaicOf([a, b, c]: Photo[]): CSSProperties {
+  const k = 1 / (1 / ar(b) + 1 / ar(c));
+  return { "--big": `calc((100% - ${(10 - 10 * k).toFixed(2)}px) * ${(ar(a) / (ar(a) + k)).toFixed(4)})` } as CSSProperties;
+}
+
 /* short names for the filter chips */
 const CHIP: Record<string, string> = {
   "e-line-cased-hole": "E-Line & Cased Hole",
@@ -340,7 +348,7 @@ export default function Gallery() {
             ) : null}
           </div>
           {hero.length === HERO ? (
-            <div className="gl-mosaic">
+            <div className="gl-mosaic" style={mosaicOf(hero)}>
               {hero.map((x, i) => (
                 <button key={x.id} type="button" onClick={() => setOpen({ items: focus, i: focus.indexOf(x), label: "Current inventory" })} aria-label={`View full screen: ${x.caption}`}>
                   <img
@@ -349,6 +357,9 @@ export default function Gallery() {
                     sizes={i ? "(max-width:760px) 50vw, 25vw" : "(max-width:760px) 100vw, 36vw"}
                     data-src={x.src}
                     onError={noCopies}
+                    width={x.w}
+                    height={x.h}
+                    style={{ aspectRatio: `${x.w} / ${x.h}` }}
                     alt={x.alt}
                     fetchPriority={i ? undefined : "high"}
                   />
@@ -391,7 +402,7 @@ export default function Gallery() {
         <section className="block gl-past" id="previously-handled" aria-labelledby="gl-past-title">
           <div className="wrap">
             <Reveal className="gl-head">
-              {handled ? <span className="gl-tally">{handled} units handled · not for sale</span> : null}
+              {handled ? <span className="gl-tally">{handled} {handled === 1 ? "unit" : "units"} handled · not for sale</span> : null}
               <h2 id="gl-past-title">Previously Handled Equipment</h2>
               <p>
                 Explore equipment previously handled by <span className="gl-nb">Q-Resources</span>, reflecting our experience across a range of oilfield equipment categories. It is

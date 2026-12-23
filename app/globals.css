@@ -2102,10 +2102,10 @@
   .gl-stats a{color:var(--grey-200);text-decoration:none;font-weight:600}
   .gl-stats a:hover{color:var(--white)}
   .gl-stats b{display:block;font-family:var(--font-d);font-weight:400;font-size:2.4rem;line-height:1;color:var(--orange)}
-  .gl-mosaic{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:clamp(300px,34vw,440px)}
+  .gl-mosaic{display:grid;grid-template-columns:var(--big) minmax(0,1fr);grid-template-rows:auto auto;gap:10px}
   .gl-mosaic button{position:relative;padding:0;border:0;overflow:hidden;background:var(--matte-2);cursor:zoom-in}
   .gl-mosaic button:first-child{grid-row:1/3}
-  .gl-mosaic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .gl-mosaic img{display:block;width:100%;height:auto;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
   .gl-mosaic button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
   @media (hover:hover) and (prefers-reduced-motion:no-preference){.gl-mosaic button:hover img{transform:scale(1.035)}}
   /* wide screens with a mouse: the caption (and the unit link) rises over the photo on hover */
@@ -2119,7 +2119,6 @@
   }
   @media (max-width:1020px){
     .gl-hero-in{grid-template-columns:1fr;gap:30px;padding-top:30px;padding-bottom:40px}
-    .gl-mosaic{height:clamp(240px,52vw,420px)}
   }
   .gl-videos{background:var(--white)}
   .gl-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
