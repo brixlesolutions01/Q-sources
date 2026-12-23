@@ -3,7 +3,7 @@ import AdminApp from "@/components/admin/AdminApp";
 
 export const metadata: Metadata = { title: "Login | Quantum Resource Facilius" };
 
-/* The log-in screen (the site's Login button opens it). After logging in
+/* The log-in screen (opened by its address, /login/; the website has no link to it). After logging in
    you are taken to the panel at /admin/. */
 export default function LoginPage() {
   return <AdminApp page="login" />;

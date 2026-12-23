@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
@@ -203,10 +203,9 @@ export function Header() {
           </div>
           {navLink("/gallery/", t("nav_gallery"))}
           {navLink("/about/", t("nav_about"))}
-          {navLink("/contact/", t("nav_contact"))}
-          <a className="cta" href={LOGIN_URL}>
-            {t("nav_login")}
-          </a>
+          <Link className="cta" href="/contact/" aria-current={here("/contact/") ? "page" : undefined}>
+            {t("nav_contact")}
+          </Link>
         </nav>
         <LangSwitcher />
         <button
@@ -288,10 +287,9 @@ export function Header() {
         ) : null}
         {navLink("/gallery/", t("nav_gallery"))}
         {navLink("/about/", t("nav_about"))}
-        {navLink("/contact/", t("nav_contact"))}
-        <a className="m-cta" href={LOGIN_URL}>
-          {t("nav_login")}
-        </a>
+        <Link className="m-cta" href="/contact/" aria-current={here("/contact/") ? "page" : undefined}>
+          {t("nav_contact")}
+        </Link>
       </div>
     </header>
   );

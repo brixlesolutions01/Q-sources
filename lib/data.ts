@@ -71,9 +71,6 @@ export const CONTACT_EMAIL = "quantumresource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
 /* where every call to action on the site leads: the request form on the Contact page */
 export const CONTACT_FORM_URL = "/contact/";
-/* the menu's Login opens the admin panel (CMS) */
-export const LOGIN_URL = "/login/";
-
 /* The Categories menu, in order. "All Equipment" and "Companies for Sale"
    have their own pages and are not in this list. */
 export const CATEGORIES: Category[] = [
