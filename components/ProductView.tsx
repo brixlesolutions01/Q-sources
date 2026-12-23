@@ -549,7 +549,16 @@ export default function ProductView({ p }: { p: Product }) {
         </div>
       </div>
       </div>
-      {viewer && n ? <PhotoViewer p={p} index={idx} onIndex={setIdx} onClose={() => setViewer(false)} /> : null}
+      {viewer && n ? (
+        <PhotoViewer
+          items={p.images.map((src, i) => ({ src, alt: altFor(p, i), caption: p.title }))}
+          label={p.title}
+          noTranslate
+          index={idx}
+          onIndex={setIdx}
+          onClose={() => setViewer(false)}
+        />
+      ) : null}
     </section>
   );
 }

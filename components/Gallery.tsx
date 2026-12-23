@@ -1,26 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { altFor, CATEGORIES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
-import { preload } from "@/lib/preload";
 import { API_BASE, useCatalog } from "./CatalogContext";
 import { SOCIAL } from "./icons";
-import { IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal, scrollToId } from "./ui";
+import PhotoViewer from "./PhotoViewer";
 import VideoFacade from "./VideoFacade";
 
 /* One photo or video added in Admin > Gallery. */
 type CmsItem = { id: number | string; kind: "image" | "video"; src: string; youtube?: string; poster?: string; title: string; caption?: string; alt?: string };
 
-type Photo = { id: string; src: string; w: number; h: number; caption: string; alt: string; text?: string; measure?: boolean; sold?: boolean; href?: string };
+/* cats: the unit's categories (for the filter); detail: a close-up, shown smaller */
+type Photo = { id: string; src: string; w: number; h: number; caption: string; alt: string; text?: string; measure?: boolean; sold?: boolean; href?: string; cats?: string[]; detail?: boolean };
 type Video = { id: string; title: string; text?: string; youtube?: string; src?: string; poster?: string };
 
 const YOUTUBE = SOCIAL.find((s) => s.label === "YouTube")!.href;
 
 /* From the official channel, checked 23 December 2026. Videos added in
-   Admin > Gallery take their place. */
+   Admin > Gallery take their place. The covers are the videos' own opening
+   frames: YouTube has no clearer still of these two. */
 const VIDEOS: Video[] = [
   {
     id: "v1",
@@ -41,8 +43,13 @@ const VIDEOS: Video[] = [
 /* at most this many photos of units in each section; photos added in
    Admin > Gallery come on top */
 const MAX = 40;
+/* photos shown before "Show all" (whole rows, so a little more is fine) */
+const FIRST = 9;
+/* photos of trucks in the hero, taken out of the "All" wall below it */
+const HERO = 3;
 const ofPrimary = (p: Product) => p.categories.includes("slickline") || p.categories.includes("e-line-cased-hole");
 const PAST_ONLY = new Set(PICKS.filter((k) => k.pastOnly).map((k) => k.src));
+const single = (products: Product[]) => products.filter((p) => !p.categories.includes(COMPANIES_KEY));
 
 /* The chosen photos of the current (or sold) units, then one photo of every
    other unit in the CMS, slickline and E-Line first, so a unit that is added,
@@ -50,9 +57,9 @@ const PAST_ONLY = new Set(PICKS.filter((k) => k.pastOnly).map((k) => k.src));
    a sold unit counts as past, never as current. */
 function photosOf(products: Product[], sold: boolean): Photo[] {
   /* a company for sale repeats photos of single units: those units decide */
-  const single = products.filter((p) => !p.categories.includes(COMPANIES_KEY));
-  const past = new Set([...PAST_ONLY, ...single.filter((p) => p.sold).flatMap((p) => p.images)]);
-  const units = single.filter((p) => p.sold === sold);
+  const units0 = single(products);
+  const past = new Set([...PAST_ONLY, ...units0.filter((p) => p.sold).flatMap((p) => p.images)]);
+  const units = units0.filter((p) => p.sold === sold);
   const out: Photo[] = [];
   const shown = new Set<string>();
   const allowed = (src: string) => !shown.has(src) && (sold || !past.has(src));
@@ -62,12 +69,12 @@ function photosOf(products: Product[], sold: boolean): Photo[] {
   };
   for (const { pastOnly: _, ...k } of PICKS) {
     const p = allowed(k.src) ? units.find((u) => u.images.includes(k.src)) : undefined;
-    if (p) add({ id: k.src, ...k, sold, href: sold ? undefined : productUrl(p.slug) });
+    if (p) add({ id: k.src, ...k, sold, cats: p.categories, href: sold ? undefined : productUrl(p.slug) });
   }
   const others = units.filter((u) => !u.images.some((src) => shown.has(src))).sort((x, y) => Number(ofPrimary(y)) - Number(ofPrimary(x)));
   for (const p of others) {
     const i = p.images.findIndex(allowed);
-    if (i >= 0) add({ id: p.slug, src: p.images[i], ...UNKNOWN, caption: p.title, alt: altFor(p, i), sold, href: sold ? undefined : productUrl(p.slug) });
+    if (i >= 0) add({ id: p.slug, src: p.images[i], ...UNKNOWN, caption: p.title, alt: altFor(p, i), sold, cats: p.categories, href: sold ? undefined : productUrl(p.slug) });
   }
   return out.slice(0, MAX);
 }
@@ -133,60 +140,120 @@ function rowsOf(photos: Photo[], target: number): Photo[][] {
   return out;
 }
 
+/* Trucks in tall rows of two or three photos, close-ups in lower rows of three
+   or four between them (a row's height is the page width divided by its
+   shapes' sum). Photos keep their order within each kind. */
+function mixRows(photos: Photo[]): Photo[][] {
+  const t = rowsOf(photos.filter((x) => !x.detail), 3);
+  const d = rowsOf(photos.filter((x) => x.detail), 4.6);
+  const out: Photo[][] = [];
+  for (let i = 0; i < Math.max(t.length, d.length); i++) {
+    if (t[i]) out.push(t[i]);
+    if (d[i]) out.push(d[i]);
+  }
+  return out;
+}
+
 /* Rows of whole photos: each one is as wide as its shape needs, so every row
-   fills the width and nothing is cropped. Phones get their own, narrower rows
-   (--pw: a photo's width in its phone row), so both sides end level there too.
-   lead: how many photos share the big first row. */
-function Wall({ photos, onOpen, lead = 0, target }: { photos: Photo[]; onOpen: (i: number) => void; lead?: number; target: number }) {
-  const rows = useMemo(() => [...(lead ? [photos.slice(0, lead)] : []), ...rowsOf(photos.slice(lead), target)], [photos, lead, target]);
+   fills the width and nothing is cropped. Phones get their own rows of about
+   two (--pw: a photo's width in its phone row), so both sides end level there
+   too. Only the first rows show until "Show all"; the viewer always gets every
+   photo, in the order shown. */
+function Wall({ photos, onOpen, more, label }: { photos: Photo[]; onOpen: (items: Photo[], i: number) => void; more: string; label: string }) {
+  const [all, setAll] = useState(false);
+  const rows = useMemo(() => mixRows(photos), [photos]);
+  const order = useMemo(() => rows.flat(), [rows]);
+  const shown = useMemo(() => {
+    if (all) return rows;
+    const out: Photo[][] = [];
+    let n = 0;
+    for (const r of rows) {
+      if (n >= FIRST) break;
+      out.push(r);
+      n += r.length;
+    }
+    return out;
+  }, [rows, all]);
+  const count = shown.reduce((s, r) => s + r.length, 0);
   const phone = useMemo(() => {
     const width = new Map<string, string>();
-    for (const row of [...photos.slice(0, lead).map((x) => [x]), ...rowsOf(photos.slice(lead), 2.3)]) {
+    for (const row of rowsOf(shown.flat(), 2.3)) {
       const sum = row.reduce((s, x) => s + ar(x), 0);
       for (const x of row) width.set(x.id, `calc((100% - ${(row.length - 1) * 10}px) * ${(ar(x) / sum).toFixed(4)} - 1px)`);
     }
     return width;
-  }, [photos, lead]);
+  }, [shown]);
   let i = -1;
   return (
-    <div className={`gl-wall${lead ? " has-lead" : ""}`} role="list">
-      {rows.map((row) => (
-        <div className="gl-row" role="presentation" key={row[0]?.id} style={{ maxWidth: Math.round(row.reduce((s, x) => s + ar(x), 0) * 520) }}>
-          {row.map((x) => {
-            const at = ++i;
-            return (
-              <figure key={x.id} role="listitem" style={{ flexGrow: ar(x), "--pw": phone.get(x.id) } as CSSProperties}>
-                <button type="button" onClick={() => onOpen(at)} aria-label={`View full screen: ${x.caption}`}>
-                  <img
-                    src={sized(x.src, 1000)}
-                    srcSet={srcSetFor(x.src)}
-                    sizes={at < lead ? "(max-width:760px) 100vw, 50vw" : "(max-width:760px) 50vw, 36vw"}
-                    data-src={x.src}
-                    onError={noCopies}
-                    width={x.w}
-                    height={x.h}
-                    style={{ aspectRatio: `${x.w} / ${x.h}` }}
-                    alt={x.alt}
-                    loading={at < lead ? "eager" : "lazy"}
-                  />
-                </button>
-                <figcaption>
-                  {x.caption}
-                  {x.sold ? <span className="gl-sold">Sold</span> : null}
-                </figcaption>
-              </figure>
-            );
-          })}
+    <>
+      <div className="gl-wall" role="list" aria-label={label}>
+        {shown.map((row) => (
+          <div className={`gl-row${row[0]?.detail ? " is-detail" : ""}`} role="presentation" key={row[0]?.id} style={{ maxWidth: Math.round(row.reduce((s, x) => s + ar(x), 0) * 520) }}>
+            {row.map((x) => {
+              const at = ++i;
+              return (
+                <figure key={x.id} role="listitem" style={{ flexGrow: ar(x), "--pw": phone.get(x.id) } as CSSProperties}>
+                  <button type="button" onClick={() => onOpen(order, at)} aria-label={`View full screen: ${x.caption}`}>
+                    <img
+                      src={sized(x.src, 1000)}
+                      srcSet={srcSetFor(x.src)}
+                      sizes={x.detail ? "(max-width:760px) 50vw, 25vw" : "(max-width:760px) 50vw, 50vw"}
+                      data-src={x.src}
+                      onError={noCopies}
+                      width={x.w}
+                      height={x.h}
+                      style={{ aspectRatio: `${x.w} / ${x.h}` }}
+                      alt={x.alt}
+                      loading={at < 4 ? "eager" : "lazy"}
+                    />
+                  </button>
+                  <figcaption>
+                    <span>{x.caption}</span>
+                    {x.href ? (
+                      <Link href={x.href} className="gl-unit">
+                        View this unit <Arrow />
+                      </Link>
+                    ) : null}
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {count < photos.length ? (
+        <div className="gl-more">
+          <button type="button" className="gl-btn-line" onClick={() => setAll(true)}>
+            {more.replace("{n}", String(photos.length))}
+          </button>
         </div>
-      ))}
-    </div>
+      ) : null}
+    </>
   );
 }
+
+/* short names for the filter chips */
+const CHIP: Record<string, string> = {
+  "e-line-cased-hole": "E-Line & Cased Hole",
+  slickline: "Slickline",
+  "support-equipment": "Support",
+  "swab-rigs": "Swab Rigs",
+  "downhole-tooling": "Downhole Tooling",
+  "coiled-tubing": "Coiled Tubing",
+  pce: "Pressure Control",
+};
+
+/* the category shown on a photo in the viewer: slickline or E-Line first */
+const categoryOf = (cats: string[]) => {
+  const key = ["slickline", "e-line-cased-hole"].find((k) => cats.includes(k)) ?? cats.find((k) => CHIP[k]);
+  return key ? (CHIP[key] ?? CATEGORIES.find((c) => c.key === key)?.label) : undefined;
+};
 
 export default function Gallery() {
   const { products } = useCatalog();
   const [cms, setCms] = useState<CmsItem[]>([]);
-  const [open, setOpen] = useState<{ set: "focus" | "past"; i: number } | null>(null);
+  const [open, setOpen] = useState<{ items: Photo[]; i: number; label: string } | null>(null);
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     let live = true;
@@ -202,8 +269,7 @@ export default function Gallery() {
   }, []);
 
   const focus = useShapes(useMemo(() => photosOf(products, false), [products]));
-  /* sold units, then the photos added in the admin. Those carry no "Sold" mark:
-     only a unit marked sold in the CMS does. */
+  /* sold units, then the photos added in the admin */
   const past = useShapes(useMemo<Photo[]>(
     () => [
       ...photosOf(products, true),
@@ -217,14 +283,38 @@ export default function Gallery() {
     const own = cms.filter((g) => g.kind === "video").map((g) => ({ id: `cms-${g.id}`, title: g.title || "Equipment video", text: g.caption, youtube: g.youtube, src: g.src, poster: g.poster }));
     return own.length ? own : VIDEOS;
   }, [cms]);
+  const units = useMemo(() => single(products), [products]);
+  const inStock = units.filter((p) => !p.sold).length;
+  const handled = units.filter((p) => p.sold).length;
 
-  const photos = open ? (open.set === "focus" ? focus : past) : [];
+  /* the hero shows the first truck photos; "All" below starts after them */
+  const hero = useMemo(() => focus.filter((x) => !x.detail).slice(0, HERO), [focus]);
+  const chips = useMemo(() => {
+    const out = CATEGORIES.map((c) => ({ key: c.key, label: CHIP[c.key] ?? c.label, n: focus.filter((x) => x.cats?.includes(c.key)).length })).filter((c) => c.n > 0);
+    const det = focus.filter((x) => x.detail).length;
+    return [{ key: "all", label: "All", n: focus.length - hero.length }, ...out, ...(det ? [{ key: "detail", label: "Close-ups", n: det }] : [])];
+  }, [focus, hero]);
+  const shown = useMemo(() => {
+    if (filter === "all") return focus.filter((x) => !hero.includes(x));
+    if (filter === "detail") return focus.filter((x) => x.detail);
+    return focus.filter((x) => x.cats?.includes(filter));
+  }, [focus, hero, filter]);
+  /* a filter that no longer has photos (the catalog changed) goes back to All */
+  useEffect(() => {
+    if (filter !== "all" && !chips.some((c) => c.key === filter)) setFilter("all");
+  }, [chips, filter]);
+
+  const stats = [
+    { id: "equipment-in-focus", n: inStock, label: inStock === 1 ? "unit in stock" : "units in stock" },
+    { id: "previously-handled", n: handled, label: "previously handled" },
+    { id: "equipment-videos", n: videos.length, label: videos.length === 1 ? "video" : "videos" },
+  ].filter((s) => s.n > 0);
 
   return (
     <>
-      <section className="block gl-focus">
-        <div className="wrap">
-          <header className="ae-head">
+      <section className="gl-hero">
+        <div className="wrap gl-hero-in">
+          <div className="gl-hero-text">
             <nav className="crumbs" aria-label="Breadcrumb">
               <Link href="/">Home</Link>
               <span aria-hidden="true"> / </span>
@@ -233,14 +323,63 @@ export default function Gallery() {
               </Link>
             </nav>
             <h1>Oilfield Equipment Gallery</h1>
-            <p className="ae-desc">
+            <p>
               Explore our portfolio of past and present oilfield equipment through photography and videos, featuring slickline units, E-Line
               equipment, and other specialized oilfield equipment.
             </p>
-          </header>
+            {stats.length ? (
+              <ul className="gl-stats">
+                {stats.map((s) => (
+                  <li key={s.id}>
+                    <a href={`#${s.id}`} onClick={(e) => scrollToId(e, s.id)}>
+                      <b>{s.n}</b> {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          {hero.length === HERO ? (
+            <div className="gl-mosaic">
+              {hero.map((x, i) => (
+                <button key={x.id} type="button" onClick={() => setOpen({ items: focus, i: focus.indexOf(x), label: "Current inventory" })} aria-label={`View full screen: ${x.caption}`}>
+                  <img
+                    src={sized(x.src, 1000)}
+                    srcSet={srcSetFor(x.src)}
+                    sizes={i ? "(max-width:760px) 50vw, 25vw" : "(max-width:760px) 100vw, 36vw"}
+                    data-src={x.src}
+                    onError={noCopies}
+                    alt={x.alt}
+                    fetchPriority={i ? undefined : "high"}
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </section>
 
-          <h2 id="equipment-in-focus">Equipment in Focus</h2>
-          <Wall photos={focus} lead={2} target={3.7} onOpen={(i) => setOpen({ set: "focus", i })} />
+      <section className="block gl-focus" id="equipment-in-focus" aria-labelledby="gl-focus-title">
+        <div className="wrap">
+          <div className="gl-focus-head">
+            <h2 id="gl-focus-title">Equipment in Focus</h2>
+            {chips.length > 2 ? (
+              <div className="gl-chips" role="group" aria-label="Show equipment">
+                {chips.map((c) => (
+                  <button key={c.key} type="button" className={filter === c.key ? "on" : undefined} aria-pressed={filter === c.key} onClick={() => setFilter(c.key)}>
+                    {c.label} <span>{c.n}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <Wall
+            key={filter}
+            photos={shown}
+            label="Equipment in focus"
+            more="Show all {n} photos"
+            onOpen={(items, i) => setOpen({ items, i, label: "Current inventory" })}
+          />
           <p className="gl-links">
             These units are in our current inventory. See the listings: <Link href="/category/slickline/">Slickline equipment</Link>,{" "}
             <Link href="/category/e-line-cased-hole/">E-Line and cased hole equipment</Link> or <Link href="/all-equipment/">all equipment</Link>.
@@ -249,29 +388,31 @@ export default function Gallery() {
       </section>
 
       {past.length ? (
-        <section className="block gl-past" aria-labelledby="previously-handled">
+        <section className="block gl-past" id="previously-handled" aria-labelledby="gl-past-title">
           <div className="wrap">
             <Reveal className="gl-head">
-              <h2 id="previously-handled">Previously Handled Equipment</h2>
+              {handled ? <span className="gl-tally">{handled} units handled · not for sale</span> : null}
+              <h2 id="gl-past-title">Previously Handled Equipment</h2>
               <p>
                 Explore equipment previously handled by <span className="gl-nb">Q-Resources</span>, reflecting our experience across a range of oilfield equipment categories. It is
                 shown as a record of past work and is not for sale.
               </p>
             </Reveal>
-            <Wall photos={past} target={4.4} onOpen={(i) => setOpen({ set: "past", i })} />
+            <Wall photos={past} label="Previously handled equipment" more="Show all {n} photos" onOpen={(items, i) => setOpen({ items, i, label: "Previously handled" })} />
           </div>
         </section>
       ) : null}
 
-      <section className="block gl-videos" aria-labelledby="equipment-videos">
+      <section className="block gl-videos" id="equipment-videos" aria-labelledby="gl-videos-title">
         <div className="wrap">
           <Reveal className="gl-head">
-            <h2 id="equipment-videos">Equipment Videos</h2>
+            <h2 id="gl-videos-title">Equipment Videos</h2>
             <p>Take a closer look at oilfield equipment through videos from the official <span className="gl-nb">Q-Resources</span> YouTube channel.</p>
           </Reveal>
-          <div className="gl-video-grid">
-            {videos.map((v) => (
-              <article key={v.id}>
+          {/* the first video big, the rest in a column beside it */}
+          <div className={`gl-video-grid${videos.length > 1 ? " has-feature" : ""}`}>
+            {videos.map((v, i) => (
+              <article key={v.id} className={i === 0 ? "gl-feature" : undefined} style={i === 0 && videos.length > 1 ? { gridRow: `span ${videos.length - 1}` } : undefined}>
                 {v.youtube ? (
                   <VideoFacade src={`https://www.youtube.com/embed/${v.youtube}`} title={v.title} poster={v.poster || undefined} />
                 ) : (
@@ -313,136 +454,22 @@ export default function Gallery() {
         </div>
       </section>
 
-      {open && photos[open.i] ? (
-        <Viewer
-          items={photos}
+      {open && open.items[open.i] ? (
+        <PhotoViewer
+          items={open.items.map((x) => ({
+            src: x.src,
+            alt: x.alt,
+            caption: x.caption,
+            text: x.text,
+            href: x.href,
+            tags: [open.label, ...(x.cats ? [categoryOf(x.cats)].filter((c): c is string => !!c) : [])],
+          }))}
+          label={open.label}
           index={open.i}
-          label={open.set === "focus" ? "Current inventory" : "Previously handled"}
-          onIndex={(i) => setOpen({ set: open.set, i })}
+          onIndex={(i) => setOpen({ ...open, i })}
           onClose={() => setOpen(null)}
         />
       ) : null}
     </>
-  );
-}
-
-const num = (n: number) => String(n).padStart(2, "0");
-
-/* Full-screen viewer: arrows, keys (← → Esc), swipe, and a strip of thumbnails. */
-function Viewer({ items, index, label, onIndex, onClose }: { items: Photo[]; index: number; label: string; onIndex: (i: number) => void; onClose: () => void }) {
-  const it = items[index];
-  const n = items.length;
-  const go = useCallback((d: number) => onIndex((index + d + n) % n), [index, n, onIndex]);
-  const box = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-  const touch = useRef<number | null>(null);
-
-  /* the photos either side load in the background, so next/previous is instant */
-  useEffect(() => {
-    preload([-1, 1, 2].map((d) => items[(index + d + n) % n].src));
-  }, [index, n, items]);
-
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    closeBtn.current?.focus();
-    document.documentElement.classList.add("gal-lock");
-    return () => {
-      document.documentElement.classList.remove("gal-lock");
-      prev?.focus?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") go(1);
-      else if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === "Tab" && box.current) {
-        /* Tab stays inside the viewer */
-        const all = [...box.current.querySelectorAll<HTMLElement>("button,a[href]")];
-        const first = all[0];
-        const last = all[all.length - 1];
-        const at = document.activeElement;
-        if (!box.current.contains(at) || (e.shiftKey ? at === first : at === last)) {
-          e.preventDefault();
-          (e.shiftKey ? last : first).focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [go, onClose]);
-
-  /* keep the current thumbnail in view */
-  useEffect(() => {
-    strip.current?.querySelector<HTMLElement>(`[data-i="${index}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-  }, [index]);
-
-  return (
-    <div
-      ref={box}
-      className="gal-view"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${label}: photos`}
-      onTouchStart={(e) => (touch.current = e.touches.length === 1 ? e.touches[0].clientX : null)}
-      onTouchEnd={(e) => {
-        if (touch.current === null) return;
-        const dx = e.changedTouches[0].clientX - touch.current;
-        touch.current = null;
-        if (strip.current?.contains(e.target as Node)) return;
-        if (Math.abs(dx) > 50) go((dx < 0 ? 1 : -1) * (getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1));
-      }}
-    >
-      <div className="gv-top">
-        <span className="gv-count" aria-live="polite">
-          <b>{num(index + 1)}</b> / {num(n)}
-        </span>
-        <button ref={closeBtn} type="button" className="gv-x" onClick={onClose} aria-label="Close">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="gv-stage" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="gv-media" key={it.id} onClick={(e) => e.target === e.currentTarget && onClose()}>
-          <img src={it.src} alt={it.alt} />
-        </div>
-        {n > 1 ? (
-          <>
-            <button type="button" className="arrow-btn gv-prev" onClick={() => go(-1)} aria-label="Previous photo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-            </button>
-            <button type="button" className="arrow-btn gv-next" onClick={() => go(1)} aria-label="Next photo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </>
-        ) : null}
-      </div>
-
-      <div className="gv-foot">
-        <div className="gv-text">
-          <span className="gal-kind">{it.sold ? "Sold" : label}</span>
-          <p className="gv-title">{it.caption}</p>
-          {it.text ? <p className="gv-more">{it.text}</p> : null}
-          {it.href ? <Link href={it.href}>View this listing</Link> : null}
-        </div>
-        {n > 1 ? (
-          <div className="gv-strip" ref={strip}>
-            {items.map((x, i) => (
-              <button key={x.id} type="button" data-i={i} className={i === index ? "on" : undefined} aria-current={i === index} onClick={() => onIndex(i)} aria-label={`Photo ${i + 1}: ${x.caption}`}>
-                <img src={sized(x.src, 240)} alt="" loading="lazy" />
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </div>
   );
 }

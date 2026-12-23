@@ -2066,7 +2066,19 @@
   .gl-wall img{display:block;width:100%;height:auto;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .35s ease}
   .gl-wall figcaption{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-top:9px;font-size:.92rem;font-weight:600;line-height:1.4;color:var(--ink-soft)}
   @media (hover:hover) and (prefers-reduced-motion:no-preference){.gl-wall button:hover img{transform:scale(1.035)}}
-  .gl-focus h2{margin:0 0 20px;font-size:clamp(1.6rem,3.52vw,2.88rem);line-height:1.12}
+  .gl-focus-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin-bottom:26px}
+  .gl-focus h2{margin:0;font-size:clamp(1.6rem,3.52vw,2.88rem);line-height:1.12}
+  .gl-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .gl-chips button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--grey-400);background:var(--white);color:var(--matte);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+  .gl-chips button span{font-family:var(--font-m);font-size:.74rem;color:var(--grey-700)}
+  .gl-chips button:hover{border-color:var(--matte)}
+  .gl-chips button.on{background:var(--matte);border-color:var(--matte);color:var(--white)}
+  .gl-chips button.on span{color:var(--orange)}
+  .gl-more{display:flex;justify-content:center;margin-top:30px}
+  .gl-past .gl-more .gl-btn-line{color:var(--white)}
+  .gl-unit{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--orange-deep);font-weight:800;text-decoration:none;white-space:nowrap}
+  .gl-unit:hover{text-decoration:underline;text-underline-offset:3px}
+  .gl-unit svg{width:16px;height:16px}
   .gl-links{margin:30px 0 0;color:var(--ink-soft);line-height:1.7}
   .gl-links a{color:var(--orange-deep);font-weight:800;text-underline-offset:3px}
   .gl-head{margin-bottom:32px}
@@ -2076,15 +2088,48 @@
   .gl-past{background:var(--matte);color:var(--white)}
   .gl-past .gl-head p,.gl-past figcaption{color:var(--grey-200)}
   .gl-past .gl-wall button{background:var(--matte-2)}
-  .gl-past .gl-wall img{filter:grayscale(1)}
+  /* past work: in colour, a little dimmed; full colour on hover */
+  .gl-past .gl-wall img{filter:saturate(.7) brightness(.82)}
   .gl-past .gl-wall button:hover img,.gl-past .gl-wall button:focus-visible img{filter:none}
-  .gl-sold{flex:none;padding:1px 8px;border:1px solid var(--grey-600);font-family:var(--font-m);font-size:.72rem;font-weight:600;color:var(--grey-200)}
+  .gl-tally{display:inline-block;margin-bottom:12px;padding:4px 10px;border:1px solid var(--line-d);font-family:var(--font-m);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
   .gl-nb{white-space:nowrap}
+  /* hero: the title beside three truck photos */
+  .gl-hero{background:var(--matte-3);color:var(--white)}
+  .gl-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center;padding-top:44px;padding-bottom:56px}
+  .gl-hero h1{margin:14px 0 0;font-size:clamp(2.2rem,4.4vw,4.4rem);line-height:1.08;text-wrap:balance}
+  .gl-hero-text>p{max-width:56ch;margin:18px 0 0;color:var(--grey-200);font-size:1.06rem;line-height:1.7}
+  .gl-stats{list-style:none;display:flex;flex-wrap:wrap;gap:10px 28px;margin:28px 0 0;padding:22px 0 0;border-top:1px solid var(--line-d)}
+  .gl-stats a{color:var(--grey-200);text-decoration:none;font-weight:600}
+  .gl-stats a:hover{color:var(--white)}
+  .gl-stats b{display:block;font-family:var(--font-d);font-weight:400;font-size:2.4rem;line-height:1;color:var(--orange)}
+  .gl-mosaic{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:clamp(300px,34vw,440px)}
+  .gl-mosaic button{position:relative;padding:0;border:0;overflow:hidden;background:var(--matte-2);cursor:zoom-in}
+  .gl-mosaic button:first-child{grid-row:1/3}
+  .gl-mosaic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .gl-mosaic button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){.gl-mosaic button:hover img{transform:scale(1.035)}}
+  /* wide screens with a mouse: the caption (and the unit link) rises over the photo on hover */
+  @media (hover:hover) and (min-width:761px){
+    .gl-row{margin-bottom:14px}
+    .gl-wall figure{position:relative}
+    .gl-wall figure figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:44px 16px 14px;align-items:flex-end;background:linear-gradient(transparent,rgba(var(--shade-rgb),.88));color:var(--white);opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+    .gl-wall figure:hover figcaption,.gl-wall figure:focus-within figcaption{opacity:1;transform:none}
+    .gl-wall .is-detail figcaption{padding:36px 12px 10px;font-size:.84rem}
+    .gl-wall figcaption .gl-unit{color:var(--orange);pointer-events:auto}
+  }
+  @media (max-width:1020px){
+    .gl-hero-in{grid-template-columns:1fr;gap:30px;padding-top:30px;padding-bottom:40px}
+    .gl-mosaic{height:clamp(240px,52vw,420px)}
+  }
   .gl-videos{background:var(--white)}
   .gl-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
   .gl-video-grid .about-video{border:0;border-radius:0;box-shadow:none}
   .gl-video-grid video{display:block;width:100%;aspect-ratio:16/9;background:var(--matte-3)}
   .gl-video-grid h3{margin-top:18px;font-size:1.5rem;line-height:1.2}
+  .gl-video-grid.has-feature{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start}
+  .gl-video-grid.has-feature .gl-feature h3{font-size:clamp(1.5rem,2.2vw,1.9rem)}
+  .gl-video-grid.has-feature article:not(.gl-feature) h3{margin-top:14px;font-size:1.25rem}
+  .gl-video-grid.has-feature article:not(.gl-feature) p{font-size:.95rem}
   .gl-video-grid p{margin:8px 0 0;max-width:60ch;color:var(--ink-soft);line-height:1.65}
   .gl-channel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 32px;margin-top:34px;padding-top:24px;border-top:1px solid var(--grey-250)}
   .gl-channel p{margin:0;max-width:60ch;color:var(--ink-soft)}
@@ -2094,7 +2139,8 @@
   .gl-cta .gl-btn-line:hover{color:var(--matte)}
   .gl-cta .q-cta-copy a{color:var(--orange);text-underline-offset:3px}
   .gl-cta-btns{display:flex;flex-wrap:wrap;gap:12px}
-  .gal-view .gv-text .gv-title{margin:10px 0 4px;color:var(--white);font-size:1.15rem}
+  .gv-text .gv-unit{display:inline-flex;gap:8px;min-height:44px;margin-top:12px;padding:0 18px;color:var(--matte);text-decoration:none}
+  .gv-text .gv-unit svg{width:16px;height:16px}
   .gal-view .gv-more{max-height:6.4em;margin-bottom:4px;overflow:auto;white-space:pre-line}
   .gv-text a{color:var(--orange);font-weight:700;text-underline-offset:3px}
   @media (max-width:760px){
@@ -2102,14 +2148,24 @@
     .gl-wall{display:flex;flex-wrap:wrap;gap:20px 10px}
     .gl-row{display:contents}
     .gl-wall figure{flex-basis:var(--pw);flex-shrink:0}
-    .gl-focus h2{margin:32px 0 20px}
+    .gl-focus-head{margin-bottom:20px}
+    .gl-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:calc(100% + 44px);margin:0 -22px;padding:0 22px}
+    .gl-chips::-webkit-scrollbar{display:none}
+    .gl-chips button{flex:none}
+    .gl-video-grid.has-feature{grid-template-columns:1fr}
+    .gl-video-grid.has-feature .gl-feature{grid-row:auto!important}
     .gl-links{margin-top:24px}
     .gl-head{margin-bottom:24px}
     .gl-video-grid{gap:30px}
     .gl-video-grid h3{margin-top:14px}
     .gl-channel{margin-top:30px}
     .gl-wall figcaption{display:block;font-size:.82rem;margin-top:7px}
-    .gl-sold{display:block;width:fit-content;margin-top:5px}
+    .gl-wall figcaption>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    /* phones: the unit link is in the viewer (tap the photo); under small photos it does not fit */
+    .gl-wall .gl-unit{display:none}
+    .gl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .gl-stats a{font-size:.85rem;line-height:1.35}
+    .gl-stats b{font-size:2rem}
     .gl-video-grid{grid-template-columns:1fr}
     .gl-channel .gl-btn-line,.gl-cta-btns,.gl-cta-btns>*{width:100%}
   }
@@ -2369,6 +2425,12 @@
   /* the photo number, bottom right beside the thumbnails */
   .pv-count{font-size:1rem;white-space:nowrap;padding-inline-start:6px}
   .pv .gv-text h2{margin:0;font-size:clamp(.95rem,1.25vw,1.15rem);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .pv-tags .gal-kind+.gal-kind{padding:2px 7px;border:1px solid rgba(var(--orange-rgb),.6);background:none;color:var(--orange)}
+  /* the Gallery's viewer: tags and a button beside the strip need a wider text column */
+  @media (min-width:1021px){.pv.pv-rich .gv-foot{grid-template-columns:minmax(0,1.5fr) minmax(0,3fr) auto}}
+  .pv .gv-more{margin:4px 0 0;font-size:.88rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pv .gv-unit{min-height:40px;margin-top:10px;font-size:.9rem}
   .pv-strip{display:flex;align-items:center;gap:10px;min-width:0}
   .pv .gv-strip{flex:1;min-width:0;justify-self:auto;padding-bottom:0;scrollbar-width:none}
   .pv .gv-strip::-webkit-scrollbar{display:none}
@@ -2380,6 +2442,7 @@
   @media (max-width:1020px){
     .pv .gv-foot{grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
     .pv .gv-foot .pv-strip{grid-column:1/-1;grid-row:2}
+    .pv .gv-unit{min-height:38px;margin-top:8px;padding:0 14px}
   }
   @media (hover:none){.pv-scroll{display:none}}
   .pd-related{background:var(--paper)}

@@ -1,22 +1,45 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { altFor, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
 import { preload } from "@/lib/preload";
+import { Arrow } from "./ui";
 import { useWheelSwipe } from "./useWheelSwipe";
+
+/* One photo in the viewer. tags: small labels over the title (the Gallery
+   shows the unit's status and category); href: its listing, shown as a
+   "View this unit" button. */
+export type ViewerItem = { src: string; alt: string; caption: string; tags?: string[]; text?: string; href?: string };
 
 const num = (n: number) => String(n).padStart(2, "0");
 const ZOOM = 2.4;
 
-/* A product's photos, full screen. Same look as the Gallery page viewer.
+/* Photos full screen: a product's photos (product page) or the Gallery's.
    The arrows, ← → keys, or sliding the photo (drag it with the mouse or a
    finger, or swipe sideways on a touchpad) change the photo; Esc or ✕
    closes. A click or tap zooms in where it lands; moving the mouse (or
    dragging a finger) then looks around the photo, and another click zooms
    out. The photo number sits at the bottom right, beside the thumbnails. */
-export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product; index: number; onIndex: (i: number) => void; onClose: () => void }) {
-  const n = p.images.length;
+export default function PhotoViewer({
+  items,
+  label,
+  index,
+  onIndex,
+  onClose,
+  noTranslate,
+}: {
+  items: ViewerItem[];
+  /* what the dialog is called, e.g. the product's title */
+  label: string;
+  index: number;
+  onIndex: (i: number) => void;
+  onClose: () => void;
+  /* product names: the browser's translator leaves the title alone */
+  noTranslate?: boolean;
+}) {
+  const n = items.length;
+  const box = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(false);
   const [at, setAt] = useState({ x: 50, y: 50 });
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -38,8 +61,8 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
 
   /* the photos either side load in the background, so next/previous is instant */
   useEffect(() => {
-    preload([-1, 1].map((d) => p.images[(index + d + n) % n]));
-  }, [index, n, p.images]);
+    preload([-1, 1].map((d) => items[(index + d + n) % n].src));
+  }, [index, n, items]);
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -56,6 +79,17 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "Tab" && box.current) {
+        /* Tab stays inside the viewer */
+        const all = [...box.current.querySelectorAll<HTMLElement>("button:not(:disabled),a[href]")].filter((el) => el.offsetParent);
+        const first = all[0];
+        const last = all[all.length - 1];
+        const at = document.activeElement;
+        if (!box.current.contains(at) || (e.shiftKey ? at === first : at === last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -132,9 +166,10 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
     }
   };
 
-  const src = p.images[index];
+  const it = items[index];
+  const src = it.src;
   return (
-    <div className="gal-view pv" role="dialog" aria-modal="true" aria-label={`${p.title}: photos`}>
+    <div ref={box} className={`gal-view pv${items.some((x) => x.tags?.length || x.href) ? " pv-rich" : ""}`} role="dialog" aria-modal="true" aria-label={`${label}: photos`}>
       <div className="gv-top">
         <span className="pv-hint">{zoom ? "Click to zoom out" : "Click the photo to zoom in"}</span>
         <button ref={closeBtn} type="button" className="gv-x" onClick={onClose} aria-label="Close">
@@ -148,7 +183,7 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
         <div className="gv-media" key={src}>
           <img
             src={src}
-            alt={altFor(p, index)}
+            alt={it.alt}
             className={zoom ? "on" : dragX ? "drag" : undefined}
             style={{ transformOrigin: `${at.x}% ${at.y}%`, transform: zoom ? `scale(${ZOOM})` : dragX ? `translateX(${dragX}px)` : undefined }}
             draggable={false}
@@ -179,7 +214,22 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
 
       <div className="gv-foot">
         <div className="gv-text">
-          <h2 translate="no">{p.title}</h2>
+          {it.tags?.length ? (
+            <div className="pv-tags">
+              {it.tags.map((t) => (
+                <span key={t} className="gal-kind">
+                  {t}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <h2 translate={noTranslate ? "no" : undefined}>{it.caption}</h2>
+          {it.text ? <p className="gv-more">{it.text}</p> : null}
+          {it.href ? (
+            <Link href={it.href} className="btn-o gv-unit">
+              View this unit <Arrow />
+            </Link>
+          ) : null}
         </div>
         {n > 1 ? (
           <div className={`pv-strip${ends.start && ends.end ? " fits" : ""}`}>
@@ -189,9 +239,9 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
             </svg>
           </button>
           <div className="gv-strip" ref={strip} onScroll={checkEnds}>
-            {p.images.map((x, i) => (
+            {items.map((x, i) => (
               <button
-                key={x}
+                key={x.src}
                 type="button"
                 data-i={i}
                 className={i === index ? "on" : undefined}
@@ -199,9 +249,9 @@ export default function PhotoViewer({ p, index, onIndex, onClose }: { p: Product
                   setZoom(false);
                   onIndex(i);
                 }}
-                aria-label={`Photo ${i + 1}`}
+                aria-label={`Photo ${i + 1}${x.caption !== it.caption ? `: ${x.caption}` : ""}`}
               >
-                <img src={sized(x, 240)} alt="" loading="lazy" />
+                <img src={sized(x.src, 240)} alt="" loading="lazy" />
               </button>
             ))}
           </div>
