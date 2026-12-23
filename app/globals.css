@@ -2124,7 +2124,7 @@
   /* bottom line: © on the left, "Designed by Brixle Solutions" at the right end */
   footer.site .legal{display:flex;justify-content:space-between}
   footer.site .legal .legal-credit{margin-left:auto;text-align:right}
-  footer.site .legal>a{padding:0}
+  footer.site .legal-privacy{margin:12px 0 0;text-align:center;font-size:.84rem}
   @media (max-width:760px){
     footer.site .legal{flex-direction:column;align-items:center}
     footer.site .legal .legal-credit{margin-left:0;text-align:center}
