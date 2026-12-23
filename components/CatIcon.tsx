@@ -95,6 +95,14 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M10.3 14.5h3.4M11 9h2" />
     </>
   ),
+  /* drilling rig: a derrick with its cross bracing over the bit */
+  drilling: (
+    <>
+      <path d="M6 18L10.5 3h3L18 18" />
+      <path d="M9 8h6M7.6 12.6h8.8M9 8l7.4 4.6M15 8l-7.4 4.6" />
+      <path d="M3.5 18h17M12 18v3.5" />
+    </>
+  ),
   "hot-oil": (
     <>
       <path d="M10 13.6V5a2 2 0 1 1 4 0v8.6a4.2 4.2 0 1 1-4 0z" />

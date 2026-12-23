@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import PageHead from "@/components/PageHead";
-import Services from "@/components/Services";
+import ServicesPage from "@/components/ServicesPage";
 
-export const metadata: Metadata = { title: "Services | Quantum Resource Facilius" };
+export const metadata: Metadata = {
+  title: "Oilfield Equipment Brokerage & Sourcing Services | Q-Resources",
+  description:
+    "Sell or source used oilfield equipment with Q-Resources. Specializing in slickline and E-Line equipment, brokerage, and project management services.",
+};
 
-/* The three services (sell, find, project management), as on the home page.
-   The header's Services menu links to each one: /services/#sell … */
-export default function ServicesPage() {
-  return (
-    <main>
-      <PageHead title="Services" crumbs={[{ href: "/services/", label: "Services" }]} />
-      <Services />
-    </main>
-  );
+export default function Page() {
+  return <ServicesPage />;
 }
