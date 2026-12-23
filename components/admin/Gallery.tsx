@@ -10,7 +10,13 @@ import { defaultVideoPoster } from "@/lib/img";
    is a YouTube link or an MP4/WebM file. Each item has a title, caption and
    alt text, can be hidden, and keeps the order set here. */
 
-type Props = { onError: (e: unknown) => void; onNotice: (s: string) => void };
+type Props = {
+  onError: (e: unknown) => void;
+  onNotice: (s: string) => void;
+  /* an open form tells the panel about unsaved changes; leave() asks before dropping them */
+  onDirty: (dirty: boolean) => void;
+  leave: (go: () => void) => void;
+};
 
 const YT_RE = /^https?:\/\/(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
 const ytId = (url: string) => YT_RE.exec(url.trim())?.[1] ?? "";
@@ -42,7 +48,7 @@ const titleFromFile = (name: string) => {
 /* Where a shown item appears on the gallery page. */
 const placeOf = (g: GalleryItem) => (g.kind === "video" ? "Videos" : "Previously handled");
 
-export default function GalleryManager({ onError, onNotice }: Props) {
+export default function GalleryManager({ onError, onNotice, onDirty, leave }: Props) {
   const confirm = useConfirm();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -174,9 +180,10 @@ export default function GalleryManager({ onError, onNotice }: Props) {
     return (
       <GalleryEditor
         item={editing === "new-video" ? null : editing}
-        onCancel={() => setEditing(null)}
+        onCancel={() => leave(() => setEditing(null))}
         onSaved={saved}
         onError={onError}
+        onDirty={onDirty}
       />
     );
 
@@ -228,6 +235,9 @@ export default function GalleryManager({ onError, onNotice }: Props) {
           </button>
         </div>
       </div>
+      <p className="adm-muted adm-gal-note">
+        Products show in the gallery by themselves, so add only extra pictures here. <b>Photos</b> show under “Previously Handled Equipment”: use equipment that is no longer for sale. <b>Videos</b> show under “Equipment Videos”, in place of the two already there.
+      </p>
       <div className="adm-gal-tabs" role="tablist" aria-label="Show">
         {(
           [
@@ -249,7 +259,6 @@ export default function GalleryManager({ onError, onNotice }: Props) {
         <div className="adm-gal-empty">
           <b>The gallery is empty.</b>
           <p>Add photos (JPG, PNG, WebP, up to 15 MB each, or drag them here) or a video (a YouTube link, or an MP4 file up to 50 MB).</p>
-          <p>Photos added here show under “Previously Handled Equipment”, so add only equipment that is no longer for sale. Videos replace the two YouTube videos already on the page. Units in Products show by themselves: under “Equipment in Focus” while for sale, and under “Previously Handled Equipment” once marked sold.</p>
         </div>
       ) : shown.length === 0 ? (
         <p className="adm-muted">Nothing here.</p>
@@ -309,9 +318,6 @@ export default function GalleryManager({ onError, onNotice }: Props) {
         </ul>
       )}
       {filter !== "all" && items.length ? <p className="adm-muted">Choose “All” to change the order with ⇤ ← →.</p> : null}
-      {filter === "all" && items.length ? (
-        <p className="adm-muted">Photos show under “Previously Handled Equipment”, after the sold units from Products and in this order, so add only equipment no longer for sale. Videos show under “Equipment Videos” in place of the two YouTube videos already there.</p>
-      ) : null}
     </div>
   );
 }
@@ -323,16 +329,24 @@ function GalleryEditor({
   onCancel,
   onSaved,
   onError,
+  onDirty,
 }: {
   item: GalleryItem | null;
   onCancel: () => void;
   onSaved: (g: GalleryItem, isNew: boolean) => void;
   onError: (e: unknown) => void;
+  onDirty: (dirty: boolean) => void;
 }) {
   const isNew = !item;
   const [f, setF] = useState<GalleryInput>(
     item ? inputOf(item) : { kind: "video", src: "", poster: "", title: "", caption: "", alt: "", published: true },
   );
+  const [opened] = useState(() => JSON.stringify(f));
+  const changed = JSON.stringify(f) !== opened;
+  useEffect(() => {
+    onDirty(changed);
+    return () => onDirty(false);
+  }, [changed, onDirty]);
   const [source, setSource] = useState<"youtube" | "file">(item && item.kind === "video" && !item.youtube ? "file" : "youtube");
   const [busy, setBusy] = useState("");
   const [formError, setFormError] = useState("");

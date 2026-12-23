@@ -79,10 +79,22 @@ $dest = $dir . '/' . $name;
 $saved = false;
 [$w, $h] = $info ?: [0, 0];
 $max = 2000;
-if (!$video && function_exists('imagecreatefromstring') && $ext !== 'gif' && ($w > $max || $h > $max)) {
+/* phones save a portrait photo sideways, with a note (EXIF) saying how far to turn it */
+$turn = 0;
+if ($ext === 'jpg' && function_exists('exif_read_data')) {
+  $exif = @exif_read_data($f['tmp_name']);
+  $turns = [3 => 180, 6 => 270, 8 => 90];
+  $turn = $turns[(int) ($exif['Orientation'] ?? 1)] ?? 0;
+}
+if (!$video && function_exists('imagecreatefromstring') && $ext !== 'gif' && ($turn || $w > $max || $h > $max)) {
   $src = @imagecreatefromstring((string) file_get_contents($f['tmp_name']));
+  if ($src && $turn) {
+    $src = imagerotate($src, $turn, 0);
+    $w = $src ? imagesx($src) : 0;
+    $h = $src ? imagesy($src) : 0;
+  }
   if ($src) {
-    $scale = $max / max($w, $h);
+    $scale = min(1, $max / max($w, $h));
     $nw = (int) round($w * $scale);
     $nh = (int) round($h * $scale);
     $dst = imagecreatetruecolor($nw, $nh);

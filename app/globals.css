@@ -2578,3 +2578,18 @@
   @media (min-width:1021px){.svp-tl ul li:last-child{padding-bottom:0}}
   /* short laptop screens: less space above the cards, so they still show on the first screen */
   @media (min-width:761px){.svp-hero .wrap{padding-bottom:calc(clamp(18px,3svh,var(--crumb-y)) + var(--svp-lap))}}
+  /* admin: where a product will show, folded options, dropping photos on the form */
+  .adm-places{gap:8px}
+  .adm-places h2{font-size:1.1rem}
+  .adm-places ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .adm-places li{display:flex;gap:9px;font-size:.92rem;font-weight:600;line-height:1.4;color:var(--danger)}
+  .adm-places li.ok{color:var(--grey-800)}
+  .adm-places li span{flex:none;width:12px;font-weight:900;text-align:center}
+  .adm-places li.ok span{color:var(--success)}
+  .adm-more{border-top:1px solid rgba(var(--matte-rgb),.16);padding-top:14px}
+  .adm-more summary{cursor:pointer;font-weight:700;font-size:.93rem}
+  .adm-more summary:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+  .adm-more[open]>.adm-field{margin-top:14px}
+  .adm-photos.is-drop{outline:3px dashed var(--orange);outline-offset:-3px;background:rgba(var(--orange-rgb),.08)}
+  .adm-toast p a{display:block;margin-top:5px;color:var(--orange-deep);text-decoration:underline}
+  .adm-gal-note{max-width:86ch;margin:0 0 14px;line-height:1.55}

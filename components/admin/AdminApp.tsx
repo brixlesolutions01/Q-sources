@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ALL_CATEGORY_CHOICES, productUrl, type Product } from "@/lib/data";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { ALL_CATEGORY_CHOICES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
 import { productSections } from "@/lib/productSections";
 import { ApiError, api, type AdminProduct, type ProductInput, type Seo } from "./api";
@@ -120,11 +120,52 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  /* after a save: the page where the product can be seen */
+  const [seeUrl, setSeeUrl] = useState("");
   const [view, setView] = useState<View>({ mode: "list" });
+  /* a form opens at its top; closing it goes back to the product it was about */
+  const lastId = useRef(0);
+  useEffect(() => {
+    if (view.mode === "edit") {
+      lastId.current = view.product?.id ?? 0;
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (view.mode === "list" && lastId.current) {
+      document.getElementById(`adm-p-${lastId.current}`)?.scrollIntoView({ block: "center", behavior: "instant" });
+      lastId.current = 0;
+    } else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [view]);
   /* which part of the site is being managed */
   const [section, setSection] = useState<"products" | "gallery">("products");
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
+
+  /* an open form with changes that are not saved yet: ask before leaving it */
+  const dirty = useRef(false);
+  const onDirty = useCallback((d: boolean) => {
+    dirty.current = d;
+  }, []);
+  const leave = async (go: () => void) => {
+    if (
+      dirty.current &&
+      !(await confirm({
+        title: "Leave without saving?",
+        message: <p>Your changes on this page are not saved yet.</p>,
+        confirmLabel: "Leave without saving",
+        cancelLabel: "Keep editing",
+        danger: true,
+      }))
+    )
+      return;
+    dirty.current = false;
+    go();
+  };
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (dirty.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
 
   /* a 401 anywhere means the session ended: back to the login screen */
   const handle = useCallback(
@@ -152,9 +193,15 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(""), 4000);
+    const t = window.setTimeout(
+      () => {
+        setNotice("");
+        setSeeUrl("");
+      },
+      seeUrl ? 10000 : 4000,
+    );
     return () => window.clearTimeout(t);
-  }, [notice]);
+  }, [notice, seeUrl]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -168,12 +215,14 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
     });
   }, [products, q, filter]);
 
-  const move = async (p: AdminProduct, dir: -1 | 1) => {
+  /* dir: -1 / 1 moves one place; "first" moves it to the top */
+  const move = async (p: AdminProduct, dir: -1 | 1 | "first") => {
     const i = products.findIndex((x) => x.id === p.id);
-    const j = i + dir;
-    if (j < 0 || j >= products.length) return;
+    const j = dir === "first" ? 0 : i + dir;
+    if (j < 0 || j >= products.length || i === j) return;
     const next = [...products];
-    [next[i], next[j]] = [next[j], next[i]];
+    next.splice(i, 1);
+    next.splice(j, 0, p);
     setProducts(next);
     try {
       await api.order(next.map((x) => x.id));
@@ -222,7 +271,10 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
 
   const saved = (p: AdminProduct, isNew: boolean) => {
     setProducts((list) => (isNew ? [p, ...list] : list.map((x) => (x.id === p.id ? p : x))));
+    dirty.current = false;
+    lastId.current = p.id;
     setView({ mode: "list" });
+    setSeeUrl(p.published ? productUrl(p.slug) : "");
     setNotice(isNew ? `Added "${p.title}". It is ${p.published ? "now on the website" : "saved but hidden"}.` : `Saved "${p.title}". The website updates within a few seconds.`);
   };
 
@@ -249,10 +301,10 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
           <a href="/" target="_blank" rel="noopener">
             View website ↗
           </a>
-          <button type="button" onClick={() => setView({ mode: "password" })}>
+          <button type="button" onClick={() => leave(() => setView({ mode: "password" }))}>
             Change password
           </button>
-          <button type="button" onClick={logout}>
+          <button type="button" onClick={() => leave(logout)}>
             Log out ({admin})
           </button>
         </nav>
@@ -272,11 +324,13 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                 type="button"
                 className={section === k ? "on" : ""}
                 aria-current={section === k ? "page" : undefined}
-                onClick={() => {
-                  setSection(k);
-                  setView({ mode: "list" });
-                  setError("");
-                }}
+                onClick={() =>
+                  leave(() => {
+                    setSection(k);
+                    setView({ mode: "list" });
+                    setError("");
+                  })
+                }
               >
                 {label}
               </button>
@@ -292,7 +346,14 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                   <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <p>{notice}</p>
+              <p>
+                {notice}
+                {seeUrl ? (
+                  <a href={seeUrl} target="_blank" rel="noopener">
+                    See it on the website ↗
+                  </a>
+                ) : null}
+              </p>
               <button type="button" className="adm-toast-x" aria-label="Close message" onClick={() => setNotice("")}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
@@ -316,9 +377,9 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
         {view.mode === "password" ? (
           <PasswordForm onDone={() => setView({ mode: "list" })} onError={handle} onNotice={setNotice} />
         ) : section === "gallery" ? (
-          <GalleryManager onError={handle} onNotice={setNotice} />
+          <GalleryManager onError={handle} onNotice={setNotice} onDirty={onDirty} leave={leave} />
         ) : view.mode === "edit" ? (
-          <Editor product={view.product} onCancel={() => setView({ mode: "list" })} onSaved={saved} onError={handle} />
+          <Editor product={view.product} onCancel={() => leave(() => setView({ mode: "list" }))} onSaved={saved} onError={handle} onDirty={onDirty} />
         ) : (
           <>
             <div className="adm-bar">
@@ -351,7 +412,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                 {shown.map((p) => {
                   const canMove = filter === "all" && !q;
                   return (
-                    <li key={p.id} className={p.published ? "" : "is-hidden"}>
+                    <li key={p.id} id={`adm-p-${p.id}`} className={p.published ? "" : "is-hidden"}>
                       <span className="adm-thumb">{p.images[0] ? <img src={sized(p.images[0], 200)} alt="" loading="lazy" /> : null}</span>
                       <span className="adm-info">
                         <b>{p.title}</b>
@@ -372,6 +433,9 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                       <span className="adm-actions">
                         {canMove ? (
                           <>
+                            <button type="button" className="adm-icon" aria-label="Move to the top" title="Move to the top" onClick={() => move(p, "first")}>
+                              ⤒
+                            </button>
                             <button type="button" className="adm-icon" aria-label="Move up" onClick={() => move(p, -1)}>
                               ↑
                             </button>
@@ -397,7 +461,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                 })}
               </ul>
             )}
-            {filter !== "all" || q ? <p className="adm-muted">Clear the search and filter to change the order with ↑ ↓.</p> : null}
+            {filter !== "all" || q ? <p className="adm-muted">Clear the search and filter to change the order with ⤒ ↑ ↓.</p> : null}
           </>
         )}
       </main>
@@ -458,11 +522,13 @@ function Editor({
   onCancel,
   onSaved,
   onError,
+  onDirty,
 }: {
   product: AdminProduct | null;
   onCancel: () => void;
   onSaved: (p: AdminProduct, isNew: boolean) => void;
   onError: (e: unknown) => void;
+  onDirty: (dirty: boolean) => void;
 }) {
   const confirm = useConfirm();
   const start = product ?? EMPTY;
@@ -485,17 +551,25 @@ function Editor({
     photos: start.images.map((url, i) => ({ url, alt: start.image_alts[i] ?? "" })),
     specs: (start.specs ?? []).map((x) => ({ ...x })),
   });
+  /* the form as it was opened, to know if something changed */
+  const [opened] = useState(() => JSON.stringify(f));
+  const changed = JSON.stringify(f) !== opened;
+  useEffect(() => {
+    onDirty(changed);
+    return () => onDirty(false);
+  }, [changed, onDirty]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(0);
+  const [dragOver, setDragOver] = useState(false);
   const [formError, setFormError] = useState("");
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const setSeo = <K extends keyof Seo>(k: K, v: Seo[K]) => setF((x) => ({ ...x, seo: { ...x.seo, [k]: v } }));
 
   const toggleCat = (key: string) => set("categories", f.categories.includes(key) ? f.categories.filter((c) => c !== key) : [...f.categories, key]);
 
-  const addFiles = async (files: FileList | null) => {
-    if (!files?.length) return;
-    const list = Array.from(files);
+  const addFiles = async (list: File[]) => {
+    if (!list.length) return;
+    setFormError("");
     setUploading((n) => n + list.length);
     for (const file of list) {
       try {
@@ -515,6 +589,13 @@ function Editor({
     const next = [...f.photos];
     [next[i], next[j]] = [next[j], next[i]];
     set("photos", next);
+  };
+  const makeMain = (i: number) => set("photos", [f.photos[i], ...f.photos.filter((_, k) => k !== i)]);
+  const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes("Files");
+  const dropPhotos = (e: DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    addFiles(Array.from(e.dataTransfer.files));
   };
   const setAlt = (i: number, alt: string) => set("photos", f.photos.map((ph, k) => (k === i ? { ...ph, alt } : ph)));
 
@@ -561,6 +642,19 @@ function Editor({
     { ok: f.photos.length > 0 && f.photos.every((ph) => ph.alt.trim()), label: "Every photo has alt text" },
     { ok: f.photos.some((ph) => has(ph.alt)), label: "Focus keyword is in a photo’s alt text" },
   ];
+  /* where the product shows on the website with the choices made now */
+  const company = f.categories.includes(COMPANIES_KEY);
+  const photo = f.photos.length > 0;
+  const places: { ok: boolean; text: string }[] = !f.published
+    ? [{ ok: false, text: "Nowhere yet: it is saved but hidden" }]
+    : [
+        f.categories.length ? { ok: true, text: `All Equipment, under ${f.categories.map(catName).join(", ")}` } : { ok: false, text: "Choose a category" },
+        { ok: true, text: "Its own product page" },
+        ...(company
+          ? []
+          : [photo ? { ok: true, text: f.sold ? "Gallery, under Previously Handled Equipment" : "Gallery, under Equipment in Focus" } : { ok: false, text: "Gallery: add a photo first" }]),
+        ...(f.featured ? [photo ? { ok: true, text: "Home page, in the featured equipment" } : { ok: false, text: "Home page: add a photo first" }] : []),
+      ];
   const slugChanged = !!product && toSlug(f.slug) !== product.slug && toSlug(f.slug) !== "";
 
   const submit = async (e: FormEvent) => {
@@ -638,18 +732,6 @@ function Editor({
             <span>Title *</span>
             <input value={f.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Cased Hole Truck – 2015 Kenworth T800" required />
           </label>
-          <label className="adm-field">
-            <span>Page address (URL)</span>
-            <span className="adm-url">
-              <em>/equipment/</em>
-              <input value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder={toSlug(f.title) || "made-from-the-title"} />
-              <em>/</em>
-            </span>
-            <small className="adm-hint">
-              Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/equipment/{slugNow}/</b>
-              {slugChanged ? " — the old address will stop working." : ""}
-            </small>
-          </label>
           <div className="adm-row3">
             <label className="adm-field">
               <span>Price</span>
@@ -711,10 +793,26 @@ function Editor({
             <span>Description</span>
             <RichText value={f.html} onChange={(html) => set("html", html)} />
           </div>
-          <label className="adm-field">
-            <span>Tags — separated by commas</span>
-            <input value={f.tags} onChange={(e) => set("tags", e.target.value)} />
-          </label>
+          {/* rarely needed, so closed until opened */}
+          <details className="adm-more">
+            <summary>More options: page address and tags</summary>
+            <label className="adm-field">
+              <span>Page address (URL)</span>
+              <span className="adm-url">
+                <em>/equipment/</em>
+                <input value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder={toSlug(f.title) || "made-from-the-title"} />
+                <em>/</em>
+              </span>
+              <small className="adm-hint">
+                Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/equipment/{slugNow}/</b>
+                {slugChanged ? ". The old address will stop working." : ""}
+              </small>
+            </label>
+            <label className="adm-field">
+              <span>Tags, separated by commas</span>
+              <input value={f.tags} onChange={(e) => set("tags", e.target.value)} />
+            </label>
+          </details>
         </section>
 
         <div className="adm-side">
@@ -754,9 +852,30 @@ function Editor({
             </fieldset>
           </section>
 
+          <section className="adm-panel adm-places" aria-live="polite">
+            <h2>Where it will show</h2>
+            <ul>
+              {places.map((x) => (
+                <li key={x.text} className={x.ok ? "ok" : ""}>
+                  <span aria-hidden="true">{x.ok ? "✓" : "!"}</span> {x.text}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
-        <section className="adm-panel adm-photos">
+        <section
+          className={`adm-panel adm-photos${dragOver ? " is-drop" : ""}`}
+          onDragOver={(e) => {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+          }}
+          onDrop={dropPhotos}
+        >
           <div className="adm-photos-head">
             <h2>Photos</h2>
             <label className="adm-btn primary">
@@ -767,13 +886,13 @@ function Editor({
                 multiple
                 hidden
                 onChange={(e) => {
-                  addFiles(e.target.files);
+                  addFiles(Array.from(e.target.files ?? []));
                   e.target.value = "";
                 }}
               />
             </label>
           </div>
-          <p className="adm-muted">The first photo is the main photo. Use ← → to change the order. Alt text describes the photo for search engines and screen readers; if empty, the product title is used.</p>
+          <p className="adm-muted">Choose photos or drag them here from your computer. The first photo is the main one: press ★ on another photo to make it the main one, or ← → to change the order. Alt text describes the photo for search engines and screen readers; if empty, the product title is used.</p>
           {f.photos.length ? (
             <ul className="adm-imgs">
               {f.photos.map((ph, i) => (
@@ -782,6 +901,11 @@ function Editor({
                     <img src={sized(ph.url, 300)} alt={ph.alt || `Photo ${i + 1}`} loading="lazy" />
                     {i === 0 ? <span className="adm-main-tag">Main</span> : null}
                     <span className="adm-img-btns">
+                      {i > 0 ? (
+                        <button type="button" aria-label="Make this the main photo" title="Make this the main photo" onClick={() => makeMain(i)}>
+                          ★
+                        </button>
+                      ) : null}
                       <button type="button" aria-label="Move left" onClick={() => moveImg(i, -1)} disabled={i === 0}>
                         ←
                       </button>
