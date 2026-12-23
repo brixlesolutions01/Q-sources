@@ -9,7 +9,7 @@ This is the **staging** website, not the live one. It must never be indexed by s
 - `npm run dev` for local development.
 - Layout: `app/` (layout, page, CSS), `components/` (one file per page section), `lib/data.ts` (categories, listings, featured units), `lib/i18n.ts` (17 languages).
 - CMS: products live in MySQL on the GoDaddy cPanel host, managed at `/admin/`. PHP API in `public/api/` (`products.php` public, `admin/*` login-only); the site reads it in the browser (`components/CatalogContext.tsx`) and refreshes every 15s. `public/api/seed.json` is the starting list (from `scripts/make-seed.mjs`) and the fallback. DB settings come from the `DB_*` GitHub secrets; the deploy writes `out/api/config.php` (never commit `public/api/config.php`). First-time setup: open `/api/install.php`.
-- The contact form (`components/Contact.tsx`) is still an email draft.
+- The contact form (`components/Contact.tsx`) posts to `public/api/contact.php`: each request is saved (admin → Messages) and emailed to the `CONTACT_TO` GitHub secret (a test address on staging; the client's address at launch). The sender (`contact_from`) is set in the deploy workflow.
 
 ## Colors
 

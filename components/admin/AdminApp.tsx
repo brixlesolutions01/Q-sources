@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import { ALL_CATEGORY_CHOICES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
 import { productSections } from "@/lib/productSections";
-import { ApiError, api, type AdminProduct, type ProductInput, type Seo } from "./api";
+import { ApiError, api, type AdminProduct, type Message, type ProductInput, type Seo } from "./api";
 import { cleanHtml } from "@/lib/sanitize";
 import RichText from "./RichText";
 import { ConfirmProvider, useConfirm } from "./Dialog";
 import GalleryManager from "./Gallery";
+import Messages from "./Messages";
 
 /* ============ Admin panel: log in, then manage the products ============ */
 
@@ -135,7 +136,11 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
     } else window.scrollTo({ top: 0, behavior: "instant" });
   }, [view]);
   /* which part of the site is being managed */
-  const [section, setSection] = useState<"products" | "gallery">("products");
+  const [section, setSection] = useState<"products" | "gallery" | "messages">("products");
+  /* requests from the contact form, loaded at once so the tab can show how many are new */
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(true);
+  const unread = messages.filter((m) => !m.seen).length;
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
 
@@ -190,6 +195,13 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    api.messages
+      .list()
+      .then((r) => setMessages(r.items), handle)
+      .finally(() => setMessagesLoading(false));
+  }, [handle, section]);
 
   useEffect(() => {
     if (!notice) return;
@@ -317,6 +329,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
               [
                 ["products", "Products"],
                 ["gallery", "Gallery"],
+                ["messages", unread ? `Messages (${unread})` : "Messages"],
               ] as const
             ).map(([k, label]) => (
               <button
@@ -378,6 +391,8 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
           <PasswordForm onDone={() => setView({ mode: "list" })} onError={handle} onNotice={setNotice} />
         ) : section === "gallery" ? (
           <GalleryManager onError={handle} onNotice={setNotice} onDirty={onDirty} leave={leave} />
+        ) : section === "messages" ? (
+          <Messages items={messages} loading={messagesLoading} setItems={setMessages} onError={handle} onNotice={setNotice} />
         ) : view.mode === "edit" ? (
           <Editor product={view.product} onCancel={() => leave(() => setView({ mode: "list" }))} onSaved={saved} onError={handle} onDirty={onDirty} />
         ) : (

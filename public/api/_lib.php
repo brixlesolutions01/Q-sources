@@ -420,6 +420,37 @@ function gallery_setup(): void {
   $done = true;
 }
 
+/* ---------- messages from the contact form ---------- */
+
+/* Made on first use, like the gallery table. "visitor" is a hash of the IP
+   address, only used to limit how many requests one visitor can send. */
+function messages_setup(): void {
+  static $done = false;
+  if ($done) return;
+  if (is_sqlite()) {
+    $id = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = '';
+  } else {
+    $id = 'INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY';
+    $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+  }
+  db()->exec("CREATE TABLE IF NOT EXISTS messages (
+    id $id,
+    intent VARCHAR(80) NOT NULL DEFAULT '',
+    category VARCHAR(80) NOT NULL DEFAULT '',
+    details TEXT NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    company VARCHAR(160) NOT NULL DEFAULT '',
+    email VARCHAR(190) NOT NULL,
+    phone VARCHAR(60) NOT NULL DEFAULT '',
+    visitor VARCHAR(64) NOT NULL DEFAULT '',
+    seen SMALLINT NOT NULL DEFAULT 0,
+    mailed SMALLINT NOT NULL DEFAULT 0,
+    created_at VARCHAR(20) NOT NULL
+  )$tail");
+  $done = true;
+}
+
 const UPLOAD_IMAGE_RE = '#^/uploads/\d{4}/\d{2}/[a-z0-9-]+\.(jpe?g|png|webp|gif)$#i';
 const UPLOAD_VIDEO_RE = '#^/uploads/\d{4}/\d{2}/[a-z0-9-]+\.(mp4|webm)$#i';
 

@@ -56,6 +56,22 @@ export type GalleryItem = {
   updated_at: string;
 };
 
+/* a request sent with the contact form */
+export type Message = {
+  id: number;
+  intent: string;
+  category: string;
+  details: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  seen: boolean;
+  /* false: saved here, but its email did not go out */
+  mailed: boolean;
+  created_at: string;
+};
+
 export type GalleryInput = Pick<GalleryItem, "kind" | "src" | "poster" | "title" | "caption" | "alt" | "published">;
 
 export type ProductInput = Omit<AdminProduct, "id" | "slug" | "sort" | "updated_at"> & { slug?: string };
@@ -115,6 +131,11 @@ export const api = {
     update: (id: number, g: GalleryInput) => call<{ item: GalleryItem }>(`gallery.php?id=${id}`, { method: "PUT", body: JSON.stringify(g) }),
     remove: (id: number) => call(`gallery.php?id=${id}`, { method: "DELETE" }),
     order: (ids: number[]) => call("gallery.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
+  },
+  messages: {
+    list: () => call<{ items: Message[] }>("messages.php"),
+    seen: (id: number, seen: boolean) => call(`messages.php?id=${id}`, { method: "PUT", body: JSON.stringify({ seen }) }),
+    remove: (id: number) => call(`messages.php?id=${id}`, { method: "DELETE" }),
   },
   password: (current: string, password: string) => call("password.php", { method: "POST", body: JSON.stringify({ current, password }) }),
 };

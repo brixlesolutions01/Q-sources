@@ -52,17 +52,21 @@ jobs:
           DB_NAME: ${{ secrets.DB_NAME }}
           DB_USER: ${{ secrets.DB_USER }}
           DB_PASS: ${{ secrets.DB_PASS }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
         run: |
           if [ -z "$DB_NAME" ]; then
             echo "::warning::DB_NAME secret not set: the CMS stays off and the site shows the built-in products."
             exit 0
+          fi
+          if [ -z "$CONTACT_TO" ]; then
+            echo "::warning::CONTACT_TO secret not set: contact form requests are saved in the admin but not emailed."
           fi
           node -e '
             const q = (v) => "\x27" + String(v).replace(/\\/g, "\\\\").replace(/\x27/g, "\\\x27") + "\x27";
             const e = process.env;
             const dsn = "mysql:host=" + (e.DB_HOST || "localhost") + ";dbname=" + e.DB_NAME + ";charset=utf8mb4";
             require("fs").writeFileSync("out/api/config.php",
-              "<?php\nreturn [\n  \x27dsn\x27 => " + q(dsn) + ",\n  \x27user\x27 => " + q(e.DB_USER) + ",\n  \x27pass\x27 => " + q(e.DB_PASS) + ",\n];\n");
+              "<?php\nreturn [\n  \x27dsn\x27 => " + q(dsn) + ",\n  \x27user\x27 => " + q(e.DB_USER) + ",\n  \x27pass\x27 => " + q(e.DB_PASS) + ",\n  \x27contact_to\x27 => " + q(e.CONTACT_TO || "") + ",\n  \x27contact_from\x27 => \x27noreply@staging.q-resources.com\x27,\n];\n");
           '
           php -l out/api/config.php
 
