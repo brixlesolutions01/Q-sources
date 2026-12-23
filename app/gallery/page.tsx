@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Gallery from "@/components/Gallery";
 
 export const metadata: Metadata = {
-  title: "Oilfield Equipment Gallery | Q-Resources",
-  description:
-    "Explore Q-Resources' past and present oilfield equipment portfolio, featuring slickline units, E-Line equipment, authentic photography, and equipment videos.",
+  title: "Gallery | Quantum Resource Facilius",
+  description: "Photos and videos of wireline, slickline and oilfield equipment from Quantum Resource Facilius.",
 };
 
-/* Photos come from the CMS products (current and sold units); photos and
-   videos from Admin > Gallery are added to them. */
+/* Photos and videos managed in the CMS (Admin > Gallery). */
 export default function GalleryPage() {
   return (
     <main>
