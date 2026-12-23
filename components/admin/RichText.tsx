@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Modal } from "./Dialog";
 import { cleanHtml } from "@/lib/sanitize";
 
-export { cleanHtml };
-
 const SAFE_URL = /^(https?:\/\/|mailto:|tel:|\/)/i;
 const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
+
+/* encodes anything that could break out of a link; %xx codes the browser
+   already made stay as they are */
+const encodeUrl = (url: string) => encodeURI(url).replace(/%25/g, "%");
 
 /* the only way a typed address reaches a link: parsed, and rebuilt only for
    web, email and phone addresses (never javascript: or data:) */
@@ -19,8 +21,8 @@ function safeHref(raw: string): string {
     return "";
   }
   if (!SAFE_PROTOCOLS.includes(u.protocol)) return "";
-  if (u.protocol === "mailto:" || u.protocol === "tel:") return `${u.protocol}${encodeURI(decodeURI(u.pathname))}`;
-  return u.origin === window.location.origin && raw.startsWith("/") ? `${u.pathname}${u.search}${u.hash}` : u.href;
+  if (u.protocol === "mailto:" || u.protocol === "tel:") return encodeUrl(`${u.protocol}${u.pathname}`);
+  return encodeUrl(u.origin === window.location.origin && raw.startsWith("/") ? `${u.pathname}${u.search}${u.hash}` : u.href);
 }
 
 /* "www.site.com" → "https://www.site.com"; "name@x.com" → "mailto:name@x.com" */
@@ -182,7 +184,6 @@ export default function RichText({ value, onChange }: { value: string; onChange:
     if (linkForm.editing) {
       /* change an existing link */
       const a = linkForm.editing;
-      // codeql[js/xss-through-dom] url comes from safeHref(): parsed, and only http(s), mailto or tel
       a.setAttribute("href", url);
       if (text && text !== a.textContent) a.textContent = text;
       setTarget(a);
@@ -199,7 +200,6 @@ export default function RichText({ value, onChange }: { value: string; onChange:
       /* nothing selected (or the text was changed): put a new link at the cursor */
       restore();
       const a = document.createElement("a");
-      // codeql[js/xss-through-dom] url comes from safeHref(): parsed, and only http(s), mailto or tel
       a.setAttribute("href", url);
       a.textContent = text || url.replace(/^(https?:\/\/|mailto:|tel:)/, "");
       setTarget(a);

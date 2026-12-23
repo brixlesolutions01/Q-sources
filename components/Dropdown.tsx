@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-export type DropdownOption = { value: string; label: string };
+type DropdownOption = { value: string; label: string };
 
 /* A dropdown that opens as a list under its field and looks the same in every
    browser (Safari on a Mac draws its own menu over a native select). Works

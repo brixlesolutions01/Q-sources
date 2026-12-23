@@ -10,7 +10,7 @@ import { useWheelSwipe } from "./useWheelSwipe";
 /* One photo in the viewer. tags: small labels over the title (the Gallery
    shows the unit's status and category); href: its listing, shown as a
    "View this unit" button. */
-export type ViewerItem = { src: string; alt: string; caption: string; tags?: string[]; text?: string; href?: string };
+type ViewerItem = { src: string; alt: string; caption: string; tags?: string[]; text?: string; href?: string };
 
 const num = (n: number) => String(n).padStart(2, "0");
 const ZOOM = 2.4;

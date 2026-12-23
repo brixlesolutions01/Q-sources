@@ -51,7 +51,7 @@ export type Item = {
   url: string;
 };
 
-export type Spot = {
+type Spot = {
   slug: string;
   img: string;
   alt: string;
@@ -66,7 +66,6 @@ export type Spot = {
   specs: [string, string][];
 };
 
-export const LIVE_SITE = "https://www.q-resources.com";
 export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
@@ -125,13 +124,13 @@ export const productUrl = (slug: string) => `/equipment/${slug}/`;
 const primaryCat = (p: Product) => CATEGORIES.find((c) => p.categories.includes(c.key))?.key ?? "";
 
 /* label shown on a listing row: every category the product is in */
-export const catLabels = (p: Product) =>
+const catLabels = (p: Product) =>
   [...(p.categories.includes(COMPANIES_KEY) ? [COMPANIES_LABEL] : []), ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => c.label)].join(" · ");
 
 /* summary lines that describe the unit (the first line repeats the type) */
-export const specLines = (p: Product) => p.summary.filter((l, i) => !(i === 0 && p.summary.length > 1 && !l.includes(":")));
+const specLines = (p: Product) => p.summary.filter((l, i) => !(i === 0 && p.summary.length > 1 && !l.includes(":")));
 
-export const toItem = (p: Product): Item => ({
+const toItem = (p: Product): Item => ({
   slug: p.slug,
   t: p.title,
   cat: primaryCat(p),
@@ -147,7 +146,7 @@ export const toItem = (p: Product): Item => ({
 });
 
 /* "Key: value" lines become spec rows */
-export const specPairs = (p: Product): [string, string][] =>
+const specPairs = (p: Product): [string, string][] =>
   p.summary
     .map((l) => l.match(/^([^:]{1,30}):\s*(.+)$/))
     .filter((m): m is RegExpMatchArray => !!m)

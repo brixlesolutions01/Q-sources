@@ -5,7 +5,7 @@ import type { Product } from "./data";
    text, only the box it goes in is chosen. */
 
 export type Spec = { label: string; value: string };
-export type ProductSections = {
+type ProductSections = {
   /* "Make Offer", or "" when the listing has a price or says nothing */
   offer: string;
   /* the starred small print about the price */

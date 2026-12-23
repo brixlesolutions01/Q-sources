@@ -52,7 +52,7 @@ export default function StoryTimeline({ title, items }: { title: string; items: 
       const fill = t.getBoundingClientRect().bottom <= window.innerHeight ? end : Math.min(end, Math.max(0, at));
       f.style.transform = `scaleY(${fill / lineH})`;
       let r = -1;
-      mids.forEach((m, i) => {
+      mids.forEach((_, i) => {
         if (tops[i] <= seen) r = i;
       });
       /* the whole timeline is on screen: every year counts as reached */

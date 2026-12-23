@@ -5,7 +5,8 @@ import { ALL_CATEGORY_CHOICES, productUrl, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
 import { productSections } from "@/lib/productSections";
 import { ApiError, api, type AdminProduct, type ProductInput, type Seo } from "./api";
-import RichText, { cleanHtml } from "./RichText";
+import { cleanHtml } from "@/lib/sanitize";
+import RichText from "./RichText";
 import { ConfirmProvider, useConfirm } from "./Dialog";
 import GalleryManager from "./Gallery";
 
@@ -13,8 +14,8 @@ import GalleryManager from "./Gallery";
 
 /* Two addresses: /login/ shows the log-in screen, /admin/ the panel.
    Logged in on /login/ goes to /admin/; logged out on /admin/ goes to /login/. */
-export const LOGIN_PATH = "/login/";
-export const PANEL_PATH = "/admin/";
+const LOGIN_PATH = "/login/";
+const PANEL_PATH = "/admin/";
 
 export default function AdminApp({ page }: { page: "login" | "panel" }) {
   const [admin, setAdmin] = useState<string | null>(null);

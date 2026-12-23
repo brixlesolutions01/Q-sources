@@ -6,7 +6,6 @@ import { CATEGORIES } from "@/lib/data";
 import { I18N, RTL_LANGS, type Dict } from "@/lib/i18n";
 
 export type Status = "all" | "available" | "sold";
-export type Intent = "Buy equipment" | "Sell equipment" | "Project management";
 
 export type FormState = {
   intent: string;
