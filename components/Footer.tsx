@@ -88,6 +88,9 @@ export default function Footer() {
             </a>
           </span>
         </div>
+        <p className="legal-privacy">
+          <Link href="/privacy-policy/">Privacy Policy</Link>
+        </p>
       </div>
     </footer>
   );
