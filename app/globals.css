@@ -2325,11 +2325,13 @@
   }
   /* Print spec sheet: the photo, the details and how to reach Q */
   /* WhatsApp button, bottom right; under the menus, filters and photo viewer */
-  .wa-btn{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--whatsapp);color:var(--white);box-shadow:0 6px 18px rgba(var(--matte-rgb),.3);transition:background .2s ease,transform .2s ease}
+  .wa-btn{position:fixed;right:calc(24px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--whatsapp);color:var(--white);box-shadow:0 6px 18px rgba(var(--matte-rgb),.3);transition:background .2s ease,transform .2s ease}
   .wa-btn:hover{background:var(--whatsapp-deep);transform:translateY(-2px)}
   .wa-btn:focus-visible{outline:3px solid var(--matte);outline-offset:3px}
   .wa-btn svg{width:30px;height:30px;fill:currentColor}
-  @media (max-width:640px){.wa-btn{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px}.wa-btn.wait{visibility:hidden}}
+  @media (max-width:640px){.wa-btn{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px}}
+  /* narrower than this there is no free margin beside the home page's figures */
+  @media (max-width:1451px){.wa-btn.wait{visibility:hidden}}
   @media (prefers-reduced-motion:reduce){.wa-btn{transition:none}.wa-btn:hover{transform:none}}
   @media print{.wa-btn{display:none}}
 

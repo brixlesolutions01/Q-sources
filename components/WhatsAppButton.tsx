@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { WHATSAPP_URL } from "@/lib/data";
 
 /* Fixed at the bottom right of every page; opens a WhatsApp chat with Q.
-   On phones the home page's first screen is full, so there it waits (.wait in
-   globals.css) until the page is scrolled a little. */
+   On all but wide screens the home page's figures reach that corner, so there it
+   waits (.wait in globals.css) until the page is scrolled a little. */
 export default function WhatsAppButton() {
   const home = usePathname() === "/";
   const [scrolled, setScrolled] = useState(false);
