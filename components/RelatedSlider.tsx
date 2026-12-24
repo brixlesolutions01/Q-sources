@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Product } from "@/lib/data";
+import { productUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { ListingCard } from "./Listing";
 import { Arrow } from "./ui";
@@ -48,7 +48,7 @@ export default function RelatedSlider({ p }: { p: Product }) {
   const track = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: true });
 
-  const self = `/equipment/${p.slug}/`;
+  const self = productUrl(p.slug);
   const seen = new Set([self]);
   const fresh = (it: { url: string }) => !seen.has(it.url) && !!seen.add(it.url);
   /* itemsIn lists them newest first */

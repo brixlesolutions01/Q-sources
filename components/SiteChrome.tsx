@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import Footer from "./Footer";
 import { Header, TopStrip } from "./Header";
 import { takeSection } from "./ui";
+import WhatsAppButton from "./WhatsAppButton";
 
 /* The website's header and footer, on every page except the admin panel. */
 export default function SiteChrome({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
       <Header />
       {children}
       <Footer />
+      <WhatsAppButton />
     </>
   );
 }

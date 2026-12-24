@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, type Product } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, productUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
@@ -121,7 +121,7 @@ export function ProductScreen({ slug }: { slug?: string }) {
   const { getProduct, loaded } = useCatalog();
   const [fromUrl, setFromUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/equipment\/([^/]+)/)?.[1] ?? ""));
+    if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/all-equipment\/([^/]+)/)?.[1] ?? ""));
   }, [slug]);
   const s = slug ?? fromUrl;
   const p = s ? getProduct(s) : undefined;
@@ -373,7 +373,7 @@ export default function ProductView({ p }: { p: Product }) {
               <span aria-hidden="true"> / </span>
             </>
           ) : null}
-          <Link href={`/equipment/${p.slug}/`} aria-current="page" translate="no">
+          <Link href={productUrl(p.slug)} aria-current="page" translate="no">
             {p.title}
           </Link>
         </nav>
@@ -433,7 +433,7 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
           <div className={`pd-pin${pinOn ? " on" : ""}`} inert={!pinOn || undefined}>
             <div className="pd-pin-txt">
-              <b translate={p.price && !p.sold ? "no" : undefined}>{p.sold ? "This unit is sold" : p.price || sec.offer || "Ask for the price"}</b>
+              <b translate={p.price && !p.sold ? "no" : undefined}>{p.sold ? "This unit is sold" : p.price || "Ask for the price"}</b>
               <span>
                 Questions? Call <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.label}</a>
               </span>
@@ -446,36 +446,30 @@ export default function ProductView({ p }: { p: Product }) {
           <section className="pd-box pd-head">
           <h1 translate="no">{p.title}</h1>
           <p className="pd-sku">
-            <span className={`pill ${p.sold ? "sold" : "avail"}`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
+            {p.sold ? <span className="pill sold">{t("st_sold")}</span> : null}
             {p.sku ? (
               <span>
-                SKU <b translate="no">{p.sku}</b>
+                SKU: <b translate="no">{p.sku}</b>
               </span>
             ) : null}
+            {p.sold ? null : (
+              <span>
+                Quantity: <b translate="no">{sec.quantity}</b>
+              </span>
+            )}
           </p>
-          {sec.lead ? <p className="pd-lead">{sec.lead}</p> : null}
+          {sec.intro ? <p className="pd-lead">{sec.intro}</p> : null}
           {p.price ? (
             <p className="pd-price" translate="no">
               {p.was ? <s>{p.was}</s> : null}
               {p.price}
             </p>
           ) : null}
-          {!p.price && sec.offer ? <p className="pd-price">{sec.offer}</p> : null}
           {sec.notes.map((note) => (
             <p key={note} className="pd-note">
               {note}
             </p>
           ))}
-          {sec.highlights.length ? (
-            <ul className="pd-key">
-              {sec.highlights.map((x) => (
-                <li key={x.label + x.value}>
-                  {x.label ? <span>{x.label}</span> : null}
-                  <b>{x.value}</b>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <div className="pd-actions" ref={actionsRef}>
             {enquire}
           </div>
@@ -506,7 +500,7 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
 
           {sec.specs.length ? (
-            <Box id="pd-specs" title={sec.specsInTop ? "More Specs" : "Technical Specs"}>
+            <Box id="pd-specs" title="Specifications">
               <dl className="pd-spec-grid">
                 {sec.specs.map((x) => (
                   <div key={x.label + x.value}>

@@ -69,6 +69,8 @@ type Spot = {
 export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
 export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+/* the WhatsApp button: country code and number, digits only */
+export const WHATSAPP_URL = "https://wa.me/14232326192";
 /* where every call to action on the site leads: the request form on the Contact page */
 export const CONTACT_FORM_URL = "/contact/";
 /* The Categories menu, in order. "All Equipment" and "Companies for Sale"
@@ -129,7 +131,7 @@ export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key)
    Services page at that section */
 export const SERVICE_PAGES: Record<string, string> = { sell: "sell-equipment", find: "find-equipment", "project-management": "project-management" };
 export const serviceUrl = (id: string) => `/services/${SERVICE_PAGES[id]}/`;
-export const productUrl = (slug: string) => `/equipment/${slug}/`;
+export const productUrl = (slug: string) => `/all-equipment/${slug}/`;
 
 /* first menu category a product belongs to */
 const primaryCat = (p: Product) => CATEGORIES.find((c) => p.categories.includes(c.key))?.key ?? "";

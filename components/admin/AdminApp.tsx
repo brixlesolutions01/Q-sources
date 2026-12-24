@@ -628,7 +628,7 @@ function Editor({
     const paragraphs = f.html.split(/<\/(?:p|li|h[2-4])>|<br\s*\/?>/i).map(plain).filter(Boolean);
     const draft = { title: f.title, price: f.price, summary: f.summary.split("\n"), description: paragraphs, specs: [] } as unknown as Product;
     const sec = productSections(draft);
-    return sec.specsInTop ? [...sec.highlights, ...sec.specs] : sec.specs;
+    return sec.specs;
   };
   const found = f.specs.length ? [] : readSpecs();
 
@@ -685,8 +685,8 @@ function Editor({
         message: (
           <>
             <p>The product page will move to:</p>
-            <p className="adm-modal-code">/equipment/{toSlug(f.slug)}/</p>
-            <p>The old address /equipment/{product?.slug}/ will stop working, so links to it elsewhere will break.</p>
+            <p className="adm-modal-code">/all-equipment/{toSlug(f.slug)}/</p>
+            <p>The old address /all-equipment/{product?.slug}/ will stop working, so links to it elsewhere will break.</p>
           </>
         ),
         confirmLabel: "Change address",
@@ -766,7 +766,7 @@ function Editor({
             <textarea rows={8} value={f.summary} onChange={(e) => set("summary", e.target.value)} placeholder={"Cased Hole Truck\nVIN: 1XKDD49X…\nMiles: 63,785\nHours: 8,128"} />
           </label>
           <div className="adm-field">
-            <span>Technical specs — shown as rows on the product page, in this order. The first five appear beside the photos.</span>
+            <span>Technical specs — shown as rows on the product page, in this order. A row named “Quantity” shows at the top, beside the SKU.</span>
             {f.specs.length ? (
               <ul className="adm-specs">
                 {f.specs.map((x, i) => (
@@ -814,12 +814,12 @@ function Editor({
             <label className="adm-field">
               <span>Page address (URL)</span>
               <span className="adm-url">
-                <em>/equipment/</em>
+                <em>/all-equipment/</em>
                 <input value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder={toSlug(f.title) || "made-from-the-title"} />
                 <em>/</em>
               </span>
               <small className="adm-hint">
-                Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/equipment/{slugNow}/</b>
+                Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/all-equipment/{slugNow}/</b>
                 {slugChanged ? ". The old address will stop working." : ""}
               </small>
             </label>

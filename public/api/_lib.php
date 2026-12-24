@@ -188,10 +188,12 @@ function slugify(string $s): string {
 
 /* The address the admin typed (or the title), made into a URL part. */
 function clean_slug(string $s): string {
-  return slugify(preg_replace('#^.*/equipment/#', '', $s) ?? $s);
+  return slugify(preg_replace('#^.*/(all-)?equipment/#', '', $s) ?? $s);
 }
 
 function slug_taken(string $slug, ?int $exceptId = null): bool {
+  /* products and categories share /all-equipment/<address>/ */
+  if (in_array($slug, CATEGORY_KEYS, true)) return true;
   $names = slug_names();
   /* an old address forwards to its new one, so no product can use it again */
   if (isset($names[$slug])) return true;

@@ -45,11 +45,14 @@ const SHEET_CATEGORIES = {
   "slickline-company-assets": ["companies-for-sale"],
 };
 
+/* the "2" in the old name is the quantity, shown beside the SKU */
+const TITLES = { "warrior-sds-logging-panel": "Warrior 7 System Panels" };
+
 const FEATURED = new Set(["cased-hole-truck-2011-peterbilt-348", "cased-hole-truck-2015-kenworth-t800", "swab-rig-kenworth-2015-t800"]);
 
 const products = site.products.map((p, i) => ({
   slug: SLUGS[p.slug] ?? p.slug,
-  title: p.title,
+  title: TITLES[p.slug] ?? p.title,
   sku: p.sku ?? "",
   price: p.price ?? "",
   was: p.was ?? "",
