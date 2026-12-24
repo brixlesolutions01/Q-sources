@@ -518,7 +518,7 @@ const startHtml = (p: AdminProduct) => p.description_html || p.description.map((
 const toSlug = (s: string) =>
   s
     .toLowerCase()
-    .replace(/^.*\/equipment\//, "")
+    .replace(/^.*\/(?:all-)?equipment\//, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
