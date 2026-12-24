@@ -133,7 +133,6 @@ export function ProductScreen({ slug }: { slug?: string }) {
     const seo = p.seo?.enabled ? p.seo : null;
     const title = (seo && p.meta_title?.trim()) || p.title;
     const desc = (seo && p.meta_description?.trim()) || "";
-    const before = document.title;
     document.title = `${title} | Quantum Resource Facilius`;
     const undo: (() => void)[] = [];
     if (seo) {
@@ -149,10 +148,8 @@ export function ProductScreen({ slug }: { slug?: string }) {
       if (img) undo.push(setHead("property", "og:image", abs(img)));
       undo.push(setHead("name", "twitter:card", img ? "summary_large_image" : "summary"));
     }
-    return () => {
-      document.title = before;
-      undo.reverse().forEach((fn) => fn());
-    };
+    /* the next page sets its own title */
+    return () => undo.reverse().forEach((fn) => fn());
   }, [p]);
 
   if (!p) {
