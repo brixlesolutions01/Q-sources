@@ -2358,8 +2358,6 @@
      under the hero. It only grows taller when the text needs more room */
   .svp{--svp-lap:110px;--svp-below:180px}
   .svp-hero{--svp-top:116px;display:flex;align-items:center;min-height:calc(100svh - var(--svp-top) - var(--svp-below));position:relative;isolation:isolate;overflow:hidden;background:var(--matte-3);color:var(--white)}
-  /* one service's page: no cards over the end of the hero, so it is shorter */
-  .svp.svp-one{--svp-lap:0px;--svp-below:38svh}
   .svp-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
   .svp-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(var(--shade-rgb),.94) 0%,rgba(var(--shade-rgb),.8) 45%,rgba(var(--shade-rgb),.2) 100%)}
   .svp-hero .wrap{width:100%;padding-top:clamp(24px,4.5svh,64px);padding-bottom:calc(clamp(24px,4.5svh,64px) + var(--svp-lap))}

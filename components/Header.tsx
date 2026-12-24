@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl, serviceUrl } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
 import { SERVICES } from "./Services";
 import { PhoneIcon, SocialLinks } from "./icons";
+import { ServiceLink } from "./ui";
 
 export function TopStrip() {
   return (
@@ -185,14 +186,14 @@ export function Header() {
             </div>
           </div>
           <div className="has-drop drop-sm">
-            <Link className={`dropbtn${svcOn ? " active" : ""}`} href="/services/" aria-current={pathname === "/services/" ? "page" : undefined} aria-haspopup="true">
+            <Link className={`dropbtn${svcOn ? " active" : ""}`} href="/services/" aria-current={svcOn ? "page" : undefined} aria-haspopup="true">
               <span>{t("foot_services")}</span> <span className="caret" aria-hidden="true"></span>
             </Link>
             <div className="mega mega-sm" role="menu" aria-label="Services">
               {SERVICES.map((s) => (
-                <Link key={s.id} role="menuitem" href={serviceUrl(s.id)} onClick={closeMenus}>
+                <ServiceLink key={s.id} role="menuitem" id={s.id} onClick={closeMenus}>
                   {s.title}
-                </Link>
+                </ServiceLink>
               ))}
             </div>
           </div>
@@ -274,9 +275,9 @@ export function Header() {
         {mSub === "svc" ? (
           <div className="m-cats" id="mSubSvc">
             {SERVICES.map((s) => (
-              <Link key={s.id} href={serviceUrl(s.id)} onClick={closeMenus}>
+              <ServiceLink key={s.id} id={s.id} onClick={closeMenus}>
                 {s.title}
-              </Link>
+              </ServiceLink>
             ))}
           </div>
         ) : null}

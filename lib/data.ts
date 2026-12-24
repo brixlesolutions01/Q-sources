@@ -117,7 +117,8 @@ export const SEED_SLUGS: string[] = seed.products.map((p) => p.slug);
 export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key);
 /* a category's page; Companies for Sale has its own */
 export const categoryUrl = (key: string) => (key === COMPANIES_KEY ? "/companies-for-sale/" : `/category/${key}/`);
-/* each service has its own page: /services/<address>/ */
+/* each service has its own address, /services/<address>/: it opens the one
+   Services page at that section */
 export const SERVICE_PAGES: Record<string, string> = { sell: "sell-equipment", find: "find-equipment", "project-management": "project-management" };
 export const serviceUrl = (id: string) => `/services/${SERVICE_PAGES[id]}/`;
 export const productUrl = (slug: string) => `/equipment/${slug}/`;

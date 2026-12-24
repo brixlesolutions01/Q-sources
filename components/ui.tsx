@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { CONTACT_FORM_URL, serviceUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
 
 const reducedMotion = () =>
@@ -86,11 +86,34 @@ export function SectionLink({
         onClick?.(e);
         /* a new tab or window opens the page as usual */
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        const el = to === pathname ? document.getElementById(section) : null;
+        const here = to === pathname || (to === "/services/" && pathname.startsWith(to));
+        const el = here ? document.getElementById(section) : null;
         if (el) {
           e.preventDefault();
           el.scrollIntoView({ behavior: "smooth", block: "start" });
         } else waiting = { page: to, id: section };
+      }}
+    />
+  );
+}
+
+/* A link to one service. Its address (/services/sell-equipment/) opens the
+   Services page at that section; already on that page, it scrolls there. */
+export function ServiceLink({ id, onClick, ...rest }: { id: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "id">) {
+  const pathname = usePathname();
+  const to = serviceUrl(id);
+  return (
+    <Link
+      {...rest}
+      href={to}
+      onClick={(e) => {
+        onClick?.(e);
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const el = pathname.startsWith("/services/") ? document.getElementById(id) : null;
+        if (!el) return;
+        e.preventDefault();
+        window.history.replaceState(null, "", to);
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
     />
   );
