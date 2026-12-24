@@ -68,6 +68,8 @@ AddType font/woff2 .woff2
     RewriteRule ^equipment/swab-rig-2/?$ /equipment/swab-rig-2014-kenworth-t800/ [R=301,L]
     RewriteRule ^equipment/swab-rig-kenworth-2015-t800/?$ /equipment/swab-rig-2015-kenworth-t800/ [R=301,L]
     RewriteRule ^equipment/warrior-sds-logging-panel/?$ /equipment/warrior-7-system-panels/ [R=301,L]
+    # the test entry that became the real 2010 Kenworth T800 (SLK-01)
+    RewriteRule ^equipment/slickline-truck-with-crane-2010-kenworth-t800/?$ /equipment/slickline-truck-with-mast-crane/ [R=301,L]
     # Categories live at /all-equipment/<key>/. The three hidden while they have no
     # listings (RESTING_CATEGORIES in lib/data.ts) open All Equipment.
     RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|companies-for-sale)(?:&|$)
