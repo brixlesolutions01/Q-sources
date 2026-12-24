@@ -3,7 +3,7 @@
    addresses forwarded. Runs only through `npm run build:live`; a normal
    build (staging) never gets any of this. */
 
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const home = readFileSync("out/index.html", "utf8");
 if (/name="robots" content="noindex/.test(home)) throw new Error("This is a staging build (noindex). Use: npm run build:live");
@@ -15,13 +15,27 @@ const swap = (from, to, what) => {
   rules = next;
 };
 swap(/# Keep this site out of search engines[^\n]*\n<IfModule mod_headers\.c>\n[^\n]*X-Robots-Tag[^\n]*\n<\/IfModule>\n/, "", "the noindex header");
+// old WordPress product addresses go straight to the product's new name
+const names = JSON.parse(readFileSync("public/api/slug-names.json", "utf8"));
+const renamed = Object.entries(names).map(([from, to]) => `    RewriteRule ^product/${from}/?$ /equipment/${to}/ [R=301,L]\n`).join("");
+const generic = "    RewriteRule ^product/([^/]+)/?$ ";
+const live = readFileSync("scripts/live/redirects.htaccess", "utf8").replace(/\r\n/g, "\n");
+if (!live.includes(generic)) throw new Error("scripts/live/redirects.htaccess: the product rule was not found");
 swap(
   /    # Staging has a Let's Encrypt certificate[\s\S]*?https:\/\/staging\.q-resources\.com%\{REQUEST_URI\} \[R=301,L\]\n/,
-  readFileSync("scripts/live/redirects.htaccess", "utf8").replace(/\r\n/g, "\n"),
+  live.replace(generic, () => renamed + generic),
   "the staging https rule",
 );
 if (/staging|X-Robots-Tag/i.test(rules)) throw new Error("Staging rules are still in .htaccess");
 writeFileSync("out/.htaccess", rules);
+
+// every page in the sitemap and every page an old address forwards to must exist
+const sitemap = readFileSync("scripts/live/sitemap.php", "utf8");
+const pages = [...sitemap.matchAll(/'(\/(?:[a-z-]+\/)*)'/g)].map((m) => m[1]).filter((p) => p !== "/equipment/");
+const targets = [...rules.matchAll(/^\s*RewriteRule \S+ (\/[a-z0-9/-]*)\?? \[R=301/gm)].map((m) => m[1]);
+for (const page of new Set([...pages, ...targets])) {
+  if (!existsSync(`out${page}index.html`)) throw new Error(`${page} is in the sitemap or forwards but is not a page`);
+}
 
 copyFileSync("scripts/live/sitemap.php", "out/api/sitemap.php");
 writeFileSync("out/robots.txt", "User-agent: *\nDisallow: /admin/\nDisallow: /api/admin/\n\nSitemap: https://www.q-resources.com/sitemap.xml\n");

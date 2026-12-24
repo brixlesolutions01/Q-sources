@@ -13,14 +13,13 @@
 
     # Addresses of the old WordPress website: visitors, saved links and Google
     # go to the same thing here. Listings that are not shown any more go to
-    # their category.
-    RewriteRule ^product/slickline-truck-with-mast-crane/?$ /category/slickline/ [R=301,L]
-    RewriteRule ^product/(tooling-perforating-guns|tooling-for-sale-2-used-probe-40-arm-calipers|tooling-2-3-4-probe-radials-and-gamma-ray|tooling-2-3-4-teckco-bond-tools|probe-radial-gamma-ray-ccls|probe-2-3-4-6-magnet-collar-locator-big-pipe)/?$ /category/downhole-tooling/ [R=301,L]
+    # All Equipment. Renamed products are added here by scripts/make-live.mjs.
+    RewriteRule ^product/(tooling-perforating-guns|tooling-for-sale-2-used-probe-40-arm-calipers|tooling-2-3-4-probe-radials-and-gamma-ray|tooling-2-3-4-teckco-bond-tools|probe-radial-gamma-ray-ccls|probe-2-3-4-6-magnet-collar-locator-big-pipe)/?$ /all-equipment/ [R=301,L]
     RewriteRule ^product/([^/]+)/?$ /equipment/$1/ [R=301,L]
-    RewriteRule ^product-category/e-line(/.*)?$ /category/e-line-cased-hole/ [R=301,L]
-    RewriteRule ^product-category/tooling(/.*)?$ /category/downhole-tooling/ [R=301,L]
-    RewriteRule ^product-category/(slickline|support-equipment|swab-rigs)(/.*)?$ /category/$1/ [R=301,L]
-    RewriteRule ^product-category/companies-for-sale(/.*)?$ /all-equipment/?cat=companies-for-sale [R=301,L]
+    RewriteRule ^product-category/e-line(/.*)?$ /all-equipment/e-line-cased-hole/ [R=301,L]
+    RewriteRule ^product-category/tooling(/.*)?$ /all-equipment/ [R=301,L]
+    RewriteRule ^product-category/(slickline|support-equipment|swab-rigs)(/.*)?$ /all-equipment/$1/ [R=301,L]
+    RewriteRule ^product-category/companies-for-sale(/.*)?$ /all-equipment/companies-for-sale/ [R=301,L]
     RewriteRule ^(product-category|product-tag|shop|contact/available-assets|home-1)(/.*)?$ /all-equipment/ [R=301,L]
     RewriteRule ^marketing-resources/?$ /services/ [R=301,L]
     RewriteRule ^employment-opportunities/?$ /contact/ [R=301,L]
