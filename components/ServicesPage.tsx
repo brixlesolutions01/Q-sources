@@ -4,10 +4,10 @@ import { CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
-import { Arrow, IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal, SectionLink } from "./ui";
 
 /* /services/: brokerage, sourcing and project management on one page.
-   #sell, #find and #project-management are linked from the header menu and
+   The sections sell, find and project-management are linked from the header menu and
    the home page cards, so keep those ids. */
 
 const OVERVIEW = [
@@ -205,12 +205,12 @@ export default function ServicesPage() {
             (E-Line) equipment, alongside project management and buyer representation services.
           </p>
           <div className="svp-hero-ctas">
-            <a className="btn-o" href="#sell">
+            <SectionLink className="btn-o" section="sell">
               Sell Equipment
-            </a>
-            <a className="svp-btn-line" href="#find">
+            </SectionLink>
+            <SectionLink className="svp-btn-line" section="find">
               Find Equipment
-            </a>
+            </SectionLink>
           </div>
         </div>
       </section>
@@ -223,7 +223,7 @@ export default function ServicesPage() {
           </h2>
           <div className="svp-over-grid">
             {OVERVIEW.map((s, i) => (
-              <a key={s.id} className="svp-card" href={`#${s.id}`}>
+              <SectionLink key={s.id} className="svp-card" section={s.id}>
                 <span className="svp-card-top" aria-hidden="true">
                   <span className="svp-card-ic">
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -237,7 +237,7 @@ export default function ServicesPage() {
                 <span className="svp-card-go">
                   {s.link} <Arrow />
                 </span>
-              </a>
+              </SectionLink>
             ))}
           </div>
         </div>

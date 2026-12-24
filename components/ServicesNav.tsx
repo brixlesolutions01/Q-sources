@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { scrollToId } from "./ui";
+import { SectionLink } from "./ui";
 
 /* Services page: a bar of section links that sticks under the header while
    the page scrolls, and underlines the section being read. It also keeps
@@ -52,7 +52,7 @@ export default function ServicesNav({ items }: { items: { id: string; label: str
   /* keep the underlined link in view when the bar scrolls sideways (phones) */
   useEffect(() => {
     const bar = ref.current;
-    const link = active ? bar?.querySelector<HTMLElement>(`a[href="#${active}"]`) : null;
+    const link = active ? bar?.querySelector<HTMLElement>(`a[data-section="${active}"]`) : null;
     if (!bar || !link) return;
     const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
     bar.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
@@ -62,15 +62,15 @@ export default function ServicesNav({ items }: { items: { id: string; label: str
     <nav className="svp-nav" aria-label="On this page" ref={ref}>
       <div className="wrap">
         {items.map((i) => (
-          <a
+          <SectionLink
             key={i.id}
-            href={`#${i.id}`}
+            section={i.id}
+            data-section={i.id}
             className={active === i.id ? "on" : undefined}
             aria-current={active === i.id ? "true" : undefined}
-            onClick={(e) => scrollToId(e, i.id)}
           >
             {i.label}
-          </a>
+          </SectionLink>
         ))}
       </div>
     </nav>

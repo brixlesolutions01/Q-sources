@@ -115,6 +115,8 @@ export const SEED_PRODUCTS: Product[] = seed.products.filter((p) => p.published)
 export const SEED_SLUGS: string[] = seed.products.map((p) => p.slug);
 
 export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key);
+/* a category's page; Companies for Sale has its own */
+export const categoryUrl = (key: string) => (key === COMPANIES_KEY ? "/companies-for-sale/" : `/category/${key}/`);
 export const productUrl = (slug: string) => `/equipment/${slug}/`;
 
 /* first menu category a product belongs to */

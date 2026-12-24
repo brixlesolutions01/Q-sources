@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
 
@@ -59,12 +60,40 @@ export function Reveal({
   );
 }
 
-/* Jump to a section of the same page without putting "#id" in the address. */
-export function scrollToId(e: { preventDefault: () => void }, id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  e.preventDefault();
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+/* A link to a section of a page. The address stays the page's own, without
+   "#id": on the same page it scrolls there; from another page it opens that
+   page first and SiteChrome scrolls to the section (takeSection). */
+let waiting: { page: string; id: string } | null = null;
+export function takeSection(pathname: string) {
+  const id = waiting?.page === pathname ? waiting.id : "";
+  waiting = null;
+  return id;
+}
+
+export function SectionLink({
+  page,
+  section,
+  onClick,
+  ...rest
+}: { page?: string; section: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const pathname = usePathname();
+  const to = page ?? pathname;
+  return (
+    <Link
+      {...rest}
+      href={to}
+      onClick={(e) => {
+        onClick?.(e);
+        /* a new tab or window opens the page as usual */
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const el = to === pathname ? document.getElementById(section) : null;
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else waiting = { page: to, id: section };
+      }}
+    />
+  );
 }
 
 /* Link to the request form on the Contact page, from any page. It presets

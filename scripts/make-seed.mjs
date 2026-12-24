@@ -11,6 +11,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const site = JSON.parse(readFileSync(new URL("../content/site.json", import.meta.url), "utf8"));
 
+/* products with a simpler page address than on the old site */
+const SLUGS = JSON.parse(readFileSync(new URL("../public/api/slug-names.json", import.meta.url), "utf8"));
+
 const CAT_MAP = {
   "e-line": "e-line-cased-hole",
   slickline: "slickline",
@@ -31,7 +34,7 @@ const HIDDEN = new Set([
 const FEATURED = new Set(["cased-hole-truck-2011-peterbilt-348", "cased-hole-truck-2015-kenworth-t800", "swab-rig-kenworth-2015-t800"]);
 
 const products = site.products.map((p, i) => ({
-  slug: p.slug,
+  slug: SLUGS[p.slug] ?? p.slug,
   title: p.title,
   sku: p.sku ?? "",
   price: p.price ?? "",

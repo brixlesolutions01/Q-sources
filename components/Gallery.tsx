@@ -7,7 +7,7 @@ import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
 import { SOCIAL } from "./icons";
-import { Arrow, IntentLink, Reveal, scrollToId } from "./ui";
+import { Arrow, IntentLink, Reveal, SectionLink } from "./ui";
 import PhotoViewer from "./PhotoViewer";
 import VideoFacade from "./VideoFacade";
 
@@ -339,9 +339,9 @@ export default function Gallery() {
               <ul className="gl-stats">
                 {stats.map((s) => (
                   <li key={s.id}>
-                    <a href={`#${s.id}`} onClick={(e) => scrollToId(e, s.id)}>
+                    <SectionLink section={s.id}>
                       <b>{s.n}</b> {s.label}
-                    </a>
+                    </SectionLink>
                   </li>
                 ))}
               </ul>
@@ -449,7 +449,7 @@ export default function Gallery() {
             <div className="q-cta-copy">
               <h2 id="gl-cta">Looking for Similar Equipment?</h2>
               <p>
-                Our <Link href="/services/#find">equipment sourcing</Link> capabilities extend beyond our currently listed inventory. Share your
+                Our <SectionLink page="/services/" section="find">equipment sourcing</SectionLink> capabilities extend beyond our currently listed inventory. Share your
                 equipment requirements with our team, and we can help you identify suitable opportunities.
               </p>
             </div>

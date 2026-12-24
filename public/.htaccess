@@ -56,6 +56,23 @@ AddType font/woff2 .woff2
     RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
     RewriteRule ^ https://staging.q-resources.com%{REQUEST_URI} [R=301,L]
 
+    # Addresses that were made simpler: the old ones forward to the new ones.
+    # Products: keep this list the same as public/api/slug-names.json.
+    RewriteRule ^equipment/pf2008-508/?$ /equipment/cased-hole-truck-2008-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/pf2009-169/?$ /equipment/cased-hole-truck-2009-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/pf2013-817/?$ /equipment/cased-hole-truck-2013-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-2/?$ /equipment/slickline-truck-2011-kenworth-t440/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-3/?$ /equipment/slickline-truck-2012-kenworth-t440/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-4/?$ /equipment/slickline-truck-2003-international-4400/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-5/?$ /equipment/slickline-truck-2005-international-4400/ [R=301,L]
+    RewriteRule ^equipment/swab-rig-2/?$ /equipment/swab-rig-2014-kenworth-t800/ [R=301,L]
+    RewriteRule ^equipment/swab-rig-kenworth-2015-t800/?$ /equipment/swab-rig-2015-kenworth-t800/ [R=301,L]
+    RewriteRule ^equipment/warrior-sds-logging-panel/?$ /equipment/warrior-7-system-panels/ [R=301,L]
+    RewriteCond %{QUERY_STRING} (?:^|&)cat=companies-for-sale(?:&|$)
+    RewriteRule ^all-equipment/?$ /companies-for-sale/? [R=301,L]
+    RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|downhole-tooling|coiled-tubing|pce)(?:&|$)
+    RewriteRule ^all-equipment/?$ /category/%1/? [R=301,L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^equipment/([^/]+)/?$ /equipment-view/index.html [L]

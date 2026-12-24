@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION } from "@/lib/data";
+import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
-import { IntentLink, Reveal } from "./ui";
+import { IntentLink, Reveal, SectionLink } from "./ui";
 
 export default function Footer() {
   const { t, catLabel } = useSite();
@@ -32,7 +32,7 @@ export default function Footer() {
             <ul>
               {cats.map((c) => (
                 <li key={c.key}>
-                  <Link href={`/category/${c.key}/`}>{catLabel(c.key)}</Link>
+                  <Link href={categoryUrl(c.key)}>{catLabel(c.key)}</Link>
                 </li>
               ))}
               {CATEGORIES.length > cutAt ? (
@@ -60,7 +60,7 @@ export default function Footer() {
                 <IntentLink intent="Project management">Project Management</IntentLink>
               </li>
               <li>
-                <Link href="/#spotlight">Featured Equipment</Link>
+                <SectionLink page="/" section="spotlight">Featured Equipment</SectionLink>
               </li>
             </ul>
           </div>

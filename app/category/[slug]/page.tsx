@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Listing from "@/components/Listing";
-import PageHead from "@/components/PageHead";
+import EquipmentPage from "@/components/EquipmentPage";
 import { CATEGORIES, categoryOf } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,19 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${c?.label ?? "Category"} | Quantum Resource Facilius` };
 }
 
-/* One page per menu category. Categories with no listings on the live
-   site (Coiled Tubing, PCE) stay empty. */
+/* One page per menu category: All Equipment showing that category. */
 export default async function CategoryPage({ params }: Props) {
-  const c = categoryOf((await params).slug);
-  if (!c) notFound();
-  return (
-    <main>
-      <PageHead title={c.label} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/category/${c.key}/`, label: c.label }]} />
-      <section className="block list-page">
-        <div className="wrap">
-          <Listing scope={c.key} />
-        </div>
-      </section>
-    </main>
-  );
+  if (!categoryOf((await params).slug)) notFound();
+  return <EquipmentPage />;
 }

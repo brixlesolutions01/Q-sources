@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CONTACT_FORM_URL } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { Arrow, IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal, SectionLink } from "./ui";
 
 const SERVICE_ICONS = {
   sell: (
@@ -116,15 +116,6 @@ export const SERVICES: Service[] = [
 /* On phones/tablets each card is an accordion (the toggle only shows there). */
 function ServiceCard({ s }: { s: Service }) {
   const [open, setOpen] = useState(false);
-  /* opened from the Services menu (/services/#sell …): unfold that card */
-  useEffect(() => {
-    const check = () => {
-      if (window.location.hash === `#${s.id}`) setOpen(true);
-    };
-    check();
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, [s.id]);
   return (
     <Reveal as="article" id={s.id} className={`svc-card${open ? " open" : ""}`}>
       <div className="svc-media">
@@ -176,13 +167,14 @@ function ServiceShowcase() {
             <h3>{service.title}</h3>
             <p>{service.showcaseDescription}</p>
             <div className="service-preview-actions">
-              <Link
+              <SectionLink
                 className="btn-o service-preview-cta"
-                href={`/services/#${service.id}`}
+                page="/services/"
+                section={service.id}
                 aria-label={`View Details for ${service.title}`}
               >
                 View Details <Arrow />
-              </Link>
+              </SectionLink>
             </div>
           </div>
         </Reveal>

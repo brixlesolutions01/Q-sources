@@ -1,7 +1,7 @@
 {
  "products": [
   {
-   "slug": "pf2013-817",
+   "slug": "cased-hole-truck-2013-peterbilt",
    "title": "Cased Hole Truck – 2013 Peterbilt",
    "sku": "PF2013-817",
    "price": "",
@@ -293,7 +293,7 @@
    "sort": 4
   },
   {
-   "slug": "slickline-truck-with-crane-2",
+   "slug": "slickline-truck-2011-kenworth-t440",
    "title": "Slickline truck with Crane, 2011 Kenworth T440",
    "sku": "SLK-03",
    "price": "",
@@ -362,7 +362,7 @@
    "sort": 5
   },
   {
-   "slug": "warrior-sds-logging-panel",
+   "slug": "warrior-7-system-panels",
    "title": "2 Warrior 7 System Panels",
    "sku": "RME00118",
    "price": "",
@@ -486,7 +486,7 @@
    "sort": 8
   },
   {
-   "slug": "pf2008-508",
+   "slug": "cased-hole-truck-2008-peterbilt",
    "title": "Cased Hole Truck – 2008 Peterbilt",
    "sku": "PF2008-508",
    "price": "",
@@ -562,7 +562,7 @@
    "sort": 9
   },
   {
-   "slug": "pf2009-169",
+   "slug": "cased-hole-truck-2009-peterbilt",
    "title": "Cased Hole Truck – 2009 Peterbilt",
    "sku": "PF2009-169",
    "price": "",
@@ -879,7 +879,7 @@
    "sort": 12
   },
   {
-   "slug": "slickline-truck-with-crane-4",
+   "slug": "slickline-truck-2003-international-4400",
    "title": "Slickline truck with Crane, 2003 International 4400",
    "sku": "SLK-05-I3",
    "price": "",
@@ -934,7 +934,7 @@
    "sort": 13
   },
   {
-   "slug": "slickline-truck-with-crane-5",
+   "slug": "slickline-truck-2005-international-4400",
    "title": "Slickline truck with Crane, 2005 International 4400",
    "sku": "SLK-06-I4",
    "price": "",
@@ -1063,7 +1063,7 @@
    "sort": 15
   },
   {
-   "slug": "slickline-truck-with-crane-3",
+   "slug": "slickline-truck-2012-kenworth-t440",
    "title": "Slickline truck with Crane, 2012 Kenworth T440",
    "sku": "SLK-04",
    "price": "",
@@ -1136,7 +1136,7 @@
    "sort": 16
   },
   {
-   "slug": "swab-rig-2",
+   "slug": "swab-rig-2014-kenworth-t800",
    "title": "Swab Rig, 2014 Kenworth T800",
    "sku": "SWB-01",
    "price": "",
@@ -1183,7 +1183,7 @@
    "sort": 17
   },
   {
-   "slug": "swab-rig-kenworth-2015-t800",
+   "slug": "swab-rig-2015-kenworth-t800",
    "title": "Swab Rig, 2015 Kenworth T800",
    "sku": "SWB-02",
    "price": "",
