@@ -26,7 +26,21 @@ const HIDDEN = new Set([
   "tooling-2-3-4-teckco-bond-tools",
   "probe-radial-gamma-ray-ccls",
   "probe-2-3-4-6-magnet-collar-locator-big-pipe",
+  "tooling-2-3-4-probe-radials-and-gamma-ray",
 ]);
+
+/* sold according to the Q-Resources Equipment Inventory sheet (the final
+   word on status), though the old site still showed them available */
+const SOLD = new Set(["pf2008-508", "pf2009-169", "slickline-truck-with-crane-3"]);
+
+/* categories as the inventory sheet has them, where the old site put a unit
+   in more than one */
+const SHEET_CATEGORIES = {
+  "warrior-sds-logging-panel": ["support-equipment"],
+  "benchmark-am3k-measuring-head": ["support-equipment"],
+  "benchmark-ams4a047-1-winchman-panels": ["support-equipment"],
+  "slickline-company-assets": ["companies-for-sale"],
+};
 
 const FEATURED = new Set(["cased-hole-truck-2011-peterbilt-348", "cased-hole-truck-2015-kenworth-t800", "swab-rig-kenworth-2015-t800"]);
 
@@ -36,10 +50,10 @@ const products = site.products.map((p, i) => ({
   sku: p.sku ?? "",
   price: p.price ?? "",
   was: p.was ?? "",
-  sold: !!p.sold,
+  sold: !!p.sold || SOLD.has(p.slug),
   published: !HIDDEN.has(p.slug),
   featured: FEATURED.has(p.slug),
-  categories: [...new Set(p.categories.map((c) => CAT_MAP[c]).filter(Boolean))],
+  categories: SHEET_CATEGORIES[p.slug] ?? [...new Set(p.categories.map((c) => CAT_MAP[c]).filter(Boolean))],
   summary: p.summary,
   description: p.description,
   description_html: "",

@@ -80,8 +80,14 @@ export const LOGIN_URL = "/login/";
 export const CATEGORIES: Category[] = [
   { key: "e-line-cased-hole", label: "E-Line & Cased Hole Equipment" },
   { key: "slickline", label: "Slickline Equipment" },
-  { key: "support-equipment", label: "Support Equipment" },
   { key: "swab-rigs", label: "Swab Rigs" },
+  { key: "support-equipment", label: "Support Equipment" },
+];
+
+/* categories with no listings yet: kept out of the menus, the home page and
+   All Equipment until they have some (move one back into CATEGORIES then).
+   The admin form still offers them. */
+export const RESTING_CATEGORIES: Category[] = [
   { key: "downhole-tooling", label: "Downhole Tooling" },
   { key: "coiled-tubing", label: "Coiled Tubing" },
   { key: "pce", label: "PCE / Pressure Control Equipment" },
@@ -91,7 +97,7 @@ export const COMPANIES_KEY = "companies-for-sale";
 export const COMPANIES_LABEL = "Companies for Sale";
 
 /* every category a product can be put in (the admin form uses this) */
-export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }];
+export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, ...RESTING_CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }];
 
 /* category card photos (local copies of q-resources.com listing photos);
    a category without one shows its icon panel instead */
@@ -153,9 +159,6 @@ export const specPairs = (p: Product): [string, string][] =>
     .filter((m): m is RegExpMatchArray => !!m)
     .map((m) => [m[1].trim(), m[2].trim()]);
 
-/* the "Make Offer"-style line some listings use instead of a price */
-const offerLine = (p: Product) => p.summary.find((l) => /make offer/i.test(l))?.replace(/\*/g, "").trim();
-
 const toSpot = (p: Product): Spot => ({
   slug: p.slug,
   img: p.images[0] ?? "",
@@ -168,7 +171,7 @@ const toSpot = (p: Product): Spot => ({
     .filter((l) => !l.includes(":") && !/make offer/i.test(l))
     .slice(0, 3)
     .join(" · "),
-  price: p.price || offerLine(p) || "",
+  price: p.price,
   url: productUrl(p.slug),
   thumbLabel: p.title.replace(/^.*?(\d{4}\s.*)$/, "$1"),
   specs: specPairs(p),
@@ -200,17 +203,43 @@ function selectInventoryPreview(products: Product[]): Item[] {
   return Array.from(selected.values(), toItem);
 }
 
+/* a unit's model year: the "Year" spec, else a year in the title, else one
+   in the summary lines (#107: "2008 Peterbilt 340"); 0 when there is none */
+const YEAR = /\b(19[5-9]\d|20\d\d)\b/;
+export function modelYear(p: Product): number {
+  const spec = p.specs?.find((s) => /^\s*year\b/i.test(s.label))?.value;
+  const line = p.summary.find((l) => /^\s*year\s*:/i.test(l));
+  for (const text of [spec, line, p.title, ...p.summary]) {
+    const m = text?.match(YEAR);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
+/* the order of every list: available units first, sold units after them;
+   in each group the newest model year first, units with no year after the
+   dated ones, and ties keep the CMS order */
+export const inListOrder = (products: Product[]) =>
+  products
+    .map((p, i) => ({ p, i, year: modelYear(p) }))
+    .sort((a, b) => Number(a.p.sold) - Number(b.p.sold) || b.year - a.year || a.i - b.i)
+    .map(({ p }) => p);
+
 /* Everything the pages need, worked out from one product list. */
-export function buildCatalog(products: Product[]) {
+export function buildCatalog(list: Product[]) {
+  const products = inListOrder(list);
   const ITEMS = products.map(toItem);
-  const allEquipment = [...ITEMS].sort((a, b) => Number(a.status === "sold") - Number(b.status === "sold"));
   const inCategory = (key: string) => products.filter((p) => p.categories.includes(key));
   const countFor = (key: string) => (key === "all" ? ITEMS.length : inCategory(key).length);
-  const itemsIn = (key: string) => (key === "all" ? allEquipment : inCategory(key).map(toItem));
+  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(toItem));
+  /* the home page shows no sold unit: its counts are of units for sale */
+  const forSale = ITEMS.filter((it) => it.status === "available");
+  const forSaleIn = (key: string) => inCategory(key).filter((p) => !p.sold).length;
   const getProduct = (slug: string) => products.find((p) => p.slug === slug);
-  /* home-page featured units: the products marked "featured" that have a photo */
-  const SPOTLIGHT = products.filter((p) => p.featured && p.images.length).map(toSpot);
-  return { products, ITEMS, countFor, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products) };
+  /* home-page featured units: the products marked "featured" that have a
+     photo and are not sold */
+  const SPOTLIGHT = products.filter((p) => p.featured && !p.sold && p.images.length).map(toSpot);
+  return { products, ITEMS, forSale, countFor, forSaleIn, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products) };
 }
 
 export type Catalog = ReturnType<typeof buildCatalog>;

@@ -371,9 +371,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Warrior 7 System Panels",
@@ -412,9 +410,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AM3K Measuring Head’s",
@@ -456,9 +452,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AMS4A047-1 Winchman Panels",
@@ -491,7 +485,7 @@
    "sku": "PF2008-508",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -567,7 +561,7 @@
    "sku": "PF2009-169",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -692,9 +686,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "companies-for-sale",
-    "slickline",
-    "swab-rigs"
+    "companies-for-sale"
    ],
    "summary": [
     "Complete Slickline Company Assets Package Available",
@@ -770,7 +762,6 @@
     "/assets/images/catalog/IMG-1648e-aad7902c44.webp",
     "/assets/images/catalog/IMG-1647e-7bec345d53.webp",
     "/assets/images/catalog/IMG-1646e-3d62d2dedd.webp",
-    "/assets/images/catalog/IMG-1645e-b31bdc2aa6.webp",
     "/assets/images/catalog/SL-696e3c5cde.webp",
     "/assets/images/catalog/TRK-9-8d56b3828b.webp",
     "/assets/images/catalog/TRK-10-f12117034a.webp",
@@ -795,9 +786,36 @@
     "/assets/images/catalog/MSC-2-dc3ab703ee.webp",
     "/assets/images/catalog/MSC-3-3e5052858b.webp",
     "/assets/images/catalog/MSC-4-f3b0024250.webp",
-    "/assets/images/catalog/MSC-5-097b68aafb.webp"
+    "/assets/images/catalog/MSC-5-097b68aafb.webp",
+    "/assets/images/catalog/MSC-T1-6ccf9e8d2f.webp",
+    "/assets/images/catalog/MSC-T2-db506a040d.webp",
+    "/assets/images/catalog/MSC-T3-9ae69e8274.webp",
+    "/assets/images/catalog/MSC-T4-fc16464650.webp",
+    "/assets/images/catalog/MSC-T5-7404cef6ee.webp",
+    "/assets/images/catalog/MSC-T6-3fd2a93bc3.webp",
+    "/assets/images/catalog/MSC-T7-ab949b04c7.webp",
+    "/assets/images/catalog/MSC-T8-ab5475a067.webp",
+    "/assets/images/catalog/MSC-T9-e16c9c25a8.webp",
+    "/assets/images/catalog/MSC-T10-0637bda2b3.webp",
+    "/assets/images/catalog/MSC-T11-cfe7b24c7d.webp",
+    "/assets/images/catalog/MSC-T12-f38884752a.webp",
+    "/assets/images/catalog/MSC-T13-cfa70ae462.webp",
+    "/assets/images/catalog/MSC-T14-02c6d150e1.webp"
    ],
    "image_alts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
     "",
     "",
     "",
@@ -1068,7 +1086,7 @@
    "sku": "SLK-04",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -1324,7 +1342,7 @@
    "price": "",
    "was": "",
    "sold": false,
-   "published": true,
+   "published": false,
    "featured": false,
    "categories": [
     "e-line-cased-hole",

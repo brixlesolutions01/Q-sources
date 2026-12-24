@@ -208,7 +208,7 @@ export default function ServicesPage() {
             <a className="btn-o" href="#sell">
               Sell Equipment
             </a>
-            <a className="svp-btn-line" href="#find">
+            <a className="hcta" href="#find">
               Find Equipment
             </a>
           </div>
@@ -268,7 +268,7 @@ export default function ServicesPage() {
             </p>
             <Steps items={SELL_STEPS} label="How selling works" />
             <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Sell equipment">
+              <IntentLink className="btn-y" intent="Sell equipment">
                 List Your Equipment
               </IntentLink>
             </div>
@@ -301,10 +301,10 @@ export default function ServicesPage() {
             <Steps items={FIND_STEPS} label="How sourcing works" />
             <p className="svp-note">Not listed on our website? You can still request it.</p>
             <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Buy equipment">
+              <IntentLink className="btn-y" intent="Buy equipment">
                 Request Equipment
               </IntentLink>
-              <Link className="svp-btn-line" href="/all-equipment/">
+              <Link className="btn-y" href="/all-equipment/">
                 Browse Available Equipment
               </Link>
             </div>
@@ -360,7 +360,7 @@ export default function ServicesPage() {
               <h3>Can&apos;t Find the Equipment You&apos;re Looking For?</h3>
               <p>Share your equipment requirements with our team, and we can assist with your search beyond our current inventory.</p>
             </div>
-            <IntentLink className="btn-o" intent="Buy equipment">
+            <IntentLink className="btn-y" intent="Buy equipment">
               Request Equipment
             </IntentLink>
           </div>
@@ -388,7 +388,7 @@ export default function ServicesPage() {
                 different locations.
               </p>
               <div className="svp-actions">
-                <IntentLink className="btn-o" intent="Project management">
+                <IntentLink className="btn-y" intent="Project management">
                   Discuss Your Project
                 </IntentLink>
               </div>

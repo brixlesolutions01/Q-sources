@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, CATEGORIES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { altFor, CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, productUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
@@ -67,11 +67,13 @@ function photosOf(products: Product[], sold: boolean): Photo[] {
     out.push(x);
     shown.add(x.src);
   };
+  /* a company's own photos (its pickups, tools, yard) come after the units' */
+  const companies = sold ? [] : products.filter((p) => !p.sold && p.categories.includes(COMPANIES_KEY));
   for (const { pastOnly: _, ...k } of PICKS) {
-    const p = allowed(k.src) ? units.find((u) => u.images.includes(k.src)) : undefined;
+    const p = allowed(k.src) ? (units.find((u) => u.images.includes(k.src)) ?? companies.find((u) => u.images.includes(k.src))) : undefined;
     if (p) add({ id: k.src, ...k, sold, cats: p.categories, href: sold ? undefined : productUrl(p.slug) });
   }
-  const others = units.filter((u) => !u.images.some((src) => shown.has(src))).sort((x, y) => Number(ofPrimary(y)) - Number(ofPrimary(x)));
+  const others = [...units, ...companies].filter((u) => !u.images.some((src) => shown.has(src))).sort((x, y) => Number(ofPrimary(y)) - Number(ofPrimary(x)));
   for (const p of others) {
     const i = p.images.findIndex(allowed);
     if (i >= 0) add({ id: p.slug, src: p.images[i], ...UNKNOWN, caption: p.title, alt: altFor(p, i), sold, cats: p.categories, href: sold ? undefined : productUrl(p.slug) });
@@ -159,7 +161,8 @@ function mixRows(photos: Photo[]): Photo[][] {
    two (--pw: a photo's width in its phone row), so both sides end level there
    too. Only the first rows show until "Show all"; the viewer always gets every
    photo, in the order shown. */
-function Wall({ photos, onOpen, more, label }: { photos: Photo[]; onOpen: (items: Photo[], i: number) => void; more: string; label: string }) {
+/* dark: the section is dark, so "Show all" is orange there; black on light */
+function Wall({ photos, onOpen, more, label, dark }: { photos: Photo[]; onOpen: (items: Photo[], i: number) => void; more: string; label: string; dark?: boolean }) {
   const [all, setAll] = useState(false);
   const rows = useMemo(() => mixRows(photos), [photos]);
   const order = useMemo(() => rows.flat(), [rows]);
@@ -223,7 +226,7 @@ function Wall({ photos, onOpen, more, label }: { photos: Photo[]; onOpen: (items
       </div>
       {count < photos.length ? (
         <div className="gl-more">
-          <button type="button" className="gl-btn-line" onClick={() => setAll(true)}>
+          <button type="button" className={dark ? "btn-o" : "btn-y"} onClick={() => setAll(true)}>
             {more.replace("{n}", String(photos.length))}
           </button>
         </div>
@@ -244,7 +247,7 @@ function mosaicOf([a, b, c]: Photo[]): CSSProperties {
 const CHIP: Record<string, string> = {
   "e-line-cased-hole": "E-Line & Cased Hole",
   slickline: "Slickline",
-  "support-equipment": "Support",
+  "support-equipment": "Support Equipment",
   "swab-rigs": "Swab Rigs",
   "downhole-tooling": "Downhole Tooling",
   "coiled-tubing": "Coiled Tubing",
@@ -291,20 +294,18 @@ export default function Gallery() {
     const own = cms.filter((g) => g.kind === "video").map((g) => ({ id: `cms-${g.id}`, title: g.title || "Equipment video", text: g.caption, youtube: g.youtube, src: g.src, poster: g.poster }));
     return own.length ? own : VIDEOS;
   }, [cms]);
-  const units = useMemo(() => single(products), [products]);
-  const inStock = units.filter((p) => !p.sold).length;
-  const handled = units.filter((p) => p.sold).length;
+  /* the same counts as the home page and All Equipment: every listing */
+  const inStock = products.filter((p) => !p.sold).length;
+  const handled = products.filter((p) => p.sold).length;
 
   /* the hero shows the first truck photos; "All" below starts after them */
   const hero = useMemo(() => focus.filter((x) => !x.detail).slice(0, HERO), [focus]);
   const chips = useMemo(() => {
-    const out = CATEGORIES.map((c) => ({ key: c.key, label: CHIP[c.key] ?? c.label, n: focus.filter((x) => x.cats?.includes(c.key)).length })).filter((c) => c.n > 0);
-    const det = focus.filter((x) => x.detail).length;
-    return [{ key: "all", label: "All", n: focus.length - hero.length }, ...out, ...(det ? [{ key: "detail", label: "Close-ups", n: det }] : [])];
-  }, [focus, hero]);
+    const out = [...CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }].filter((c) => focus.some((x) => x.cats?.includes(c.key)));
+    return [{ key: "all", label: "All" }, ...out.map((c) => ({ key: c.key, label: CHIP[c.key] ?? c.label }))];
+  }, [focus]);
   const shown = useMemo(() => {
     if (filter === "all") return focus.filter((x) => !hero.includes(x));
-    if (filter === "detail") return focus.filter((x) => x.detail);
     return focus.filter((x) => x.cats?.includes(filter));
   }, [focus, hero, filter]);
   /* a filter that no longer has photos (the catalog changed) goes back to All */
@@ -313,9 +314,8 @@ export default function Gallery() {
   }, [chips, filter]);
 
   const stats = [
-    { id: "equipment-in-focus", n: inStock, label: inStock === 1 ? "unit in stock" : "units in stock" },
+    { id: "equipment-in-focus", n: inStock, label: inStock === 1 ? "listing for sale" : "listings for sale" },
     { id: "previously-handled", n: handled, label: "previously handled" },
-    { id: "equipment-videos", n: videos.length, label: videos.length === 1 ? "video" : "videos" },
   ].filter((s) => s.n > 0);
 
   return (
@@ -378,7 +378,7 @@ export default function Gallery() {
               <div className="gl-chips" role="group" aria-label="Show equipment">
                 {chips.map((c) => (
                   <button key={c.key} type="button" className={filter === c.key ? "on" : undefined} aria-pressed={filter === c.key} onClick={() => setFilter(c.key)}>
-                    {c.label} <span>{c.n}</span>
+                    {c.label}
                   </button>
                 ))}
               </div>
@@ -409,7 +409,7 @@ export default function Gallery() {
                 shown as a record of past work and is not for sale.
               </p>
             </Reveal>
-            <Wall photos={past} label="Previously handled equipment" more="Show all {n} photos" onOpen={(items, i) => setOpen({ items, i, label: "Previously handled" })} />
+            <Wall dark photos={past} label="Previously handled equipment" more="Show all {n} photos" onOpen={(items, i) => setOpen({ items, i, label: "Previously handled" })} />
           </div>
         </section>
       ) : null}
@@ -436,7 +436,7 @@ export default function Gallery() {
           </div>
           <div className="gl-channel">
             <p>Videos show equipment as it was when filmed. For units available now, see the current inventory.</p>
-            <a className="gl-btn-line" href={YOUTUBE} target="_blank" rel="noopener noreferrer">
+            <a className="btn-y" href={YOUTUBE} target="_blank" rel="noopener noreferrer">
               Visit Our YouTube Channel
             </a>
           </div>
@@ -457,7 +457,7 @@ export default function Gallery() {
               <IntentLink className="btn-o" intent="Buy equipment">
                 Request Equipment
               </IntentLink>
-              <Link className="gl-btn-line" href="/all-equipment/">
+              <Link className="hcta" href="/all-equipment/">
                 Browse Available Equipment
               </Link>
             </div>

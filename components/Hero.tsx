@@ -8,7 +8,7 @@ import { IntentLink, scrollToId } from "./ui";
 
 export default function Hero() {
   const { t } = useSite();
-  const { ITEMS } = useCatalog();
+  const { forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLElement>(null);
 
@@ -80,11 +80,11 @@ export default function Hero() {
         <div className="hero-statsbar">
           <div className="hero-meta">
             <div>
-              <b>{ITEMS.length}</b>
+              <b>{forSale.length}</b>
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>{CATEGORIES.length}</b>
+              <b>{CATEGORIES.length + 1}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>

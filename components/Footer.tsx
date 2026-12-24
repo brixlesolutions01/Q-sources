@@ -9,10 +9,9 @@ import { IntentLink, Reveal } from "./ui";
 
 export default function Footer() {
   const { t, catLabel } = useSite();
-  /* categories up to Support Equipment; "More" opens the rest (Swab Rigs onwards) */
+  /* the first four categories; "More" opens any after them */
   const [moreCats, setMoreCats] = useState(false);
-  const swabAt = CATEGORIES.findIndex((c) => c.key === "swab-rigs");
-  const cutAt = swabAt > 0 ? swabAt : 3;
+  const cutAt = 4;
   const cats = moreCats ? CATEGORIES : CATEGORIES.slice(0, cutAt);
   return (
     <footer className="site" id="dealers">
