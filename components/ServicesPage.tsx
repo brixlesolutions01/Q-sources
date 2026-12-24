@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { CONTACT_FORM_URL, serviceUrl } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
 import { Arrow, IntentLink, Reveal, SectionLink } from "./ui";
 
 /* /services/: brokerage, sourcing and project management on one page.
-   The sections sell, find and project-management are linked from the header menu and
-   the home page cards, so keep those ids. */
+   Each service also has its own page (ServiceDetail), made
+   from the same sections; the header menu, footer and home page link to those. */
 
 const OVERVIEW = [
   {
@@ -186,6 +186,298 @@ function Specialty({ href, img, alt, title, link, children }: { href: string; im
   );
 }
 
+function SellSection({ title = "Sell Your Used Oilfield Equipment" }: { title?: string }) {
+  return (
+    <section className="block svp-sell" id="sell">
+      <div className="wrap svp-split">
+        {/* tall photo beside the text, wide photo when stacked: the whole truck shows in both */}
+        <picture>
+          <source media="(min-width:1021px)" srcSet="/assets/images/sell-truck-portrait.webp" />
+          <img
+            src="/assets/images/sell-your-equipment-truck.webp"
+            alt="Used wireline service truck parked at sunset"
+            loading="lazy"
+          />
+        </picture>
+        <div className="svp-text">
+          <h2>{title}</h2>
+          <p>
+            Whether you are upgrading your fleet, selling surplus equipment, or looking to recover value from unused assets, Q-Resources helps
+            connect your equipment with relevant buyers across the oilfield industry.
+          </p>
+          <p>
+            Our brokerage services support equipment owners throughout the selling process. We focus on used slickline and E-Line equipment,
+            alongside other relevant equipment categories.
+          </p>
+          <Steps items={SELL_STEPS} label="How selling works" />
+          <div className="svp-actions">
+            <IntentLink className="btn-o" intent="Sell equipment">
+              List Your Equipment
+            </IntentLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FindSection({ title = "Used Oilfield Equipment Sourcing" }: { title?: string }) {
+  return (
+    <section className="block svp-find" id="find">
+      <div className="wrap svp-split svp-flip">
+        {/* tall photo beside the text, wide photo when stacked: the whole truck shows in both */}
+        <picture>
+          <source media="(min-width:1021px)" srcSet="/assets/images/find-truck-portrait.webp" />
+          <img
+            src="/assets/images/find-your-equipment-truck.webp"
+            alt="White wireline truck driving on an open highway"
+            loading="lazy"
+          />
+        </picture>
+        <div className="svp-text">
+          <h2>{title}</h2>
+          <p>
+            Finding the right used oilfield equipment is not always limited to browsing available inventory. Q-Resources uses its industry
+            relationships and equipment sourcing capabilities to help businesses identify equipment that meets their specific operational
+            requirements.
+          </p>
+          <p>
+            Whether you are looking for a slickline unit, an E-Line truck, or other specialized oilfield equipment, our team can assist in
+            identifying suitable opportunities.
+          </p>
+          <Steps items={FIND_STEPS} label="How sourcing works" />
+          <p className="svp-note">Not listed on our website? You can still request it.</p>
+          <div className="svp-actions">
+            <IntentLink className="btn-o" intent="Buy equipment">
+              Request Equipment
+            </IntentLink>
+            <Link className="svp-btn-line" href="/all-equipment/">
+              Browse Available Equipment
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SourceSection() {
+  return (
+    <section className="block svp-source" id="equipment-we-source">
+      <div className="wrap">
+        <Reveal className="svp-head">
+          <h2>Equipment We Can Source</h2>
+          <p>
+            While Q-Resources specializes in used slickline and electric line equipment, our industry network extends across a broader range of
+            oilfield equipment categories. We can assist customers in sourcing equipment beyond our currently listed inventory.
+          </p>
+        </Reveal>
+
+        <h3>Primary Equipment Specializations</h3>
+        <div className="svp-specs">
+          <Specialty
+            href="/category/slickline/"
+            img="/assets/images/slickline-company-trucks.webp"
+            alt="Slickline trucks with masts parked in a yard"
+            title="Slickline Equipment"
+            link="View slickline equipment"
+          >
+            Used slickline units, trucks, and associated equipment for oilfield well intervention applications.
+          </Specialty>
+          <Specialty
+            href="/category/e-line-cased-hole/"
+            img="/assets/images/cased-hole-2013-peterbilt.webp"
+            alt="Peterbilt cased hole wireline truck with its equipment bays open"
+            title="E-Line Equipment"
+            link="View E-Line equipment"
+          >
+            Used electric line trucks, units, and associated wireline equipment.
+          </Specialty>
+        </div>
+
+        <h3>Additional Equipment Sourcing Capabilities</h3>
+        <p className="svp-more-note">
+          These are types of equipment we can help you look for, not a stock list. Where we have units available now, the link opens the listings.
+        </p>
+        <SourcingList />
+
+        <p className="svp-co">
+          <strong>Looking to acquire a business?</strong> Oilfield companies for sale are handled separately from equipment.{" "}
+          <Link href="/companies-for-sale/">View companies for sale</Link>
+        </p>
+
+        <div className="svp-ask">
+          <div>
+            <h3>Can&apos;t Find the Equipment You&apos;re Looking For?</h3>
+            <p>Share your equipment requirements with our team, and we can assist with your search beyond our current inventory.</p>
+          </div>
+          <IntentLink className="btn-o" intent="Buy equipment">
+            Request Equipment
+          </IntentLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PmSection({ title = "Oilfield Equipment Project Management" }: { title?: string }) {
+  return (
+    <section className="block svp-pm" id="project-management">
+      <div className="wrap">
+        <div className="svp-split svp-flip">
+          <img
+            src="/assets/images/project-management.webp?v=2"
+            alt="Project manager in a hard hat reviewing plans at a desk"
+            width={1536}
+            height={1024}
+            loading="lazy"
+          />
+          <div className="svp-text">
+            <h2>{title}</h2>
+            <p>
+              Q-Resources provides project management support for equipment-related transactions and procurement activities, helping clients
+              coordinate suppliers, monitor progress, and maintain visibility throughout their projects.
+            </p>
+            <p>
+              This service is particularly relevant to customers managing equipment-related projects remotely or working with suppliers across
+              different locations.
+            </p>
+            <div className="svp-actions">
+              <IntentLink className="btn-o" intent="Project management">
+                Discuss Your Project
+              </IntentLink>
+            </div>
+          </div>
+        </div>
+        <ol className="svp-tl" aria-label="What project management covers">
+          {PM_GROUPS.map((g, i) => (
+            <li key={g.title}>
+              <span className="svp-step-n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{g.title}</h3>
+              <ul>
+                {g.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function WhySection() {
+  return (
+    <section className="block svp-why" id="why-q">
+      <div className="wrap">
+        <Reveal className="svp-head">
+          <h2>Why Work With Q-Resources?</h2>
+        </Reveal>
+        <Reveal className="svp-proof">
+          {PROOF.map((p) => (
+            <div key={p.label}>
+              <b>{p.n}</b>
+              <span>{p.label}</span>
+            </div>
+          ))}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ClosingBox() {
+  return (
+    <section className="block q-cta-sec" aria-labelledby="svp-cta-title">
+      <div className="wrap">
+        <Reveal className="svc-cta has-text">
+          <div className="q-cta-copy">
+            <h2 id="svp-cta-title">Let&apos;s Discuss Your Equipment Requirements</h2>
+            <p>
+              Whether you are looking to sell used equipment, source specialized oilfield equipment, or require project management support,
+              Q-Resources is ready to discuss your requirements.
+            </p>
+          </div>
+          <Link className="btn-o" href={CONTACT_FORM_URL}>
+            Get in Touch
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* The page of one service. */
+const DETAIL: Record<string, { h1: string; faqs: number[]; intent: string; cta: string; body: ReactNode }> = {
+  sell: {
+    h1: "Sell Your Used Oilfield Equipment",
+    faqs: [0, 2, 3],
+    intent: "Sell equipment",
+    cta: "List Your Equipment",
+    body: <SellSection title="How Selling Works" />,
+  },
+  find: {
+    h1: "Used Oilfield Equipment Sourcing",
+    faqs: [1, 2, 6, 4],
+    intent: "Buy equipment",
+    cta: "Request Equipment",
+    body: (
+      <>
+        <FindSection title="How Sourcing Works" />
+        <SourceSection />
+      </>
+    ),
+  },
+  "project-management": {
+    h1: "Oilfield Equipment Project Management",
+    faqs: [5, 4],
+    intent: "Project management",
+    cta: "Discuss Your Project",
+    body: <PmSection title="What Project Management Covers" />,
+  },
+};
+
+export function ServiceDetail({ id }: { id: string }) {
+  const d = DETAIL[id];
+  const s = OVERVIEW.find((o) => o.id === id);
+  if (!d || !s) return null;
+  return (
+    <main className="svp svp-one">
+      <section className="svp-hero">
+        <img className="svp-hero-bg" src="/assets/images/wireline-truck-at-sunset.webp" alt="" width={1440} height={960} fetchPriority="high" />
+        <div className="wrap">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true"> / </span>
+            <Link href="/services/">Services</Link>
+            <span aria-hidden="true"> / </span>
+            <Link href={serviceUrl(id)} aria-current="page">
+              {s.title}
+            </Link>
+          </nav>
+          <h1>{d.h1}</h1>
+          <p>{s.text}</p>
+          <div className="svp-hero-ctas">
+            <IntentLink className="btn-o" intent={d.intent}>
+              {d.cta}
+            </IntentLink>
+            <Link className="svp-btn-line" href="/services/">
+              All Services
+            </Link>
+          </div>
+        </div>
+      </section>
+      {d.body}
+      <WhySection />
+      <Faq id="services-faq" items={d.faqs.map((i) => FAQS[i])} title="Frequently Asked Questions" desc={`${s.title} with Q-Resources.`} cta={null} />
+      <ClosingBox />
+    </main>
+  );
+}
+
 export default function ServicesPage() {
   return (
     <main className="svp">
@@ -223,7 +515,7 @@ export default function ServicesPage() {
           </h2>
           <div className="svp-over-grid">
             {OVERVIEW.map((s, i) => (
-              <SectionLink key={s.id} className="svp-card" section={s.id}>
+              <Link key={s.id} className="svp-card" href={serviceUrl(s.id)}>
                 <span className="svp-card-top" aria-hidden="true">
                   <span className="svp-card-ic">
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -237,7 +529,7 @@ export default function ServicesPage() {
                 <span className="svp-card-go">
                   {s.link} <Arrow />
                 </span>
-              </SectionLink>
+              </Link>
             ))}
           </div>
         </div>
@@ -245,188 +537,15 @@ export default function ServicesPage() {
 
       <ServicesNav items={NAV} />
 
-      <section className="block svp-sell" id="sell">
-        <div className="wrap svp-split">
-          {/* tall photo beside the text, wide photo when stacked: the whole truck shows in both */}
-          <picture>
-            <source media="(min-width:1021px)" srcSet="/assets/images/sell-truck-portrait.webp" />
-            <img
-              src="/assets/images/sell-your-equipment-truck.webp"
-              alt="Used wireline service truck parked at sunset"
-              loading="lazy"
-            />
-          </picture>
-          <div className="svp-text">
-            <h2>Sell Your Used Oilfield Equipment</h2>
-            <p>
-              Whether you are upgrading your fleet, selling surplus equipment, or looking to recover value from unused assets, Q-Resources helps
-              connect your equipment with relevant buyers across the oilfield industry.
-            </p>
-            <p>
-              Our brokerage services support equipment owners throughout the selling process. We focus on used slickline and E-Line equipment,
-              alongside other relevant equipment categories.
-            </p>
-            <Steps items={SELL_STEPS} label="How selling works" />
-            <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Sell equipment">
-                List Your Equipment
-              </IntentLink>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SellSection />
 
-      <section className="block svp-find" id="find">
-        <div className="wrap svp-split svp-flip">
-          {/* tall photo beside the text, wide photo when stacked: the whole truck shows in both */}
-          <picture>
-            <source media="(min-width:1021px)" srcSet="/assets/images/find-truck-portrait.webp" />
-            <img
-              src="/assets/images/find-your-equipment-truck.webp"
-              alt="White wireline truck driving on an open highway"
-              loading="lazy"
-            />
-          </picture>
-          <div className="svp-text">
-            <h2>Used Oilfield Equipment Sourcing</h2>
-            <p>
-              Finding the right used oilfield equipment is not always limited to browsing available inventory. Q-Resources uses its industry
-              relationships and equipment sourcing capabilities to help businesses identify equipment that meets their specific operational
-              requirements.
-            </p>
-            <p>
-              Whether you are looking for a slickline unit, an E-Line truck, or other specialized oilfield equipment, our team can assist in
-              identifying suitable opportunities.
-            </p>
-            <Steps items={FIND_STEPS} label="How sourcing works" />
-            <p className="svp-note">Not listed on our website? You can still request it.</p>
-            <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Buy equipment">
-                Request Equipment
-              </IntentLink>
-              <Link className="svp-btn-line" href="/all-equipment/">
-                Browse Available Equipment
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <FindSection />
 
-      <section className="block svp-source" id="equipment-we-source">
-        <div className="wrap">
-          <Reveal className="svp-head">
-            <h2>Equipment We Can Source</h2>
-            <p>
-              While Q-Resources specializes in used slickline and electric line equipment, our industry network extends across a broader range of
-              oilfield equipment categories. We can assist customers in sourcing equipment beyond our currently listed inventory.
-            </p>
-          </Reveal>
+      <SourceSection />
 
-          <h3>Primary Equipment Specializations</h3>
-          <div className="svp-specs">
-            <Specialty
-              href="/category/slickline/"
-              img="/assets/images/slickline-company-trucks.webp"
-              alt="Slickline trucks with masts parked in a yard"
-              title="Slickline Equipment"
-              link="View slickline equipment"
-            >
-              Used slickline units, trucks, and associated equipment for oilfield well intervention applications.
-            </Specialty>
-            <Specialty
-              href="/category/e-line-cased-hole/"
-              img="/assets/images/cased-hole-2013-peterbilt.webp"
-              alt="Peterbilt cased hole wireline truck with its equipment bays open"
-              title="E-Line Equipment"
-              link="View E-Line equipment"
-            >
-              Used electric line trucks, units, and associated wireline equipment.
-            </Specialty>
-          </div>
+      <PmSection />
 
-          <h3>Additional Equipment Sourcing Capabilities</h3>
-          <p className="svp-more-note">
-            These are types of equipment we can help you look for, not a stock list. Where we have units available now, the link opens the listings.
-          </p>
-          <SourcingList />
-
-          <p className="svp-co">
-            <strong>Looking to acquire a business?</strong> Oilfield companies for sale are handled separately from equipment.{" "}
-            <Link href="/companies-for-sale/">View companies for sale</Link>
-          </p>
-
-          <div className="svp-ask">
-            <div>
-              <h3>Can&apos;t Find the Equipment You&apos;re Looking For?</h3>
-              <p>Share your equipment requirements with our team, and we can assist with your search beyond our current inventory.</p>
-            </div>
-            <IntentLink className="btn-o" intent="Buy equipment">
-              Request Equipment
-            </IntentLink>
-          </div>
-        </div>
-      </section>
-
-      <section className="block svp-pm" id="project-management">
-        <div className="wrap">
-          <div className="svp-split svp-flip">
-            <img
-              src="/assets/images/project-management.webp?v=2"
-              alt="Project manager in a hard hat reviewing plans at a desk"
-              width={1536}
-              height={1024}
-              loading="lazy"
-            />
-            <div className="svp-text">
-              <h2>Oilfield Equipment Project Management</h2>
-              <p>
-                Q-Resources provides project management support for equipment-related transactions and procurement activities, helping clients
-                coordinate suppliers, monitor progress, and maintain visibility throughout their projects.
-              </p>
-              <p>
-                This service is particularly relevant to customers managing equipment-related projects remotely or working with suppliers across
-                different locations.
-              </p>
-              <div className="svp-actions">
-                <IntentLink className="btn-o" intent="Project management">
-                  Discuss Your Project
-                </IntentLink>
-              </div>
-            </div>
-          </div>
-          <ol className="svp-tl" aria-label="What project management covers">
-            {PM_GROUPS.map((g, i) => (
-              <li key={g.title}>
-                <span className="svp-step-n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3>{g.title}</h3>
-                <ul>
-                  {g.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="block svp-why" id="why-q">
-        <div className="wrap">
-          <Reveal className="svp-head">
-            <h2>Why Work With Q-Resources?</h2>
-          </Reveal>
-          <Reveal className="svp-proof">
-            {PROOF.map((p) => (
-              <div key={p.label}>
-                <b>{p.n}</b>
-                <span>{p.label}</span>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
+      <WhySection />
 
       {/* the closing box below is the call to action, so the FAQ has no button */}
       <Faq
@@ -437,22 +556,7 @@ export default function ServicesPage() {
         cta={null}
       />
 
-      <section className="block q-cta-sec" aria-labelledby="svp-cta-title">
-        <div className="wrap">
-          <Reveal className="svc-cta has-text">
-            <div className="q-cta-copy">
-              <h2 id="svp-cta-title">Let&apos;s Discuss Your Equipment Requirements</h2>
-              <p>
-                Whether you are looking to sell used equipment, source specialized oilfield equipment, or require project management support,
-                Q-Resources is ready to discuss your requirements.
-              </p>
-            </div>
-            <Link className="btn-o" href={CONTACT_FORM_URL}>
-              Get in Touch
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+      <ClosingBox />
     </main>
   );
 }

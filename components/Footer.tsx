@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
+import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl, serviceUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
-import { IntentLink, Reveal, SectionLink } from "./ui";
+import { Reveal, SectionLink } from "./ui";
 
 export default function Footer() {
   const { t, catLabel } = useSite();
@@ -51,13 +51,13 @@ export default function Footer() {
             <h4>{t("foot_services")}</h4>
             <ul>
               <li>
-                <IntentLink intent="Sell equipment">Sell Your Equipment</IntentLink>
+                <Link href={serviceUrl("sell")}>Sell Your Equipment</Link>
               </li>
               <li>
-                <IntentLink intent="Buy equipment">Find Your Equipment</IntentLink>
+                <Link href={serviceUrl("find")}>Find Your Equipment</Link>
               </li>
               <li>
-                <IntentLink intent="Project management">Project Management</IntentLink>
+                <Link href={serviceUrl("project-management")}>Project Management</Link>
               </li>
               <li>
                 <SectionLink page="/" section="spotlight">Featured Equipment</SectionLink>

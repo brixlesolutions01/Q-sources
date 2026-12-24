@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, CATEGORIES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { altFor, CATEGORIES, COMPANIES_KEY, productUrl, serviceUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
@@ -449,7 +449,7 @@ export default function Gallery() {
             <div className="q-cta-copy">
               <h2 id="gl-cta">Looking for Similar Equipment?</h2>
               <p>
-                Our <SectionLink page="/services/" section="find">equipment sourcing</SectionLink> capabilities extend beyond our currently listed inventory. Share your
+                Our <Link href={serviceUrl("find")}>equipment sourcing</Link> capabilities extend beyond our currently listed inventory. Share your
                 equipment requirements with our team, and we can help you identify suitable opportunities.
               </p>
             </div>

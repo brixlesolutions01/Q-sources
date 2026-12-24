@@ -233,13 +233,22 @@ export default function Listing() {
 
   const catBtn = (key: string, label: string, n: number) => (
     <li key={key}>
-      <button type="button" aria-pressed={cat === key ? "true" : "false"} onClick={() => pickCat(key)}>
+      <a
+        href={key === "all" ? "/all-equipment/" : categoryUrl(key)}
+        aria-current={cat === key ? "true" : undefined}
+        onClick={(e) => {
+          /* a new tab opens the category's page; a plain click filters in place */
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          pickCat(key);
+        }}
+      >
         <span className="ae-opt-l">
           <span className="ae-check" aria-hidden="true" />
           {label}
         </span>
         <span className="cnt">{n}</span>
-      </button>
+      </a>
     </li>
   );
   const nAvail = items.filter((it) => it.status === "available").length;

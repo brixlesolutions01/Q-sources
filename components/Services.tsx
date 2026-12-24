@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { CONTACT_FORM_URL, serviceUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
-import { Arrow, IntentLink, Reveal, SectionLink } from "./ui";
+import { Arrow, IntentLink, Reveal } from "./ui";
 
 const SERVICE_ICONS = {
   sell: (
@@ -167,14 +167,13 @@ function ServiceShowcase() {
             <h3>{service.title}</h3>
             <p>{service.showcaseDescription}</p>
             <div className="service-preview-actions">
-              <SectionLink
+              <Link
                 className="btn-o service-preview-cta"
-                page="/services/"
-                section={service.id}
+                href={serviceUrl(service.id)}
                 aria-label={`View Details for ${service.title}`}
               >
                 View Details <Arrow />
-              </SectionLink>
+              </Link>
             </div>
           </div>
         </Reveal>
