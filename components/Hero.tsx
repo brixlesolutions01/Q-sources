@@ -8,9 +8,9 @@ import { useSite } from "./SiteContext";
 import { IntentLink, SectionLink } from "./ui";
 
 /* the poster is the video's own first frame, so the start of the video is not noticed */
-const POSTER = "/assets/images/sunset-highway-hero.webp";
+const POSTER = "/assets/images/highway-truck-hero.webp";
 /* phones get a smaller file; .mp4 is for browsers that cannot play .webm */
-const VIDEO = "/assets/video/sunset-highway-hero";
+const VIDEO = "/assets/video/highway-truck-hero";
 const PHONE = "(max-width: 640px)";
 const MOTION = "(prefers-reduced-motion: no-preference)";
 
