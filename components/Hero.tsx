@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import { CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { IntentLink, SectionLink } from "./ui";
 
+/* the poster is the video's own first frame, so the start of the video is not noticed */
+const POSTER = "/assets/images/sunset-highway-hero.webp";
+const VIDEO = "/assets/video/sunset-highway-hero.mp4";
+
 export default function Hero() {
+  preload(POSTER, { as: "image", fetchPriority: "high" });
   const { t } = useSite();
   const { forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,7 +47,7 @@ export default function Hero() {
     let url = "";
     const play = async () => {
       try {
-        const res = await fetch("/assets/video/oilfield-hero.mp4", { credentials: "omit", priority: "low", signal: stop.signal });
+        const res = await fetch(VIDEO, { credentials: "omit", priority: "low", signal: stop.signal });
         if (!res.ok) return;
         const file = await res.blob();
         if (stop.signal.aborted) return;
@@ -52,10 +58,8 @@ export default function Hero() {
         /* left the page, or no video: the poster stays */
       }
     };
-    if (document.readyState === "complete") play();
-    else window.addEventListener("load", play, { once: true });
+    play();
     return () => {
-      window.removeEventListener("load", play);
       stop.abort();
       if (url) URL.revokeObjectURL(url);
     };
@@ -70,7 +74,7 @@ export default function Hero() {
         loop
         playsInline
         preload="none"
-        poster="/assets/images/oilfield-truck-at-sunset.webp"
+        poster={POSTER}
         aria-hidden="true"
         tabIndex={-1}
       />
