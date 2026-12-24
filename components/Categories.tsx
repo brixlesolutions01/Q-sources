@@ -15,7 +15,7 @@ import { sized } from "@/lib/img";
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
   const { t, catLabel } = useSite();
-  const { countFor, ITEMS } = useCatalog();
+  const { forSaleIn, forSale } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   /* carousel cards off to the side are fetched before the arrows reach them */
   const secRef = useRef<HTMLElement>(null);
@@ -44,13 +44,13 @@ export default function Categories() {
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
     const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, href: categoryUrl(c.key), label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
-    const prods = ITEMS.filter((it) => hit(`${it.t} ${it.spec}`))
+      .map((c) => ({ kind: "cat" as const, href: categoryUrl(c.key), label: catLabel(c.key), meta: `${forSaleIn(c.key)} ${forSaleIn(c.key) === 1 ? t("listing") : t("listings")}` }));
+    const prods = forSale.filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)
       .map((it) => ({ kind: "product" as const, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
     return [...cats, ...prods];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, ITEMS, catLabel, countFor, t]);
+  }, [q, forSale, catLabel, forSaleIn, t]);
   const showList = searchOpen && listOpen && q.trim().length > 0;
   /* Enter: the highlighted suggestion, otherwise every match on All Equipment */
   const submit = (e: FormEvent) => {
@@ -219,7 +219,7 @@ export default function Categories() {
         >
           {CATEGORIES.map((c) => {
             const img = CAT_IMGS[c.key];
-            const n = countFor(c.key);
+            const n = forSaleIn(c.key);
             return (
               <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={categoryUrl(c.key)}>
                 {img ? (
@@ -251,11 +251,11 @@ export default function Categories() {
               <img src="/assets/images/cat/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
             </span>
             <span className="cc-badge" aria-hidden="true">
-              {plural(countFor(COMPANIES_KEY))}
+              {plural(forSaleIn(COMPANIES_KEY))}
             </span>
             <span className="cc-body">
               <span className="cc-name">{t("nav_companies")}</span>
-              <span className="cc-count">{plural(countFor(COMPANIES_KEY))}</span>
+              <span className="cc-count">{plural(forSaleIn(COMPANIES_KEY))}</span>
             </span>
             <span className="cc-arrow arrow-plain" aria-hidden="true">
               <Arrow />

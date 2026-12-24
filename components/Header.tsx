@@ -140,7 +140,7 @@ export function Header() {
       </Link>
     );
   };
-  const allOn = here("/all-equipment/", "/equipment/", "/category/", "/companies-for-sale/");
+  const allOn = here("/all-equipment/", "/equipment/");
   const svcOn = here("/services/");
 
   /* after a menu link: close the menus and drop its focus, which would keep the dropdown open */

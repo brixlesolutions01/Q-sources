@@ -7,22 +7,56 @@ import { useCatalog } from "./CatalogContext";
 import { ListingCard } from "./Listing";
 import { Arrow } from "./ui";
 
-const MAX = 12;
-const FILL = 6; /* a small category is topped up with other units, so there is something to slide */
+/* Related equipment, the same rule on every product page: 4 to 6 listings,
+   about 70% from the product's own category and the rest from other
+   categories.
+   - 4 or more others in its category: 4 of them and 2 from other categories (6).
+   - 3: those 3 and 1 from another category (4).
+   - fewer: what there is, topped up from other categories to 4.
+   Only units for sale are shown, never sold ones. Its own category: newest
+   first. Other categories: picked at random. The random pick is
+   seeded by the product's slug, so a page always shows the same picks (and the
+   pre-built page matches what the browser draws) while each product gets its
+   own mix. */
+const SAME = 4;
+const MIN = 4;
+const OTHER = 2;
 
-/* Other listings under a product: same categories first, units still for sale
-   before sold ones. Slides with the arrows, a swipe or the trackpad. */
+/* a small seeded random (mulberry32) */
+function seeded(text: string) {
+  let a = 0;
+  for (const ch of text) a = (Math.imul(a, 31) + ch.charCodeAt(0)) | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled<T>(list: T[], rand: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/* Slides with the arrows, a swipe or the trackpad. */
 export default function RelatedSlider({ p }: { p: Product }) {
   const { itemsIn } = useCatalog();
   const track = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: true });
 
-  const seen = new Set([`/equipment/${p.slug}/`]);
+  const self = `/equipment/${p.slug}/`;
+  const seen = new Set([self]);
   const fresh = (it: { url: string }) => !seen.has(it.url) && !!seen.add(it.url);
-  const same = p.categories.flatMap((k) => itemsIn(k)).filter(fresh);
-  same.sort((a, b) => Number(a.status === "sold") - Number(b.status === "sold"));
-  const rest = itemsIn("all").filter((it) => it.status !== "sold").filter(fresh);
-  const list = [...same, ...rest.slice(0, Math.max(0, FILL - same.length))].slice(0, MAX);
+  /* itemsIn lists them newest first */
+  const pool = p.categories.flatMap((k) => itemsIn(k)).filter((it) => it.status !== "sold" && fresh(it));
+  const others = shuffled(itemsIn("all").filter((it) => it.status !== "sold" && !seen.has(it.url)), seeded(p.slug));
+  const same = pool.slice(0, SAME);
+  const otherCount = same.length >= SAME ? OTHER : same.length === SAME - 1 ? 1 : MIN - same.length;
+  const list = [...same, ...others.slice(0, otherCount)];
 
   const check = useCallback(() => {
     const el = track.current;
@@ -68,7 +102,7 @@ export default function RelatedSlider({ p }: { p: Product }) {
         </div>
         </div>
         <div className="rel-all">
-          <Link className="btn-o" href="/all-equipment/">
+          <Link className="btn-y" href="/all-equipment/">
             View All Equipment
           </Link>
         </div>

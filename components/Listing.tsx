@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { CATEGORIES, COMPANIES_KEY, categoryUrl, type Item } from "@/lib/data";
+import { AE_FILTERS, CATEGORIES, COMPANIES_KEY, categoryUrl, type Item } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -120,13 +120,10 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
   );
 }
 
-/* The category in the address: /category/<key>/, /companies-for-sale/, or
-   "all" on /all-equipment/. */
+/* The category in the address, /all-equipment/<key>/, or "all" on /all-equipment/. */
 export function useCategory() {
-  const path = usePathname() ?? "";
-  if (path.startsWith("/companies-for-sale")) return COMPANIES_KEY;
-  const key = path.match(/^\/category\/([^/]+)/)?.[1] ?? "";
-  return CATEGORIES.some((c) => c.key === key) ? key : "all";
+  const key = (usePathname() ?? "").match(/^\/all-equipment\/([^/]+)/)?.[1] ?? "";
+  return AE_FILTERS.includes(key) ? key : "all";
 }
 
 /* All Equipment, and the same page opened on one category: search, filters on
@@ -176,10 +173,10 @@ export default function Listing() {
     const term = new URLSearchParams(window.location.search).get("q");
     if (term) setQ(term.slice(0, 100));
   }, []);
-  /* the chosen category is the page's address (/category/slickline/), so reload
+  /* the chosen category is the page's address (/all-equipment/slickline/), so reload
      and Back keep it. The filters switch it in place, without loading a page. */
   const pickCat = (key: string) => {
-    window.history.replaceState(null, "", key === "all" ? "/all-equipment/" : categoryUrl(key));
+    window.history.replaceState(null, "", categoryUrl(key));
   };
   /* the browser tab names the category being shown */
   useEffect(() => {
@@ -234,7 +231,7 @@ export default function Listing() {
   const catBtn = (key: string, label: string, n: number) => (
     <li key={key}>
       <a
-        href={key === "all" ? "/all-equipment/" : categoryUrl(key)}
+        href={categoryUrl(key)}
         aria-current={cat === key ? "true" : undefined}
         onClick={(e) => {
           /* a new tab opens the category's page; a plain click filters in place */

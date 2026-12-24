@@ -371,9 +371,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Warrior 7 System Panels",
@@ -412,9 +410,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AM3K Measuring Head’s",
@@ -456,9 +452,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AMS4A047-1 Winchman Panels",
@@ -491,7 +485,7 @@
    "sku": "PF2008-508",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -567,7 +561,7 @@
    "sku": "PF2009-169",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -692,9 +686,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "companies-for-sale",
-    "slickline",
-    "swab-rigs"
+    "companies-for-sale"
    ],
    "summary": [
     "Complete Slickline Company Assets Package Available",
@@ -770,7 +762,6 @@
     "/assets/images/catalog/slickline-company-assets-07.webp",
     "/assets/images/catalog/slickline-company-assets-08.webp",
     "/assets/images/catalog/slickline-company-assets-09.webp",
-    "/assets/images/catalog/slickline-company-assets-10.webp",
     "/assets/images/catalog/slickline-company-assets-11.webp",
     "/assets/images/catalog/slickline-company-assets-12.webp",
     "/assets/images/catalog/slickline-company-assets-13.webp",
@@ -795,9 +786,36 @@
     "/assets/images/catalog/slickline-company-assets-32.webp",
     "/assets/images/catalog/slickline-company-assets-33.webp",
     "/assets/images/catalog/slickline-company-assets-34.webp",
-    "/assets/images/catalog/slickline-company-assets-35.webp"
+    "/assets/images/catalog/slickline-company-assets-35.webp",
+    "/assets/images/catalog/slickline-company-assets-36.webp",
+    "/assets/images/catalog/slickline-company-assets-37.webp",
+    "/assets/images/catalog/slickline-company-assets-38.webp",
+    "/assets/images/catalog/slickline-company-assets-39.webp",
+    "/assets/images/catalog/slickline-company-assets-40.webp",
+    "/assets/images/catalog/slickline-company-assets-41.webp",
+    "/assets/images/catalog/slickline-company-assets-42.webp",
+    "/assets/images/catalog/slickline-company-assets-43.webp",
+    "/assets/images/catalog/slickline-company-assets-44.webp",
+    "/assets/images/catalog/slickline-company-assets-45.webp",
+    "/assets/images/catalog/slickline-company-assets-46.webp",
+    "/assets/images/catalog/slickline-company-assets-47.webp",
+    "/assets/images/catalog/slickline-company-assets-48.webp",
+    "/assets/images/catalog/slickline-company-assets-49.webp"
    ],
    "image_alts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
     "",
     "",
     "",
@@ -1068,7 +1086,7 @@
    "sku": "SLK-04",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -1324,7 +1342,7 @@
    "price": "",
    "was": "",
    "sold": false,
-   "published": true,
+   "published": false,
    "featured": false,
    "categories": [
     "e-line-cased-hole",

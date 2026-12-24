@@ -68,10 +68,15 @@ AddType font/woff2 .woff2
     RewriteRule ^equipment/swab-rig-2/?$ /equipment/swab-rig-2014-kenworth-t800/ [R=301,L]
     RewriteRule ^equipment/swab-rig-kenworth-2015-t800/?$ /equipment/swab-rig-2015-kenworth-t800/ [R=301,L]
     RewriteRule ^equipment/warrior-sds-logging-panel/?$ /equipment/warrior-7-system-panels/ [R=301,L]
-    RewriteCond %{QUERY_STRING} (?:^|&)cat=companies-for-sale(?:&|$)
-    RewriteRule ^all-equipment/?$ /companies-for-sale/? [R=301,L]
-    RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|downhole-tooling|coiled-tubing|pce)(?:&|$)
-    RewriteRule ^all-equipment/?$ /category/%1/? [R=301,L]
+    # Categories live at /all-equipment/<key>/. The three hidden while they have no
+    # listings (RESTING_CATEGORIES in lib/data.ts) open All Equipment.
+    RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|companies-for-sale)(?:&|$)
+    RewriteRule ^all-equipment/?$ /all-equipment/%1/? [R=301,L]
+    RewriteCond %{QUERY_STRING} (?:^|&)cat=(?:downhole-tooling|coiled-tubing|pce)(?:&|$)
+    RewriteRule ^all-equipment/?$ /all-equipment/? [R=301,L]
+    RewriteRule ^category/(e-line-cased-hole|slickline|support-equipment|swab-rigs)/?$ /all-equipment/$1/ [R=301,L]
+    RewriteRule ^category/(?:downhole-tooling|coiled-tubing|pce)/?$ /all-equipment/ [R=301,L]
+    RewriteRule ^companies-for-sale/?$ /all-equipment/companies-for-sale/ [R=301,L]
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
