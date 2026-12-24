@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { allEquipmentUrl, CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
@@ -122,8 +122,8 @@ const FAQS: FaqEntry[] = [
     q: "What types of oilfield equipment do you specialize in?",
     a: (
       <>
-        Our primary specializations are used <Link href="/category/slickline/">slickline</Link> and{" "}
-        <Link href="/category/e-line-cased-hole/">electric line (E-Line)</Link> equipment. We also assist with sourcing other oilfield equipment
+        Our primary specializations are used <Link href={allEquipmentUrl("slickline")}>slickline</Link> and{" "}
+        <Link href={allEquipmentUrl("e-line-cased-hole")}>electric line (E-Line)</Link> equipment. We also assist with sourcing other oilfield equipment
         categories according to customer requirements.
       </>
     ),
@@ -325,7 +325,7 @@ export default function ServicesPage() {
           <h3>Primary Equipment Specializations</h3>
           <div className="svp-specs">
             <Specialty
-              href="/category/slickline/"
+              href={allEquipmentUrl("slickline")}
               img="/assets/images/slickline-company-trucks.webp"
               alt="Slickline trucks with masts parked in a yard"
               title="Slickline Equipment"
@@ -334,7 +334,7 @@ export default function ServicesPage() {
               Used slickline units, trucks, and associated equipment for oilfield well intervention applications.
             </Specialty>
             <Specialty
-              href="/category/e-line-cased-hole/"
+              href={allEquipmentUrl("e-line-cased-hole")}
               img="/assets/images/cased-hole-2013-peterbilt.webp"
               alt="Peterbilt cased hole wireline truck with its equipment bays open"
               title="E-Line Equipment"

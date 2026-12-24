@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
+import { allEquipmentUrl, CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, LOGIN_URL } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
@@ -143,13 +143,13 @@ export function Header() {
   const allOn = here("/all-equipment/", "/equipment/", "/category/", "/companies-for-sale/");
   const svcOn = here("/services/");
 
-  /* a category opens All Equipment filtered to it (/all-equipment/?cat=key) */
+  /* a category opens All Equipment filtered to it (/all-equipment/<key>/) */
   const tellListing = (key = "all") => window.dispatchEvent(new CustomEvent("ae-url", { detail: key }));
   const openCategory = (key: string) => {
     setMobileOpen(false);
     setMegaOpen(false);
     (document.activeElement as HTMLElement | null)?.blur();
-    router.push(`/all-equipment/?cat=${key}`);
+    router.push(allEquipmentUrl(key));
     tellListing(key);
   };
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, type Product } from "@/lib/data";
+import { allEquipmentUrl, CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
@@ -233,8 +233,8 @@ export default function ProductView({ p }: { p: Product }) {
   const mainRef = useRef<HTMLDivElement>(null);
   usePinnedGallery(gridRef, p.images.join("|"));
   const cats = [
-    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/all-equipment/?cat=companies-for-sale" }] : []),
-    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
+    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: allEquipmentUrl(COMPANIES_KEY) }] : []),
+    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: allEquipmentUrl(c.key) })),
   ];
   /* photos can be removed in the admin while the page is open */
   const n = p.images.length;

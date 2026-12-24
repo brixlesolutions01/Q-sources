@@ -2230,9 +2230,6 @@
   /* both dropdowns (All Equipment, Services): smaller, lighter text */
   .mega.mega-sm a,.mega.mega-sm button{font-size:.86rem;font-weight:500;padding:11px 20px}
   /* footer: "More / Less" under the categories */
-  footer.site .f-more{display:inline-flex;align-items:center;gap:6px;color:var(--orange)}
-  footer.site .f-more svg{transition:transform .2s}
-  footer.site .f-more[aria-expanded="true"] svg{transform:rotate(180deg)}
   /* footer bottom line: © left, "Designed by" in the middle, motto right */
   footer.site .legal{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
   footer.site .legal>span:last-child{text-align:right}

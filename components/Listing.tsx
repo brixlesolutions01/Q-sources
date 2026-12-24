@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, COMPANIES_KEY, type Item } from "@/lib/data";
+import { AE_FILTERS, allEquipmentUrl, CATEGORIES, COMPANIES_KEY, type Item } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite, type Status } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -130,11 +130,11 @@ const STATUSES: { key: Status; label: string }[] = [
    "companies-for-sale". An empty list renders nothing.
    sidebar: categories as a list on the left and the listings as upright
    cards on the right (All Equipment). */
-export default function Listing({ scope, withCategory = false, sidebar = false }: { scope: string; withCategory?: boolean; sidebar?: boolean }) {
+export default function Listing({ scope, withCategory = false, sidebar = false, initialCat = "all" }: { scope: string; withCategory?: boolean; sidebar?: boolean; initialCat?: string }) {
   const { t, catLabel } = useSite();
   const { itemsIn, countFor } = useCatalog();
   const items = itemsIn(scope);
-  const [cat, setCat] = useState("all");
+  const [cat, setCat] = useState(initialCat);
   const [status, setStatus] = useState<Status>("all");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -172,18 +172,26 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
       mq.removeEventListener("change", close);
     };
   }, [sheetOpen]);
-  /* All Equipment opened from the home page search (?q=) or from a category in
-     the header menu (?cat=): start with that search / category. The header sends
-     "ae-url" when it changes the address while this page is already open. */
+  /* All Equipment opened from the home page search (?q=) or at a category's
+     address (/all-equipment/<key>/): start with that search / category. The
+     header sends "ae-url" when it opens a category while this page is open.
+     An old link with ?cat=<key> is moved to the new address. */
   useEffect(() => {
     if (!sidebar) return;
-    const term = new URLSearchParams(window.location.search).get("q");
+    const params = new URLSearchParams(window.location.search);
+    const term = params.get("q");
     if (term) setQ(term.slice(0, 100));
+    const old = params.get("cat");
+    if (old !== null) {
+      params.delete("cat");
+      const rest = params.toString();
+      window.history.replaceState(window.history.state, "", allEquipmentUrl(old) + (rest ? `?${rest}` : "") + window.location.hash);
+    }
     /* the header passes the category it is opening; otherwise read the address */
     const readCat = (e?: Event) => {
       const sent = e instanceof CustomEvent ? String(e.detail || "") : null;
-      const key = sent ?? (new URLSearchParams(window.location.search).get("cat") || "");
-      setCat(key === COMPANIES_KEY || CATEGORIES.some((c) => c.key === key) ? key : "all");
+      const key = sent ?? window.location.pathname.match(/^\/all-equipment\/([^/]+)\/?$/)?.[1] ?? "";
+      setCat(AE_FILTERS.includes(key) ? key : "all");
     };
     readCat();
     window.addEventListener("ae-url", readCat);
@@ -197,10 +205,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
   const pickCat = (key: string) => {
     setCat(key);
     if (!sidebar) return;
-    const url = new URL(window.location.href);
-    if (key === "all") url.searchParams.delete("cat");
-    else url.searchParams.set("cat", key);
-    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    window.history.replaceState(window.history.state, "", allEquipmentUrl(key) + window.location.search + window.location.hash);
   };
   const searchRef = useRef<HTMLInputElement>(null);
   /* All Equipment search: suggestions while typing, as on the home page.
@@ -214,7 +219,7 @@ export default function Listing({ scope, withCategory = false, sidebar = false }
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
     const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, key: c.key, href: `/all-equipment/?cat=${c.key}`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
+      .map((c) => ({ kind: "cat" as const, key: c.key, href: allEquipmentUrl(c.key), label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
     const prods = items
       .filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)

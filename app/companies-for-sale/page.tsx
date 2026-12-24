@@ -5,5 +5,5 @@ export const metadata: Metadata = { title: "Companies for Sale | Quantum Resourc
 
 /* Companies for Sale is now a category on All Equipment: this old address sends visitors there. */
 export default function CompaniesPage() {
-  return <Forward to="/all-equipment/?cat=companies-for-sale" label="Companies for Sale" />;
+  return <Forward to="/all-equipment/companies-for-sale/" label="Companies for Sale" />;
 }

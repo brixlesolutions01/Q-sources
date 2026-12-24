@@ -1,33 +1,21 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import Listing from "@/components/Listing";
-import PageHead from "@/components/PageHead";
-import { CATEGORIES, categoryOf } from "@/lib/data";
+import Forward from "@/components/Forward";
+import { ALL_CATEGORY_CHOICES, allEquipmentUrl } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/* every category that ever had a /category/ page, so old links still work */
 export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.key }));
+  return ALL_CATEGORY_CHOICES.map((c) => ({ slug: c.key }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = categoryOf((await params).slug);
-  return { title: `${c?.label ?? "Category"} | Quantum Resource Facilius` };
-}
+export const metadata: Metadata = { title: "All Equipment | Quantum Resource Facilius" };
 
-/* One page per menu category. Categories with no listings on the live
-   site (Coiled Tubing, PCE) stay empty. */
-export default async function CategoryPage({ params }: Props) {
-  const c = categoryOf((await params).slug);
-  if (!c) notFound();
-  return (
-    <main>
-      <PageHead title={c.label} crumbs={[{ href: "/all-equipment/", label: "All Equipment" }, { href: `/category/${c.key}/`, label: c.label }]} />
-      <section className="block list-page">
-        <div className="wrap">
-          <Listing scope={c.key} />
-        </div>
-      </section>
-    </main>
-  );
+/* A category's address is now /all-equipment/<key>/ (All Equipment with that
+   category picked): this old address sends visitors there. A category that is
+   hidden for now opens All Equipment. */
+export default async function OldCategoryPage({ params }: Props) {
+  const { slug } = await params;
+  const label = ALL_CATEGORY_CHOICES.find((c) => c.key === slug)?.label ?? "All Equipment";
+  return <Forward to={allEquipmentUrl(slug)} label={label} />;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, productUrl, type Product } from "@/lib/data";
+import { allEquipmentUrl, altFor, CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, productUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
@@ -392,8 +392,8 @@ export default function Gallery() {
             onOpen={(items, i) => setOpen({ items, i, label: "Current inventory" })}
           />
           <p className="gl-links">
-            These units are in our current inventory. See the listings: <Link href="/category/slickline/">Slickline equipment</Link>,{" "}
-            <Link href="/category/e-line-cased-hole/">E-Line and cased hole equipment</Link> or <Link href="/all-equipment/">all equipment</Link>.
+            These units are in our current inventory. See the listings: <Link href={allEquipmentUrl("slickline")}>Slickline equipment</Link>,{" "}
+            <Link href={allEquipmentUrl("e-line-cased-hole")}>E-Line and cased hole equipment</Link> or <Link href="/all-equipment/">all equipment</Link>.
           </p>
         </div>
       </section>

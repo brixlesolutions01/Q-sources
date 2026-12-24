@@ -5,7 +5,7 @@
 import seed from "@/public/api/seed.json";
 
 export type Category = {
-  key: string; // page slug: /category/<key>/
+  key: string; // address: /all-equipment/<key>/
   label: string; // name shown in the menu and on the page
 };
 
@@ -95,6 +95,11 @@ export const RESTING_CATEGORIES: Category[] = [
 
 export const COMPANIES_KEY = "companies-for-sale";
 export const COMPANIES_LABEL = "Companies for Sale";
+
+/* All Equipment, filtered to one category: /all-equipment/<key>/ ("all": the
+   whole list at /all-equipment/). The page title and text stay the same. */
+export const AE_FILTERS: string[] = [...CATEGORIES.map((c) => c.key), COMPANIES_KEY];
+export const allEquipmentUrl = (key = "all") => (AE_FILTERS.includes(key) ? `/all-equipment/${key}/` : "/all-equipment/");
 
 /* every category a product can be put in (the admin form uses this) */
 export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, ...RESTING_CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }];

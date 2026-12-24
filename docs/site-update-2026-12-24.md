@@ -140,6 +140,29 @@ One rule for every product page (`components/RelatedSlider.tsx`):
 - Today E-Line has only one unit for sale, so its page shows 4 units from
   other categories. This fills in by itself as new units are added.
 
+### Category addresses
+
+Every category now has one address: `/all-equipment/<category>/`, for
+example `/all-equipment/slickline/`. All Equipment itself stays at
+`/all-equipment/`.
+
+- Picking a category on All Equipment changes the address to that
+  category's; picking "All" goes back to `/all-equipment/`. The page's
+  title, H1, description and breadcrumb do not change.
+- Each category's address is a pre-built page
+  (`app/all-equipment/[cat]/page.tsx`), so it opens directly and on reload.
+- Every category link uses it: the header menu, the mobile menu, the footer,
+  the home page category cards and search, All Equipment's search, the
+  product page breadcrumb, the Services page and the Gallery. The helper is
+  `allEquipmentUrl()` in `lib/data.ts`.
+- The footer now lists all 5 categories, Companies for Sale included, so the
+  "More" button is gone.
+- Old addresses still work and move to the new one: `/category/<key>/`,
+  `/all-equipment/?cat=<key>` and `/companies-for-sale/`. Old links to a
+  hidden category open `/all-equipment/`.
+- The visible breadcrumbs read the same as before; only where the category
+  link goes has changed.
+
 ## Part 2: To do later (CMS, database, listings)
 
 Do these in `/admin/` when the database is updated for going live. Tick each
