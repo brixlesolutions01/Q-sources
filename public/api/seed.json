@@ -1,7 +1,7 @@
 {
  "products": [
   {
-   "slug": "pf2013-817",
+   "slug": "cased-hole-truck-2013-peterbilt",
    "title": "Cased Hole Truck – 2013 Peterbilt",
    "sku": "PF2013-817",
    "price": "",
@@ -293,7 +293,7 @@
    "sort": 4
   },
   {
-   "slug": "slickline-truck-with-crane-2",
+   "slug": "slickline-truck-2011-kenworth-t440",
    "title": "Slickline truck with Crane, 2011 Kenworth T440",
    "sku": "SLK-03",
    "price": "",
@@ -362,7 +362,7 @@
    "sort": 5
   },
   {
-   "slug": "warrior-sds-logging-panel",
+   "slug": "warrior-7-system-panels",
    "title": "2 Warrior 7 System Panels",
    "sku": "RME00118",
    "price": "",
@@ -371,9 +371,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Warrior 7 System Panels",
@@ -412,9 +410,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AM3K Measuring Head’s",
@@ -456,9 +452,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "e-line-cased-hole",
-    "support-equipment",
-    "downhole-tooling"
+    "support-equipment"
    ],
    "summary": [
     "Used BenchMark AMS4A047-1 Winchman Panels",
@@ -486,12 +480,12 @@
    "sort": 8
   },
   {
-   "slug": "pf2008-508",
+   "slug": "cased-hole-truck-2008-peterbilt",
    "title": "Cased Hole Truck – 2008 Peterbilt",
    "sku": "PF2008-508",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -562,12 +556,12 @@
    "sort": 9
   },
   {
-   "slug": "pf2009-169",
+   "slug": "cased-hole-truck-2009-peterbilt",
    "title": "Cased Hole Truck – 2009 Peterbilt",
    "sku": "PF2009-169",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -692,9 +686,7 @@
    "published": true,
    "featured": false,
    "categories": [
-    "companies-for-sale",
-    "slickline",
-    "swab-rigs"
+    "companies-for-sale"
    ],
    "summary": [
     "Complete Slickline Company Assets Package Available",
@@ -770,7 +762,6 @@
     "/assets/images/catalog/slickline-company-assets-07.webp",
     "/assets/images/catalog/slickline-company-assets-08.webp",
     "/assets/images/catalog/slickline-company-assets-09.webp",
-    "/assets/images/catalog/slickline-company-assets-10.webp",
     "/assets/images/catalog/slickline-company-assets-11.webp",
     "/assets/images/catalog/slickline-company-assets-12.webp",
     "/assets/images/catalog/slickline-company-assets-13.webp",
@@ -795,9 +786,36 @@
     "/assets/images/catalog/slickline-company-assets-32.webp",
     "/assets/images/catalog/slickline-company-assets-33.webp",
     "/assets/images/catalog/slickline-company-assets-34.webp",
-    "/assets/images/catalog/slickline-company-assets-35.webp"
+    "/assets/images/catalog/slickline-company-assets-35.webp",
+    "/assets/images/catalog/slickline-company-assets-36.webp",
+    "/assets/images/catalog/slickline-company-assets-37.webp",
+    "/assets/images/catalog/slickline-company-assets-38.webp",
+    "/assets/images/catalog/slickline-company-assets-39.webp",
+    "/assets/images/catalog/slickline-company-assets-40.webp",
+    "/assets/images/catalog/slickline-company-assets-41.webp",
+    "/assets/images/catalog/slickline-company-assets-42.webp",
+    "/assets/images/catalog/slickline-company-assets-43.webp",
+    "/assets/images/catalog/slickline-company-assets-44.webp",
+    "/assets/images/catalog/slickline-company-assets-45.webp",
+    "/assets/images/catalog/slickline-company-assets-46.webp",
+    "/assets/images/catalog/slickline-company-assets-47.webp",
+    "/assets/images/catalog/slickline-company-assets-48.webp",
+    "/assets/images/catalog/slickline-company-assets-49.webp"
    ],
    "image_alts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
     "",
     "",
     "",
@@ -879,7 +897,7 @@
    "sort": 12
   },
   {
-   "slug": "slickline-truck-with-crane-4",
+   "slug": "slickline-truck-2003-international-4400",
    "title": "Slickline truck with Crane, 2003 International 4400",
    "sku": "SLK-05-I3",
    "price": "",
@@ -934,7 +952,7 @@
    "sort": 13
   },
   {
-   "slug": "slickline-truck-with-crane-5",
+   "slug": "slickline-truck-2005-international-4400",
    "title": "Slickline truck with Crane, 2005 International 4400",
    "sku": "SLK-06-I4",
    "price": "",
@@ -1063,12 +1081,12 @@
    "sort": 15
   },
   {
-   "slug": "slickline-truck-with-crane-3",
+   "slug": "slickline-truck-2012-kenworth-t440",
    "title": "Slickline truck with Crane, 2012 Kenworth T440",
    "sku": "SLK-04",
    "price": "",
    "was": "",
-   "sold": false,
+   "sold": true,
    "published": true,
    "featured": false,
    "categories": [
@@ -1136,7 +1154,7 @@
    "sort": 16
   },
   {
-   "slug": "swab-rig-2",
+   "slug": "swab-rig-2014-kenworth-t800",
    "title": "Swab Rig, 2014 Kenworth T800",
    "sku": "SWB-01",
    "price": "",
@@ -1183,7 +1201,7 @@
    "sort": 17
   },
   {
-   "slug": "swab-rig-kenworth-2015-t800",
+   "slug": "swab-rig-2015-kenworth-t800",
    "title": "Swab Rig, 2015 Kenworth T800",
    "sku": "SWB-02",
    "price": "",
@@ -1324,7 +1342,7 @@
    "price": "",
    "was": "",
    "sold": false,
-   "published": true,
+   "published": false,
    "featured": false,
    "categories": [
     "e-line-cased-hole",

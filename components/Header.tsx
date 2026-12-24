@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION } from "@/lib/data";
+import { usePathname } from "next/navigation";
+import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
 import { SERVICES } from "./Services";
 import { PhoneIcon, SocialLinks } from "./icons";
+import { ServiceLink } from "./ui";
 
 export function TopStrip() {
   return (
@@ -104,7 +105,6 @@ function MenuChevron() {
 export function Header() {
   const { t, catLabel, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
   const { countFor } = useCatalog();
-  const router = useRouter();
   const pathname = usePathname();
   /* mobile menu: which submenu (All Equipment or Services) is open under its arrow */
   const [mSub, setMSub] = useState<"" | "all" | "svc">("");
@@ -140,17 +140,14 @@ export function Header() {
       </Link>
     );
   };
-  const allOn = here("/all-equipment/", "/equipment/", "/category/", "/companies-for-sale/");
+  const allOn = here("/all-equipment/", "/equipment/");
   const svcOn = here("/services/");
 
-  /* a category opens All Equipment filtered to it (/all-equipment/?cat=key) */
-  const tellListing = (key = "all") => window.dispatchEvent(new CustomEvent("ae-url", { detail: key }));
-  const openCategory = (key: string) => {
+  /* after a menu link: close the menus and drop its focus, which would keep the dropdown open */
+  const closeMenus = () => {
     setMobileOpen(false);
     setMegaOpen(false);
     (document.activeElement as HTMLElement | null)?.blur();
-    router.push(`/all-equipment/?cat=${key}`);
-    tellListing(key);
   };
 
   return (
@@ -171,22 +168,21 @@ export function Header() {
               href="/all-equipment/"
               aria-current={here("/all-equipment/") ? "page" : undefined}
               aria-haspopup="true"
-              onClick={() => tellListing()}
             >
               <span>{t("nav_all")}</span> <span className="caret" aria-hidden="true"></span>
             </Link>
             {/* one item per line, like Services; Companies for Sale sits at the end */}
             <div className={`mega mega-sm${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
               {CATEGORIES.map((c) => (
-                <button key={c.key} type="button" role="menuitem" onClick={() => openCategory(c.key)}>
+                <Link key={c.key} role="menuitem" className="mega-cat" href={categoryUrl(c.key)} onClick={closeMenus}>
                   {catLabel(c.key)}
                   <span className="cnt">{countFor(c.key)}</span>
-                </button>
+                </Link>
               ))}
-              <button type="button" role="menuitem" className="mega-co" onClick={() => openCategory(COMPANIES_KEY)}>
+              <Link role="menuitem" className="mega-cat mega-co" href={categoryUrl(COMPANIES_KEY)} onClick={closeMenus}>
                 {t("nav_companies")}
                 <span className="cnt">{countFor(COMPANIES_KEY)}</span>
-              </button>
+              </Link>
             </div>
           </div>
           <div className="has-drop drop-sm">
@@ -195,9 +191,9 @@ export function Header() {
             </Link>
             <div className="mega mega-sm" role="menu" aria-label="Services">
               {SERVICES.map((s) => (
-                <Link key={s.id} role="menuitem" href={`/services/#${s.id}`}>
+                <ServiceLink key={s.id} role="menuitem" id={s.id} onClick={closeMenus}>
                   {s.title}
-                </Link>
+                </ServiceLink>
               ))}
             </div>
           </div>
@@ -235,7 +231,7 @@ export function Header() {
       >
         {/* the name opens the page; the arrow beside it opens the submenu */}
         <div className={`m-row${mSub === "all" ? " open" : ""}`}>
-          <Link href="/all-equipment/" className={allOn ? "active" : undefined} onClick={() => tellListing()}>
+          <Link href="/all-equipment/" className={allOn ? "active" : undefined}>
             {t("nav_all")}
           </Link>
           <button
@@ -252,13 +248,13 @@ export function Header() {
         {mSub === "all" ? (
           <div className="m-cats" id="mSubAll">
             {CATEGORIES.map((c) => (
-              <button key={c.key} type="button" onClick={() => openCategory(c.key)}>
+              <Link key={c.key} className="m-cat" href={categoryUrl(c.key)} onClick={closeMenus}>
                 {catLabel(c.key)} ({countFor(c.key)})
-              </button>
+              </Link>
             ))}
-            <button type="button" className="m-co" onClick={() => openCategory(COMPANIES_KEY)}>
+            <Link className="m-cat m-co" href={categoryUrl(COMPANIES_KEY)} onClick={closeMenus}>
               {t("nav_companies")} ({countFor(COMPANIES_KEY)})
-            </button>
+            </Link>
           </div>
         ) : null}
         <div className={`m-row${mSub === "svc" ? " open" : ""}`}>
@@ -279,9 +275,9 @@ export function Header() {
         {mSub === "svc" ? (
           <div className="m-cats" id="mSubSvc">
             {SERVICES.map((s) => (
-              <Link key={s.id} href={`/services/#${s.id}`}>
+              <ServiceLink key={s.id} id={s.id} onClick={closeMenus}>
                 {s.title}
-              </Link>
+              </ServiceLink>
             ))}
           </div>
         ) : null}

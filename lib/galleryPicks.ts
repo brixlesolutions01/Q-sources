@@ -34,4 +34,14 @@ export const PICKS: Pick[] = [
   { src: c + "slickline-company-assets-02.webp", w: 1400, h: 1050, caption: "Slickline truck with crane, 2010 Kenworth T800", alt: "White Kenworth T800 slickline truck with its crane folded over the roof", pastOnly: true },
   { src: c + "cased-hole-truck-2015-kenworth-t800-18.webp", w: 640, h: 480, caption: "Winch controls, 2015 Kenworth T800 cased hole truck", alt: "Winch control panel with buttons, a display and a joystick", detail: true },
   { src: c + "slickline-truck-with-crane-2011-kenworth-t440-02.webp", w: 1400, h: 1050, caption: "Enclosed cab side, 2011 Kenworth T440 slickline truck", alt: "Side of a Kenworth T440 slickline truck in a workshop" },
+
+  /* Slickline Company Assets (a company for sale): its own vehicles, yard and tools */
+  { src: c + "slickline-company-assets-11.webp", w: 1400, h: 1050, caption: "Slickline trucks and pickups, Slickline Company Assets", alt: "Two white slickline trucks with cranes parked beside white pickup trucks in a gravel yard" },
+  { src: c + "slickline-company-assets-16.webp", w: 1400, h: 1050, caption: "RAM 2500 work pickup, Slickline Company Assets", alt: "White RAM 2500 crew cab pickup with a long bed, parked in a gravel yard" },
+  { src: c + "slickline-company-assets-37.webp", w: 1050, h: 1400, caption: "Tool bench, Slickline Company Assets", alt: "Workbench covered with slickline tools, sinker bars and fittings", detail: true },
+  { src: c + "slickline-company-assets-24.webp", w: 1400, h: 1050, caption: "Spare parts wall, Slickline Company Assets", alt: "Pegboard wall of bagged spare parts and seals above a workbench", detail: true },
+  { src: c + "slickline-company-assets-20.webp", w: 1400, h: 1050, caption: "Ford F-250 work pickup, Slickline Company Assets", alt: "White Ford F-250 crew cab pickup seen from the front corner" },
+  { src: c + "slickline-company-assets-35.webp", w: 1400, h: 1050, caption: "Hyster 50 forklift, Slickline Company Assets", alt: "Yellow Hyster 50 forklift inside a workshop" },
+  { src: c + "slickline-company-assets-36.webp", w: 1050, h: 1400, caption: "Tool shelves, Slickline Company Assets", alt: "Metal shelves holding slickline tools and blue-capped tool sections", detail: true },
+  { src: c + "slickline-company-assets-33.webp", w: 1050, h: 1400, caption: "Cable spools in the yard, Slickline Company Assets", alt: "Large blue cable spools standing in an open yard", detail: true },
 ];

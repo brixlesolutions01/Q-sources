@@ -136,10 +136,26 @@ function description_lines(array $lines, string $title): array {
   return $out;
 }
 
+/* Ten products have a clearer page address than the one saved in the database
+   (slug-names.json: old => new). The old address forwards (public/.htaccess). */
+function slug_names(): array {
+  static $names = null;
+  if ($names === null) {
+    $names = json_decode((string) @file_get_contents(__DIR__ . '/slug-names.json'), true);
+    if (!is_array($names)) $names = [];
+  }
+  return $names;
+}
+
+function product_slug(string $slug): string {
+  $names = slug_names();
+  return isset($names[$slug]) ? $names[$slug] : $slug;
+}
+
 function product_out(array $r): array {
   return [
     'id' => (int) $r['id'],
-    'slug' => $r['slug'],
+    'slug' => product_slug((string) $r['slug']),
     'title' => $r['title'],
     'sku' => $r['sku'],
     'price' => $r['price'],
@@ -176,10 +192,17 @@ function clean_slug(string $s): string {
 }
 
 function slug_taken(string $slug, ?int $exceptId = null): bool {
-  $q = db()->prepare('SELECT id FROM products WHERE slug = ?');
-  $q->execute([$slug]);
-  $id = $q->fetchColumn();
-  return $id !== false && ($exceptId === null || (int) $id !== $exceptId);
+  $names = slug_names();
+  /* an old address forwards to its new one, so no product can use it again */
+  if (isset($names[$slug])) return true;
+  /* the product may still be saved under its old address */
+  $old = array_search($slug, $names, true);
+  $q = db()->prepare('SELECT id FROM products WHERE slug = ? OR slug = ?');
+  $q->execute([$slug, $old === false ? $slug : $old]);
+  foreach ($q->fetchAll() as $r) {
+    if ($exceptId === null || (int) $r['id'] !== $exceptId) return true;
+  }
+  return false;
 }
 
 /* Columns added after the first release: added to an existing database the
@@ -210,13 +233,8 @@ function migrate(): void {
 function unique_slug(string $base, ?int $exceptId = null): string {
   $slug = $base;
   $n = 2;
-  while (true) {
-    $q = db()->prepare('SELECT id FROM products WHERE slug = ?');
-    $q->execute([$slug]);
-    $id = $q->fetchColumn();
-    if ($id === false || ($exceptId !== null && (int) $id === $exceptId)) return $slug;
-    $slug = $base . '-' . $n++;
-  }
+  while (slug_taken($slug, $exceptId)) $slug = $base . '-' . $n++;
+  return $slug;
 }
 
 /* Extra SEO settings of a product. Only used on the website when "enabled"

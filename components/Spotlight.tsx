@@ -113,9 +113,11 @@ export default function Spotlight() {
               ))}
             </dl>
             <div className="spot-foot">
-              <div className="spot-price">
-                <span translate="no">{s.price}</span>
-              </div>
+              {s.price ? (
+                <div className="spot-price">
+                  <span translate="no">{s.price}</span>
+                </div>
+              ) : null}
               {/* Enquire Now: the request form on Contact, with this unit named in it; Details: the unit's page */}
               <div className="spot-ctas">
                 <IntentLink className="btn-o" intent="Buy equipment" details={s.title} cat={s.cat} aria-label={`${t("feat_enquire")}: ${s.title}`}>

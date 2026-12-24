@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { categoryUrl, COMPANIES_KEY, CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
-import { Arrow, IntentLink, Reveal } from "./ui";
+import { Arrow, IntentLink, Reveal, ServiceLink } from "./ui";
 
 /* /services/: brokerage, sourcing and project management on one page.
-   #sell, #find and #project-management are linked from the header menu and
-   the home page cards, so keep those ids. */
+   The sections sell, find and project-management have their own addresses
+   (SERVICE_PAGES in lib/data.ts), so keep those ids. */
 
 const OVERVIEW = [
   {
@@ -122,8 +122,8 @@ const FAQS: FaqEntry[] = [
     q: "What types of oilfield equipment do you specialize in?",
     a: (
       <>
-        Our primary specializations are used <Link href="/category/slickline/">slickline</Link> and{" "}
-        <Link href="/category/e-line-cased-hole/">electric line (E-Line)</Link> equipment. We also assist with sourcing other oilfield equipment
+        Our primary specializations are used <Link href={categoryUrl("slickline")}>slickline</Link> and{" "}
+        <Link href={categoryUrl("e-line-cased-hole")}>electric line (E-Line)</Link> equipment. We also assist with sourcing other oilfield equipment
         categories according to customer requirements.
       </>
     ),
@@ -186,7 +186,8 @@ function Specialty({ href, img, alt, title, link, children }: { href: string; im
   );
 }
 
-export default function ServicesPage() {
+/* section: the one its address asks for (/services/sell-equipment/) */
+export default function ServicesPage({ section }: { section?: string } = {}) {
   return (
     <main className="svp">
       <section className="svp-hero">
@@ -205,12 +206,12 @@ export default function ServicesPage() {
             (E-Line) equipment, alongside project management and buyer representation services.
           </p>
           <div className="svp-hero-ctas">
-            <a className="btn-o" href="#sell">
+            <ServiceLink className="btn-o" id="sell">
               Sell Equipment
-            </a>
-            <a className="svp-btn-line" href="#find">
+            </ServiceLink>
+            <ServiceLink className="hcta" id="find">
               Find Equipment
-            </a>
+            </ServiceLink>
           </div>
         </div>
       </section>
@@ -223,7 +224,7 @@ export default function ServicesPage() {
           </h2>
           <div className="svp-over-grid">
             {OVERVIEW.map((s, i) => (
-              <a key={s.id} className="svp-card" href={`#${s.id}`}>
+              <ServiceLink key={s.id} className="svp-card" id={s.id}>
                 <span className="svp-card-top" aria-hidden="true">
                   <span className="svp-card-ic">
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -237,13 +238,13 @@ export default function ServicesPage() {
                 <span className="svp-card-go">
                   {s.link} <Arrow />
                 </span>
-              </a>
+              </ServiceLink>
             ))}
           </div>
         </div>
       </section>
 
-      <ServicesNav items={NAV} />
+      <ServicesNav items={NAV} start={section} />
 
       <section className="block svp-sell" id="sell">
         <div className="wrap svp-split">
@@ -268,7 +269,7 @@ export default function ServicesPage() {
             </p>
             <Steps items={SELL_STEPS} label="How selling works" />
             <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Sell equipment">
+              <IntentLink className="btn-y" intent="Sell equipment">
                 List Your Equipment
               </IntentLink>
             </div>
@@ -301,10 +302,10 @@ export default function ServicesPage() {
             <Steps items={FIND_STEPS} label="How sourcing works" />
             <p className="svp-note">Not listed on our website? You can still request it.</p>
             <div className="svp-actions">
-              <IntentLink className="btn-o" intent="Buy equipment">
+              <IntentLink className="btn-y" intent="Buy equipment">
                 Request Equipment
               </IntentLink>
-              <Link className="svp-btn-line" href="/all-equipment/">
+              <Link className="btn-y" href="/all-equipment/">
                 Browse Available Equipment
               </Link>
             </div>
@@ -325,7 +326,7 @@ export default function ServicesPage() {
           <h3>Primary Equipment Specializations</h3>
           <div className="svp-specs">
             <Specialty
-              href="/category/slickline/"
+              href={categoryUrl("slickline")}
               img="/assets/images/slickline-company-trucks.webp"
               alt="Slickline trucks with masts parked in a yard"
               title="Slickline Equipment"
@@ -334,7 +335,7 @@ export default function ServicesPage() {
               Used slickline units, trucks, and associated equipment for oilfield well intervention applications.
             </Specialty>
             <Specialty
-              href="/category/e-line-cased-hole/"
+              href={categoryUrl("e-line-cased-hole")}
               img="/assets/images/cased-hole-2013-peterbilt.webp"
               alt="Peterbilt cased hole wireline truck with its equipment bays open"
               title="E-Line Equipment"
@@ -352,7 +353,7 @@ export default function ServicesPage() {
 
           <p className="svp-co">
             <strong>Looking to acquire a business?</strong> Oilfield companies for sale are handled separately from equipment.{" "}
-            <Link href="/companies-for-sale/">View companies for sale</Link>
+            <Link href={categoryUrl(COMPANIES_KEY)}>View companies for sale</Link>
           </p>
 
           <div className="svp-ask">
@@ -360,7 +361,7 @@ export default function ServicesPage() {
               <h3>Can&apos;t Find the Equipment You&apos;re Looking For?</h3>
               <p>Share your equipment requirements with our team, and we can assist with your search beyond our current inventory.</p>
             </div>
-            <IntentLink className="btn-o" intent="Buy equipment">
+            <IntentLink className="btn-y" intent="Buy equipment">
               Request Equipment
             </IntentLink>
           </div>
@@ -388,7 +389,7 @@ export default function ServicesPage() {
                 different locations.
               </p>
               <div className="svp-actions">
-                <IntentLink className="btn-o" intent="Project management">
+                <IntentLink className="btn-y" intent="Project management">
                   Discuss Your Project
                 </IntentLink>
               </div>

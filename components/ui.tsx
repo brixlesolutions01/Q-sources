@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
-import { CONTACT_FORM_URL } from "@/lib/data";
+import { usePathname } from "next/navigation";
+import { CONTACT_FORM_URL, serviceUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
 
 const reducedMotion = () =>
@@ -59,12 +60,63 @@ export function Reveal({
   );
 }
 
-/* Jump to a section of the same page without putting "#id" in the address. */
-export function scrollToId(e: { preventDefault: () => void }, id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  e.preventDefault();
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+/* A link to a section of a page. The address stays the page's own, without
+   "#id": on the same page it scrolls there; from another page it opens that
+   page first and SiteChrome scrolls to the section (takeSection). */
+let waiting: { page: string; id: string } | null = null;
+export function takeSection(pathname: string) {
+  const id = waiting?.page === pathname ? waiting.id : "";
+  waiting = null;
+  return id;
+}
+
+export function SectionLink({
+  page,
+  section,
+  onClick,
+  ...rest
+}: { page?: string; section: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const pathname = usePathname();
+  const to = page ?? pathname;
+  return (
+    <Link
+      {...rest}
+      href={to}
+      onClick={(e) => {
+        onClick?.(e);
+        /* a new tab or window opens the page as usual */
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const here = to === pathname || (to === "/services/" && pathname.startsWith(to));
+        const el = here ? document.getElementById(section) : null;
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else waiting = { page: to, id: section };
+      }}
+    />
+  );
+}
+
+/* A link to one service. Its address (/services/sell-equipment/) opens the
+   Services page at that section; already on that page, it scrolls there. */
+export function ServiceLink({ id, onClick, ...rest }: { id: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "id">) {
+  const pathname = usePathname();
+  const to = serviceUrl(id);
+  return (
+    <Link
+      {...rest}
+      href={to}
+      onClick={(e) => {
+        onClick?.(e);
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const el = pathname.startsWith("/services/") ? document.getElementById(id) : null;
+        if (!el) return;
+        e.preventDefault();
+        window.history.replaceState(null, "", to);
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
+    />
+  );
 }
 
 /* Link to the request form on the Contact page, from any page. It presets

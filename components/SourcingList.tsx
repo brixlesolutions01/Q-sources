@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { categoryUrl } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import CatIcon from "./CatIcon";
 import { Arrow, IntentLink } from "./ui";
@@ -44,8 +45,8 @@ export default function SourcingList() {
         );
         return (
           <li key={e.name}>
-            {listed ? (
-              <Link href={`/category/${e.cat}/`}>{inner}</Link>
+            {listed && e.cat ? (
+              <Link href={categoryUrl(e.cat)}>{inner}</Link>
             ) : (
               <IntentLink intent="Buy equipment" cat={e.cat} details={`Looking for: ${e.name}`}>
                 {inner}

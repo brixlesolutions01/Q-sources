@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import { CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink, scrollToId } from "./ui";
+import { IntentLink, SectionLink } from "./ui";
 
 export default function Hero() {
   const { t } = useSite();
-  const { ITEMS } = useCatalog();
+  const { forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLElement>(null);
 
@@ -30,21 +30,35 @@ export default function Hero() {
     };
   }, []);
 
-  /* Load the poster with the page and start the background video afterward. */
+  /* The poster shows with the page; the background video starts once it has
+     downloaded. It is fetched whole, without cookies so the browser gives it
+     its own connection: a <video src> pauses its download halfway, and that
+     froze every other request of the page (photos, product pages). */
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    const play = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      v.src = "/assets/video/oilfield-hero.mp4";
-      v.play().catch(() => {});
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stop = new AbortController();
+    let url = "";
+    const play = async () => {
+      try {
+        const res = await fetch("/assets/video/oilfield-hero.mp4", { credentials: "omit", priority: "low", signal: stop.signal });
+        if (!res.ok) return;
+        const file = await res.blob();
+        if (stop.signal.aborted) return;
+        url = URL.createObjectURL(file);
+        v.src = url;
+        await v.play();
+      } catch {
+        /* left the page, or no video: the poster stays */
+      }
     };
-    if (document.readyState === "complete") {
-      play();
-    } else {
-      window.addEventListener("load", play, { once: true });
-    }
-    return () => window.removeEventListener("load", play);
+    if (document.readyState === "complete") play();
+    else window.addEventListener("load", play, { once: true });
+    return () => {
+      window.removeEventListener("load", play);
+      stop.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
   }, []);
 
   return (
@@ -69,9 +83,9 @@ export default function Hero() {
           </h1>
           <p className="hero-sub">{t("hero_sub")}</p>
           <div className="hero-ctas">
-            <a className="hcta solid" href="#yard" onClick={(e) => scrollToId(e, "yard")}>
+            <SectionLink className="hcta solid" section="yard">
               {t("hero_cta1")}
-            </a>
+            </SectionLink>
             <IntentLink className="hcta" intent="Sell equipment">
               {t("hero_cta2")}
             </IntentLink>
@@ -80,11 +94,11 @@ export default function Hero() {
         <div className="hero-statsbar">
           <div className="hero-meta">
             <div>
-              <b>{ITEMS.length}</b>
+              <b>{forSale.length}</b>
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>{CATEGORIES.length}</b>
+              <b>{CATEGORIES.length + 1}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>

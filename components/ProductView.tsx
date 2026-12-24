@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, type Product } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
@@ -15,7 +15,7 @@ import RelatedSlider from "./RelatedSlider";
 import { useSite } from "./SiteContext";
 import { usePinnedGallery } from "./usePinnedGallery";
 import { useWheelSwipe } from "./useWheelSwipe";
-import { Arrow, IntentLink, scrollToId } from "./ui";
+import { Arrow, IntentLink, SectionLink } from "./ui";
 
 /* how wide the main photo is drawn: the browser picks a copy to match */
 const MAIN_SIZES = "(min-width:1021px) 46vw, 100vw";
@@ -133,7 +133,6 @@ export function ProductScreen({ slug }: { slug?: string }) {
     const seo = p.seo?.enabled ? p.seo : null;
     const title = (seo && p.meta_title?.trim()) || p.title;
     const desc = (seo && p.meta_description?.trim()) || "";
-    const before = document.title;
     document.title = `${title} | Quantum Resource Facilius`;
     const undo: (() => void)[] = [];
     if (seo) {
@@ -149,10 +148,8 @@ export function ProductScreen({ slug }: { slug?: string }) {
       if (img) undo.push(setHead("property", "og:image", abs(img)));
       undo.push(setHead("name", "twitter:card", img ? "summary_large_image" : "summary"));
     }
-    return () => {
-      document.title = before;
-      undo.reverse().forEach((fn) => fn());
-    };
+    /* the next page sets its own title */
+    return () => undo.reverse().forEach((fn) => fn());
   }, [p]);
 
   if (!p) {
@@ -233,8 +230,8 @@ export default function ProductView({ p }: { p: Product }) {
   const mainRef = useRef<HTMLDivElement>(null);
   usePinnedGallery(gridRef, p.images.join("|"));
   const cats = [
-    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: "/all-equipment/?cat=companies-for-sale" }] : []),
-    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: `/category/${c.key}/` })),
+    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: categoryUrl(COMPANIES_KEY) }] : []),
+    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: categoryUrl(c.key) })),
   ];
   /* photos can be removed in the admin while the page is open */
   const n = p.images.length;
@@ -497,9 +494,9 @@ export default function ProductView({ p }: { p: Product }) {
           {jumpList.length ? (
             <nav className="pd-jump" aria-label="On this page" ref={jumpRef}>
               {jumpList.map((j) => (
-                <a key={j.id} href={`#${j.id}`} className={active === j.id ? "on" : undefined} aria-current={active === j.id ? "location" : undefined} onClick={(e) => scrollToId(e, j.id)}>
+                <SectionLink key={j.id} section={j.id} className={active === j.id ? "on" : undefined} aria-current={active === j.id ? "location" : undefined}>
                   {j.label}
-                </a>
+                </SectionLink>
               ))}
             </nav>
           ) : null}

@@ -1,19 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION } from "@/lib/data";
+import { CATEGORIES, COMPANIES_KEY, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
 import { useSite } from "./SiteContext";
 import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
-import { IntentLink, Reveal } from "./ui";
+import { Reveal, SectionLink, ServiceLink } from "./ui";
 
 export default function Footer() {
   const { t, catLabel } = useSite();
-  /* categories up to Support Equipment; "More" opens the rest (Swab Rigs onwards) */
-  const [moreCats, setMoreCats] = useState(false);
-  const swabAt = CATEGORIES.findIndex((c) => c.key === "swab-rigs");
-  const cutAt = swabAt > 0 ? swabAt : 3;
-  const cats = moreCats ? CATEGORIES : CATEGORIES.slice(0, cutAt);
+  /* the same 5 categories as the home page and All Equipment, each opening
+     All Equipment at that category (/all-equipment/<key>/) */
+  const cats = [...CATEGORIES.map((c) => c.key), COMPANIES_KEY];
   return (
     <footer className="site" id="dealers">
       <div className="wrap">
@@ -30,37 +27,27 @@ export default function Footer() {
           <div>
             <h4>{t("foot_categories")}</h4>
             <ul>
-              {cats.map((c) => (
-                <li key={c.key}>
-                  <Link href={`/category/${c.key}/`}>{catLabel(c.key)}</Link>
+              {cats.map((key) => (
+                <li key={key}>
+                  <Link href={categoryUrl(key)}>{key === COMPANIES_KEY ? t("nav_companies") : catLabel(key)}</Link>
                 </li>
               ))}
-              {CATEGORIES.length > cutAt ? (
-                <li>
-                  <button type="button" className="f-more" aria-expanded={moreCats ? "true" : "false"} onClick={() => setMoreCats(!moreCats)}>
-                    {moreCats ? "Less" : "More"}
-                    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
-                </li>
-              ) : null}
             </ul>
           </div>
           <div>
             <h4>{t("foot_services")}</h4>
             <ul>
               <li>
-                <IntentLink intent="Sell equipment">Sell Your Equipment</IntentLink>
+                <ServiceLink id="sell">Sell Your Equipment</ServiceLink>
               </li>
               <li>
-                <IntentLink intent="Buy equipment">Find Your Equipment</IntentLink>
+                <ServiceLink id="find">Find Your Equipment</ServiceLink>
               </li>
               <li>
-                <IntentLink intent="Project management">Project Management</IntentLink>
+                <ServiceLink id="project-management">Project Management</ServiceLink>
               </li>
               <li>
-                <Link href="/#spotlight">Featured Equipment</Link>
+                <SectionLink page="/" section="spotlight">Featured Equipment</SectionLink>
               </li>
             </ul>
           </div>

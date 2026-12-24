@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CAT_ALTS, CAT_IMGS, CATEGORIES, COMPANIES_KEY } from "@/lib/data";
+import { CAT_ALTS, CAT_IMGS, CATEGORIES, COMPANIES_KEY, categoryUrl } from "@/lib/data";
 import { usePreloadNear } from "@/lib/preload";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
@@ -15,7 +15,7 @@ import { sized } from "@/lib/img";
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
   const { t, catLabel } = useSite();
-  const { countFor, ITEMS } = useCatalog();
+  const { forSaleIn, forSale } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   /* carousel cards off to the side are fetched before the arrows reach them */
   const secRef = useRef<HTMLElement>(null);
@@ -44,13 +44,13 @@ export default function Categories() {
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
     const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, href: `/all-equipment/?cat=${c.key}`, label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
-    const prods = ITEMS.filter((it) => hit(`${it.t} ${it.spec}`))
+      .map((c) => ({ kind: "cat" as const, href: categoryUrl(c.key), label: catLabel(c.key), meta: `${forSaleIn(c.key)} ${forSaleIn(c.key) === 1 ? t("listing") : t("listings")}` }));
+    const prods = forSale.filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)
       .map((it) => ({ kind: "product" as const, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
     return [...cats, ...prods];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, ITEMS, catLabel, countFor, t]);
+  }, [q, forSale, catLabel, forSaleIn, t]);
   const showList = searchOpen && listOpen && q.trim().length > 0;
   /* Enter: the highlighted suggestion, otherwise every match on All Equipment */
   const submit = (e: FormEvent) => {
@@ -156,7 +156,7 @@ export default function Categories() {
                     >
                       {s.kind === "cat" ? (
                         <span className="cs-thumb cs-cat-ico">
-                          <CatIcon cat={CATEGORIES.find((c) => `/all-equipment/?cat=${c.key}` === s.href)?.key || ""} />
+                          <CatIcon cat={CATEGORIES.find((c) => categoryUrl(c.key) === s.href)?.key || ""} />
                         </span>
                       ) : s.img ? (
                         <img className="cs-thumb" src={sized(s.img, 120)} alt="" loading="lazy" />
@@ -219,9 +219,9 @@ export default function Categories() {
         >
           {CATEGORIES.map((c) => {
             const img = CAT_IMGS[c.key];
-            const n = countFor(c.key);
+            const n = forSaleIn(c.key);
             return (
-              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={`/all-equipment/?cat=${c.key}`}>
+              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={categoryUrl(c.key)}>
                 {img ? (
                   <span className="cc-media">
                     <img src={img} alt={CAT_ALTS[c.key] || c.label} loading="lazy" />
@@ -246,16 +246,16 @@ export default function Categories() {
             );
           })}
           {/* Companies for Sale sits after the equipment categories */}
-          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href="/all-equipment/?cat=companies-for-sale">
+          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href={categoryUrl(COMPANIES_KEY)}>
             <span className="cc-media">
               <img src="/assets/images/cat/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
             </span>
             <span className="cc-badge" aria-hidden="true">
-              {plural(countFor(COMPANIES_KEY))}
+              {plural(forSaleIn(COMPANIES_KEY))}
             </span>
             <span className="cc-body">
               <span className="cc-name">{t("nav_companies")}</span>
-              <span className="cc-count">{plural(countFor(COMPANIES_KEY))}</span>
+              <span className="cc-count">{plural(forSaleIn(COMPANIES_KEY))}</span>
             </span>
             <span className="cc-arrow arrow-plain" aria-hidden="true">
               <Arrow />

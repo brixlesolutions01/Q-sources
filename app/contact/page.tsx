@@ -52,7 +52,8 @@ export default function ContactPage() {
                 <span dir="ltr">{CONTACT_PHONE.label}</span>
               </span>
             </a>
-            <div className="ct-card">
+            {/* opens the address in Google Maps, so it is a link like the other two */}
+            <a className="ct-card" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`} target="_blank" rel="noopener noreferrer">
               <span className="ct-ic">
                 <PinIcon />
               </span>
@@ -60,7 +61,7 @@ export default function ContactPage() {
                 <b>Location</b>
                 <span>{place}</span>
               </address>
-            </div>
+            </a>
           </div>
         </div>
       </section>
