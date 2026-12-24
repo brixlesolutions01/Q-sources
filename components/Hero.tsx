@@ -9,7 +9,10 @@ import { IntentLink, SectionLink } from "./ui";
 
 /* the poster is the video's own first frame, so the start of the video is not noticed */
 const POSTER = "/assets/images/sunset-highway-hero.webp";
-const VIDEO = "/assets/video/sunset-highway-hero.mp4";
+/* phones get a smaller file; .mp4 is for browsers that cannot play .webm */
+const VIDEO = "/assets/video/sunset-highway-hero";
+const PHONE = "(max-width: 640px)";
+const MOTION = "(prefers-reduced-motion: no-preference)";
 
 export default function Hero() {
   preload(POSTER, { as: "image", fetchPriority: "high" });
@@ -36,10 +39,11 @@ export default function Hero() {
     };
   }, []);
 
-  /* The poster shows with the page; the background video starts once it has
-     downloaded. It is fetched whole, without cookies so the browser gives it
-     its own connection: a <video src> pauses its download halfway, and that
-     froze every other request of the page (photos, product pages). */
+  /* The poster shows with the page and the video starts once it has
+     downloaded (its download already begins with the page, see the preload
+     links below). It is fetched whole: a <video src> pauses its download
+     halfway, and that froze every other request of the page (photos, product
+     pages). */
   useEffect(() => {
     const v = videoRef.current;
     if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -47,11 +51,13 @@ export default function Hero() {
     let url = "";
     const play = async () => {
       try {
-        const res = await fetch(VIDEO, { credentials: "omit", priority: "low", signal: stop.signal });
+        const webm = v.canPlayType('video/webm; codecs="vp9"') !== "";
+        const file = VIDEO + (window.matchMedia(PHONE).matches ? "-phone" : "") + (webm ? ".webm" : ".mp4");
+        const res = await fetch(file, { priority: "low", signal: stop.signal });
         if (!res.ok) return;
-        const file = await res.blob();
+        const data = await res.arrayBuffer();
         if (stop.signal.aborted) return;
-        url = URL.createObjectURL(file);
+        url = URL.createObjectURL(new Blob([data], { type: webm ? "video/webm" : "video/mp4" }));
         v.src = url;
         await v.play();
       } catch {
@@ -67,6 +73,8 @@ export default function Hero() {
 
   return (
     <section className="hero" ref={heroRef}>
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}-phone.webm`} media={`${PHONE} and ${MOTION}`} />
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}.webm`} media={`(min-width: 640.02px) and ${MOTION}`} />
       <video
         ref={videoRef}
         className="hero-bg"
