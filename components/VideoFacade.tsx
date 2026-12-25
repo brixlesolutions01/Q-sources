@@ -5,6 +5,23 @@ import { defaultVideoPoster } from "@/lib/img";
 
 const YT = "https://www.youtube-nocookie.com";
 
+/* YouTube's own picture of a video: the sharp one, else the small one that
+   every video has (YouTube answers a missing picture with a 120px grey one),
+   else our default cover */
+export function YouTubeCover({ id }: { id: string }) {
+  const [step, setStep] = useState(0);
+  const img = useRef<HTMLImageElement>(null);
+  const covers = [`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, defaultVideoPoster];
+  const next = () => setStep((s) => Math.min(s + 1, covers.length - 1));
+  const check = () => {
+    const im = img.current;
+    if (im?.complete && step < 2 && im.naturalWidth <= 120) next();
+  };
+  // a cached picture can be loaded before onLoad is listening
+  useEffect(check, [step]);
+  return <img ref={img} src={covers[step]} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={check} onError={next} />;
+}
+
 /* A YouTube video without YouTube's own title bar, share button, "More
    videos" or "Watch on YouTube" link.
    - Before the first play the page shows the video's picture and our own
@@ -107,7 +124,7 @@ export default function VideoFacade({
         <button type="button" className="vf-shield" onClick={pause} aria-label={`Pause video: ${title}`} />
       ) : (
         <button type="button" className="vf-poster" onClick={play} aria-label={`Play video: ${title}`}>
-          <img src={poster || defaultVideoPoster} alt="" loading="lazy" />
+          {poster ? <img src={poster} alt="" loading="lazy" /> : <YouTubeCover key={id} id={id} />}
           <span
             className="vf-play"
             aria-hidden="true"

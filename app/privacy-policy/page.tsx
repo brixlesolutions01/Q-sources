@@ -31,7 +31,7 @@ const SECTIONS: { title: string; text: string[] }[] = [
     text: [
       "We do not use advertising or tracking cookies. If you choose another language, your browser remembers that choice.",
       "Translations are made by Google Translate. When you use another language, the text of the page is sent to Google, and Google may set its own cookies.",
-      "Some videos come from YouTube. When you play one, YouTube receives your IP address and may set its own cookies.",
+      "Some videos come from YouTube. YouTube receives your IP address when its cover picture loads or you play the video, and it may set its own cookies when you play one.",
     ],
   },
   {

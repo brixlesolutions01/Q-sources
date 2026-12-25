@@ -40,6 +40,23 @@ const VIDEOS: Video[] = [
   },
 ];
 
+/* small videos beside the big one */
+const BESIDE = 2;
+
+function VideoCard({ v, feature, span = 0 }: { v: Video; feature?: boolean; span?: number }) {
+  return (
+    <article className={feature ? "gl-feature" : undefined} style={feature && span ? { gridRow: `span ${span}` } : undefined}>
+      {v.youtube ? (
+        <VideoFacade src={`https://www.youtube.com/embed/${v.youtube}`} title={v.title} poster={v.poster || undefined} />
+      ) : (
+        <video src={v.src} poster={v.poster || undefined} controls preload="none" playsInline aria-label={v.title} />
+      )}
+      <h3>{v.title}</h3>
+      {v.text ? <p>{v.text}</p> : null}
+    </article>
+  );
+}
+
 /* at most this many photos of units in each section; photos added in
    Admin > Gallery come on top */
 const MAX = 40;
@@ -424,20 +441,19 @@ export default function Gallery() {
             <h2 id="gl-videos-title">Equipment Videos</h2>
             <p>Take a closer look at oilfield equipment through videos from the official <span className="gl-nb">Q-Resources</span> YouTube channel.</p>
           </Reveal>
-          {/* the first video big, the rest in a column beside it */}
-          <div className={`gl-video-grid${videos.length > 1 ? " has-feature" : ""}`}>
-            {videos.map((v, i) => (
-              <article key={v.id} className={i === 0 ? "gl-feature" : undefined} style={i === 0 && videos.length > 1 ? { gridRow: `span ${videos.length - 1}` } : undefined}>
-                {v.youtube ? (
-                  <VideoFacade src={`https://www.youtube.com/embed/${v.youtube}`} title={v.title} poster={v.poster || undefined} />
-                ) : (
-                  <video src={v.src} poster={v.poster || undefined} controls preload="none" playsInline aria-label={v.title} />
-                )}
-                <h3>{v.title}</h3>
-                {v.text ? <p>{v.text}</p> : null}
-              </article>
+          {/* the first video big with two beside it; more go in rows of small ones below */}
+          <div className={`gl-video-grid${videos.length > 1 ? " has-feature" : ""}${videos.length > BESIDE ? " is-level" : ""}`}>
+            {videos.slice(0, BESIDE + 1).map((v, i) => (
+              <VideoCard key={v.id} v={v} feature={i === 0} span={Math.min(videos.length - 1, BESIDE)} />
             ))}
           </div>
+          {videos.length > BESIDE + 1 ? (
+            <div className="gl-video-grid gl-video-more">
+              {videos.slice(BESIDE + 1).map((v) => (
+                <VideoCard key={v.id} v={v} />
+              ))}
+            </div>
+          ) : null}
           <div className="gl-channel">
             <p>Videos show equipment as it was when filmed. For units available now, see the current inventory.</p>
             <a className="btn-y" href={YOUTUBE} target="_blank" rel="noopener noreferrer">
