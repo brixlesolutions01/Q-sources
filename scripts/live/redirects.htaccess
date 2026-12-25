@@ -1,12 +1,12 @@
-    # One address for the live website: https://www.q-resources.com
+    # One address for the live website: https://q-resources.com (www forwards to it)
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteCond %{HTTP_HOST} ^(www\.)?q-resources\.com$ [NC]
     RewriteCond %{REQUEST_URI} !^/\.well-known/
-    RewriteRule ^ https://www.q-resources.com%{REQUEST_URI} [R=301,L]
-    RewriteCond %{HTTP_HOST} ^q-resources\.com$ [NC]
+    RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
+    RewriteCond %{HTTP_HOST} ^www\.q-resources\.com$ [NC]
     RewriteCond %{REQUEST_URI} !^/\.well-known/
-    RewriteRule ^ https://www.q-resources.com%{REQUEST_URI} [R=301,L]
+    RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
 
     RewriteRule ^sitemap\.xml$ /api/sitemap.php [L]
     RewriteRule ^(sitemap_index|wp-sitemap|(post|page|product|category|product_cat|product_tag)-sitemap)\.xml$ /sitemap.xml [R=301,L]

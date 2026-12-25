@@ -1,6 +1,6 @@
 name: Deploy to LIVE website
 
-# Puts the site on https://www.q-resources.com, in place of the old WordPress
+# Puts the site on https://q-resources.com, in place of the old WordPress
 # website. Run by hand only, and only after the steps in GO-LIVE.md: back up
 # and move away the WordPress files first.
 #

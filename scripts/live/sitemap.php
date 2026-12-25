@@ -5,7 +5,7 @@
 
 require __DIR__ . '/_lib.php';
 
-$site = 'https://www.q-resources.com';
+$site = 'https://q-resources.com';
 $out = '';
 foreach (['/', '/all-equipment/', '/services/', '/gallery/', '/about/', '/contact/', '/privacy-policy/'] as $page) {
   $out .= '<url><loc>' . $site . $page . "</loc></url>\n";

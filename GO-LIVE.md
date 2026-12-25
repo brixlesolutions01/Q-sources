@@ -38,12 +38,12 @@ errors for about 10 to 15 minutes.
 
 ## Check straight away
 
-- https://www.q-resources.com opens the new site, and http:// and the address
-  without www forward to it.
-- Old addresses open the new pages: https://www.q-resources.com/product/pf2013-817/
-  and https://www.q-resources.com/product-category/slickline/
+- https://q-resources.com opens the new site, and http:// and the address
+  with www forward to it.
+- Old addresses open the new pages: https://q-resources.com/product/pf2013-817/
+  and https://q-resources.com/product-category/slickline/
 - `/admin/` login works, and a contact form request arrives by email.
-- https://www.q-resources.com/sitemap.xml opens; submit it in Google Search
+- https://q-resources.com/sitemap.xml opens; submit it in Google Search
   Console.
 
 ## Going back

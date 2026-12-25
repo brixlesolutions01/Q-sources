@@ -38,5 +38,5 @@ for (const page of new Set([...pages, ...targets])) {
 }
 
 copyFileSync("scripts/live/sitemap.php", "out/api/sitemap.php");
-writeFileSync("out/robots.txt", "User-agent: *\nDisallow: /admin/\nDisallow: /api/admin/\n\nSitemap: https://www.q-resources.com/sitemap.xml\n");
-console.log("out/ is now the LIVE website for https://www.q-resources.com");
+writeFileSync("out/robots.txt", "User-agent: *\nDisallow: /admin/\nDisallow: /api/admin/\n\nSitemap: https://q-resources.com/sitemap.xml\n");
+console.log("out/ is now the LIVE website for https://q-resources.com");

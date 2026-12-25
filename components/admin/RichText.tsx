@@ -171,7 +171,7 @@ export default function RichText({ value, onChange }: { value: string; onChange:
     const typed = fixUrl(linkForm.url);
     const url = typed && SAFE_URL.test(typed) ? safeHref(typed) : "";
     if (!url) {
-      setLinkError("Please enter a web address, e.g. https://www.q-resources.com");
+      setLinkError("Please enter a web address, e.g. https://q-resources.com");
       urlInput.current?.focus();
       return;
     }
