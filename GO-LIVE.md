@@ -15,7 +15,8 @@ errors for about 10 to 15 minutes.
 4. In cPanel, **FTP Accounts**: make an account whose folder is exactly the
    live document root. Add it in GitHub (Settings → Secrets → Actions) as
    `LIVE_FTP_SERVER`, `LIVE_FTP_USERNAME`, `LIVE_FTP_PASSWORD`.
-5. Add the secret `LIVE_CONTACT_TO`: the client's email address.
+5. `LIVE_CONTACT_TO` (the client's email address) is saved in GitHub. Contact
+   form requests on the live site go there; staging keeps its test address.
 6. In GoDaddy DNS, add for the main domain (only if no TXT record starting
    with `v=spf1` exists there; there must never be two):
    Type `TXT`, Name `@`, Value `v=spf1 a ip4:68.178.244.11 include:secureserver.net ~all`
@@ -39,7 +40,8 @@ errors for about 10 to 15 minutes.
 
 - https://www.q-resources.com opens the new site, and http:// and the address
   without www forward to it.
-- An old address works: https://www.q-resources.com/product/pf2013-817/
+- Old addresses open the new pages: https://www.q-resources.com/product/pf2013-817/
+  and https://www.q-resources.com/product-category/slickline/
 - `/admin/` login works, and a contact form request arrives by email.
 - https://www.q-resources.com/sitemap.xml opens; submit it in Google Search
   Console.

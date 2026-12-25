@@ -4,7 +4,7 @@ import { categoryUrl, COMPANIES_KEY, CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
-import { Arrow, IntentLink, Reveal, ServiceLink } from "./ui";
+import { Arrow, Figure, IntentLink, Reveal, ServiceLink } from "./ui";
 
 /* /services/: brokerage, sourcing and project management on one page.
    The sections sell, find and project-management have their own addresses
@@ -76,8 +76,8 @@ const FIND_STEPS = [
 
 /* Facts already stated on the About page and in the home page FAQ: keep them in step. */
 const PROOF = [
-  { n: "26", label: "years in the oilfield" },
-  { n: "20+", label: "years of project management" },
+  { n: "25+", label: "years in the oilfield" },
+  { n: "25+", label: "years of project management" },
   { n: "40+", label: "years of manufacturing management" },
   { n: "ISO", label: "Certified auditor: ISO 9001, 14001 and 45001 (2015)" },
 ];
@@ -421,7 +421,7 @@ export default function ServicesPage({ section }: { section?: string } = {}) {
           <Reveal className="svp-proof">
             {PROOF.map((p) => (
               <div key={p.label}>
-                <b>{p.n}</b>
+                <b><Figure n={p.n} /></b>
                 <span>{p.label}</span>
               </div>
             ))}

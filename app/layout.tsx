@@ -7,7 +7,8 @@ import { preload } from "react-dom";
 import { CatalogProvider } from "@/components/CatalogContext";
 import SiteChrome from "@/components/SiteChrome";
 import { SiteProvider } from "@/components/SiteContext";
-import { LIVE, LIVE_URL } from "@/lib/live";
+import { LIVE } from "@/lib/live";
+import { SITE_URL } from "@/lib/seo";
 
 /* Staging site: it must never be indexed by search engines (see CLAUDE.md).
    Every build gets these tags, except the live website's (npm run build:live). */
@@ -35,10 +36,8 @@ const HIDDEN_FROM_SEARCH: Metadata = {
 };
 
 export const metadata: Metadata = {
-  title: "Quantum Resource Facilius | Oilfield Equipment",
-  description:
-    "Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment. Sell, find, and project-manage energy equipment.",
-  ...(LIVE ? { metadataBase: new URL(LIVE_URL), alternates: { canonical: "./" } } : HIDDEN_FROM_SEARCH),
+  metadataBase: new URL(SITE_URL),
+  ...(LIVE ? {} : HIDDEN_FROM_SEARCH),
   icons: {
     /* square WebP icons (the old one was 64×60, so browsers squeezed the Q); the Q fills the square (1px edge). ?v=3 makes browsers fetch the new ones.
        The home-screen icon stays PNG: iPhones only accept PNG there, and it loads only when someone adds the site to a home screen. */

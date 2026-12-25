@@ -5,9 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:live": "node -e \"process.env.SITE_LIVE='1';require('child_process').execSync('npx next build',{stdio:'inherit'})\" && node scripts/make-live.mjs",
-    "start": "npx serve@14 out",
-    "import": "node scripts/import-content.mjs"
+    "build:live": "node -e \"process.env.NEXT_PUBLIC_SITE_LIVE='1';require('child_process').execSync('npx next build',{stdio:'inherit'})\" && node scripts/make-live.mjs",
+    "start": "npx serve@14 out"
   },
   "dependencies": {
     "next": "^16.5.1",
@@ -18,8 +17,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "node-html-parser": "^9.0.22",
-    "sharp": "^0.35.6",
     "typescript": "^7.0.2"
   }
 }

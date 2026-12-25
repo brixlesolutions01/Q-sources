@@ -147,6 +147,17 @@ export function T({ k }: { k: string }) {
   return <>{t(k)}</>;
 }
 
+/* A big figure such as "25+", with a little space before the plus. */
+export function Figure({ n }: { n: string }) {
+  if (!n.endsWith("+")) return <>{n}</>;
+  return (
+    <>
+      {n.slice(0, -1)}
+      <i className="plus">+</i>
+    </>
+  );
+}
+
 /* The site's arrow: used in every round orange prev/next button */
 export function Arrow({ dir = "right" }: { dir?: "left" | "right" }) {
   return (

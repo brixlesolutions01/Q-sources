@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
+import { COMPANIES_KEY, CONTACT_FORM_URL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { LANG_CODES, LANGUAGES, flagSrc } from "@/lib/i18n";
 import { useSite } from "./SiteContext";
@@ -103,8 +103,8 @@ function MenuChevron() {
 }
 
 export function Header() {
-  const { t, catLabel, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
-  const { countFor } = useCatalog();
+  const { t, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
+  const { categories } = useCatalog();
   const pathname = usePathname();
   /* mobile menu: which submenu (All Equipment or Services) is open under its arrow */
   const [mSub, setMSub] = useState<"" | "all" | "svc">("");
@@ -140,7 +140,7 @@ export function Header() {
       </Link>
     );
   };
-  const allOn = here("/all-equipment/", "/equipment/");
+  const allOn = here("/all-equipment/");
   const svcOn = here("/services/");
 
   /* after a menu link: close the menus and drop its focus, which would keep the dropdown open */
@@ -173,16 +173,11 @@ export function Header() {
             </Link>
             {/* one item per line, like Services; Companies for Sale sits at the end */}
             <div className={`mega mega-sm${megaOpen ? " open" : ""}`} role="menu" aria-label="Equipment categories">
-              {CATEGORIES.map((c) => (
-                <Link key={c.key} role="menuitem" className="mega-cat" href={categoryUrl(c.key)} onClick={closeMenus}>
-                  {catLabel(c.key)}
-                  <span className="cnt">{countFor(c.key)}</span>
+              {categories.map((c) => (
+                <Link key={c.key} role="menuitem" className={`mega-cat${c.key === COMPANIES_KEY ? " mega-co" : ""}`} href={categoryUrl(c.key)} onClick={closeMenus}>
+                  {c.label}
                 </Link>
               ))}
-              <Link role="menuitem" className="mega-cat mega-co" href={categoryUrl(COMPANIES_KEY)} onClick={closeMenus}>
-                {t("nav_companies")}
-                <span className="cnt">{countFor(COMPANIES_KEY)}</span>
-              </Link>
             </div>
           </div>
           <div className="has-drop drop-sm">
@@ -247,14 +242,11 @@ export function Header() {
         </div>
         {mSub === "all" ? (
           <div className="m-cats" id="mSubAll">
-            {CATEGORIES.map((c) => (
-              <Link key={c.key} className="m-cat" href={categoryUrl(c.key)} onClick={closeMenus}>
-                {catLabel(c.key)} ({countFor(c.key)})
+            {categories.map((c) => (
+              <Link key={c.key} className={`m-cat${c.key === COMPANIES_KEY ? " m-co" : ""}`} href={categoryUrl(c.key)} onClick={closeMenus}>
+                {c.label}
               </Link>
             ))}
-            <Link className="m-cat m-co" href={categoryUrl(COMPANIES_KEY)} onClick={closeMenus}>
-              {t("nav_companies")} ({countFor(COMPANIES_KEY)})
-            </Link>
           </div>
         ) : null}
         <div className={`m-row${mSub === "svc" ? " open" : ""}`}>

@@ -48,8 +48,8 @@
   --danger-tint: #FBEAE9;
   --success: #2E7D32;
 
-  /* About page: the paper behind the Our Story sketch (fills around it) */
-  --story-paper: #D6D5D2;
+  --whatsapp: #25D366;
+  --whatsapp-deep: #1DA851;  /* hover */
 
   /* RGB channels, for see-through versions: rgba(var(--x-rgb), alpha) */
   --matte-rgb: 28, 29, 32;

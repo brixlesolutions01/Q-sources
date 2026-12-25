@@ -30,7 +30,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "faq_q5",
-    a: "Q audits supplier conformance and commitment to on-time delivery, backed by over 20 years of project management experience and over 40 years of manufacturing management. Auditor experience is certified with ISO 9001-2015, 14001-2015, and 45001-2015.",
+    a: "Q audits supplier conformance and commitment to on-time delivery, backed by over 25 years of project management experience and over 40 years of manufacturing management. Auditor experience is certified with ISO 9001-2015, 14001-2015, and 45001-2015.",
   },
   {
     q: "faq_q6",

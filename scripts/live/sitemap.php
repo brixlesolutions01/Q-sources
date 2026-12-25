@@ -1,19 +1,26 @@
 <?php
-/* sitemap.xml on the live website: the fixed pages and every product shown
-   in the CMS right now. Copied into the build by scripts/make-live.mjs only. */
+/* sitemap.xml on the live website: the fixed pages, and every category and
+   product shown in the CMS right now. Copied into the build by
+   scripts/make-live.mjs only. */
 
 require __DIR__ . '/_lib.php';
 
 $site = 'https://www.q-resources.com';
-$pages = ['/', '/all-equipment/', '/services/', '/gallery/', '/about/', '/contact/', '/privacy-policy/',
-  '/all-equipment/e-line-cased-hole/', '/all-equipment/slickline/', '/all-equipment/swab-rigs/',
-  '/all-equipment/support-equipment/', '/all-equipment/companies-for-sale/'];
-
 $out = '';
-foreach ($pages as $page) $out .= '<url><loc>' . $site . $page . "</loc></url>\n";
-$rows = db()->query('SELECT slug, updated_at FROM products WHERE published = 1 ORDER BY sort ASC, id ASC')->fetchAll();
+foreach (['/', '/all-equipment/', '/services/', '/gallery/', '/about/', '/contact/', '/privacy-policy/'] as $page) {
+  $out .= '<url><loc>' . $site . $page . "</loc></url>\n";
+}
+
+$rows = db()->query('SELECT slug, categories, updated_at FROM products WHERE published = 1 ORDER BY sort ASC, id ASC')->fetchAll();
+$used = [];
+foreach ($rows as $r) $used = array_merge($used, json_decode((string) $r['categories'], true) ?: []);
+
+/* a category without listings shows All Equipment, so it is not a page of its own */
+foreach (category_rows() as $c) {
+  if ($c['published'] && in_array($c['slug'], $used, true)) $out .= '<url><loc>' . $site . '/all-equipment/' . rawurlencode($c['slug']) . "/</loc></url>\n";
+}
 foreach ($rows as $r) {
-  $out .= '<url><loc>' . $site . '/equipment/' . rawurlencode(product_slug((string) $r['slug'])) . '/</loc><lastmod>' . substr((string) $r['updated_at'], 0, 10) . "</lastmod></url>\n";
+  $out .= '<url><loc>' . $site . '/all-equipment/' . rawurlencode(product_slug((string) $r['slug'])) . '/</loc><lastmod>' . substr((string) $r['updated_at'], 0, 10) . "</lastmod></url>\n";
 }
 
 header('Content-Type: application/xml; charset=utf-8');

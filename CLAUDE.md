@@ -7,9 +7,10 @@ This is the **staging** website, not the live one. It must never be indexed by s
 - Next.js (App Router) + React + TypeScript, built as a static export: `npm run build` writes the site to `out/`.
 - The "Deploy to Staging" GitHub Actions workflow (run by hand) builds and uploads `out/` over FTP.
 - `npm run dev` for local development.
-- Layout: `app/` (layout, page, CSS), `components/` (one file per page section), `lib/data.ts` (categories, listings, featured units), `lib/i18n.ts` (17 languages).
-- CMS: products live in MySQL on the GoDaddy cPanel host, managed at `/admin/`. PHP API in `public/api/` (`products.php` public, `admin/*` login-only); the site reads it in the browser (`components/CatalogContext.tsx`) and refreshes every 15s. `public/api/seed.json` is the starting list (from `scripts/make-seed.mjs`) and the fallback. DB settings come from the `DB_*` GitHub secrets; the deploy writes `out/api/config.php` (never commit `public/api/config.php`). First-time setup: open `/api/install.php`.
+- Layout: `app/` (layout, page, CSS), `components/` (one file per page section), `lib/data.ts` (listings, featured units), `lib/i18n.ts` (17 languages).
+- CMS: products live in MySQL on the GoDaddy cPanel host, managed at `/admin/`. PHP API in `public/api/` (`products.php` public, `admin/*` login-only); the site reads it in the browser (`components/CatalogContext.tsx`) and refreshes every 15s. Categories are managed in Admin > Categories and come with `products.php`; `public/api/categories.json` is the starting list and fallback, and pages read them from `useCatalog().categories` (never hard-code them). `public/api/seed.json` is the starting list and the fallback. DB settings come from the `DB_*` GitHub secrets; the deploy writes `out/api/config.php` (never commit `public/api/config.php`). First-time setup: open `/api/install.php`.
 - The contact form (`components/Contact.tsx`) posts to `public/api/contact.php`: each request is saved (admin → Messages) and emailed to the `CONTACT_TO` GitHub secret (a test address on staging; the client's address at launch). The sender (`contact_from`) is set in the deploy workflow.
+- Search tags: every page sets its own unique title, description and canonical address with `pageMeta` (`lib/seo.ts`); products and categories make theirs from the CMS data there. `SITE_URL` in that file is the address canonical tags use.
 
 ## Colors
 

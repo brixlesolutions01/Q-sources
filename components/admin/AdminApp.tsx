@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
-import { ALL_CATEGORY_CHOICES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { productMeta } from "@/lib/seo";
 import { sized } from "@/lib/img";
-import { productSections } from "@/lib/productSections";
-import { ApiError, api, type AdminProduct, type Message, type ProductInput, type Seo } from "./api";
+import { productSections, QTY } from "@/lib/productSections";
+import { ApiError, api, type AdminCategory, type AdminProduct, type Message, type ProductInput, type Seo } from "./api";
 import { cleanHtml } from "@/lib/sanitize";
 import RichText from "./RichText";
 import { ConfirmProvider, useConfirm } from "./Dialog";
+import CategoryManager from "./Categories";
 import GalleryManager from "./Gallery";
 import Messages from "./Messages";
 
@@ -113,7 +115,7 @@ function Login({ onIn }: { onIn: (name: string) => void }) {
 
 type View = { mode: "list" } | { mode: "edit"; product: AdminProduct | null } | { mode: "password" };
 
-const catName = (key: string) => ALL_CATEGORY_CHOICES.find((c) => c.key === key)?.label ?? key;
+const catName = (cats: AdminCategory[], key: string) => cats.find((c) => c.key === key)?.label ?? key;
 
 function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
   const confirm = useConfirm();
@@ -136,7 +138,8 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
     } else window.scrollTo({ top: 0, behavior: "instant" });
   }, [view]);
   /* which part of the site is being managed */
-  const [section, setSection] = useState<"products" | "gallery" | "messages">("products");
+  const [section, setSection] = useState<"products" | "categories" | "gallery" | "messages">("products");
+  const [cats, setCats] = useState<AdminCategory[]>([]);
   /* requests from the contact form, loaded at once so the tab can show how many are new */
   const [messages, setMessages] = useState<Message[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(true);
@@ -183,7 +186,9 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
 
   const load = useCallback(async () => {
     try {
-      setProducts((await api.list()).products);
+      const [p, c] = await Promise.all([api.list(), api.categories.list()]);
+      setProducts(p.products);
+      setCats(c.categories);
       setError("");
     } catch (e) {
       handle(e);
@@ -328,6 +333,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
             {(
               [
                 ["products", "Products"],
+                ["categories", "Categories"],
                 ["gallery", "Gallery"],
                 ["messages", unread ? `Messages (${unread})` : "Messages"],
               ] as const
@@ -389,12 +395,27 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
 
         {view.mode === "password" ? (
           <PasswordForm onDone={() => setView({ mode: "list" })} onError={handle} onNotice={setNotice} />
+        ) : section === "categories" ? (
+          <CategoryManager
+            items={cats}
+            loading={loading}
+            setItems={setCats}
+            products={products}
+            onError={handle}
+            onNotice={(text, url = "") => {
+              setError("");
+              setSeeUrl(url);
+              setNotice(text);
+            }}
+            onDirty={onDirty}
+            leave={leave}
+          />
         ) : section === "gallery" ? (
           <GalleryManager onError={handle} onNotice={setNotice} onDirty={onDirty} leave={leave} />
         ) : section === "messages" ? (
           <Messages items={messages} loading={messagesLoading} setItems={setMessages} onError={handle} onNotice={setNotice} />
         ) : view.mode === "edit" ? (
-          <Editor product={view.product} onCancel={() => leave(() => setView({ mode: "list" }))} onSaved={saved} onError={handle} onDirty={onDirty} />
+          <Editor product={view.product} cats={cats} onCancel={() => leave(() => setView({ mode: "list" }))} onSaved={saved} onError={handle} onDirty={onDirty} />
         ) : (
           <>
             <div className="adm-bar">
@@ -410,7 +431,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                 <option value="live">On the website</option>
                 <option value="hidden">Hidden</option>
                 <option value="featured">Featured on home page</option>
-                {ALL_CATEGORY_CHOICES.map((c) => (
+                {cats.map((c) => (
                   <option key={c.key} value={c.key}>
                     {c.label}
                   </option>
@@ -431,7 +452,7 @@ function Dashboard({ admin, onOut }: { admin: string; onOut: () => void }) {
                       <span className="adm-thumb">{p.images[0] ? <img src={sized(p.images[0], 200)} alt="" loading="lazy" /> : null}</span>
                       <span className="adm-info">
                         <b>{p.title}</b>
-                        <small>{p.categories.map(catName).join(" · ") || "No category"}</small>
+                        <small>{p.categories.map((k) => catName(cats, k)).join(" · ") || "No category"}</small>
                         <span className="adm-tags">
                           <button type="button" className={`adm-chip ${p.published ? "on" : ""}`} onClick={() => toggle(p, "published")} title="Show or hide on the website">
                             {p.published ? "On website" : "Hidden"}
@@ -518,7 +539,7 @@ const startHtml = (p: AdminProduct) => p.description_html || p.description.map((
 const toSlug = (s: string) =>
   s
     .toLowerCase()
-    .replace(/^.*\/equipment\//, "")
+    .replace(/^.*\/(?:all-)?equipment\//, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
@@ -534,12 +555,14 @@ function Counter({ n, max }: { n: number; max: number }) {
 
 function Editor({
   product,
+  cats,
   onCancel,
   onSaved,
   onError,
   onDirty,
 }: {
   product: AdminProduct | null;
+  cats: AdminCategory[];
   onCancel: () => void;
   onSaved: (p: AdminProduct, isNew: boolean) => void;
   onError: (e: unknown) => void;
@@ -564,7 +587,9 @@ function Editor({
     seo: { ...EMPTY.seo, ...start.seo },
     tags: start.tags.join(", "),
     photos: start.images.map((url, i) => ({ url, alt: start.image_alts[i] ?? "" })),
-    specs: (start.specs ?? []).map((x) => ({ ...x })),
+    /* saved as the "Quantity" spec, but edited in its own box beside the SKU */
+    quantity: productSections(start as unknown as Product).quantity,
+    specs: (start.specs ?? []).filter((x) => !QTY.test(x.label.trim())).map((x) => ({ ...x })),
   });
   /* the form as it was opened, to know if something changed */
   const [opened] = useState(() => JSON.stringify(f));
@@ -628,14 +653,18 @@ function Editor({
     const paragraphs = f.html.split(/<\/(?:p|li|h[2-4])>|<br\s*\/?>/i).map(plain).filter(Boolean);
     const draft = { title: f.title, price: f.price, summary: f.summary.split("\n"), description: paragraphs, specs: [] } as unknown as Product;
     const sec = productSections(draft);
-    return sec.specsInTop ? [...sec.highlights, ...sec.specs] : sec.specs;
+    return sec.specs;
   };
   const found = f.specs.length ? [] : readSpecs();
 
   /* what the URL, title and description will be on the website */
   const slugNow = toSlug(f.slug) || toSlug(f.title) || "…";
-  const seoTitle = (f.meta_title.trim() || f.title.trim() || "Product title") + " | Quantum Resource Facilius";
-  const seoDesc = f.meta_description.trim() || plain(f.html).slice(0, 160) || f.summary.split("\n").filter(Boolean).join(" · ").slice(0, 160);
+  const seoNow = productMeta(
+    { slug: slugNow, title: f.title.trim() || "Product title", sku: f.sku, sold: f.sold, summary: f.summary.split("\n"), seo: { enabled: true }, meta_title: f.meta_title, meta_description: f.meta_description },
+    [],
+  );
+  const seoTitle = seoNow.title;
+  const seoDesc = seoNow.description;
   /* the SEO checklist */
   const kw = f.seo.focus_keyword.trim().toLowerCase();
   const has = (text: string) => !!kw && text.toLowerCase().includes(kw);
@@ -659,11 +688,15 @@ function Editor({
   ];
   /* where the product shows on the website with the choices made now */
   const company = f.categories.includes(COMPANIES_KEY);
+  const shownCats = cats.filter((c) => c.published && f.categories.includes(c.key));
   const photo = f.photos.length > 0;
   const places: { ok: boolean; text: string }[] = !f.published
     ? [{ ok: false, text: "Nowhere yet: it is saved but hidden" }]
     : [
-        f.categories.length ? { ok: true, text: `All Equipment, under ${f.categories.map(catName).join(", ")}` } : { ok: false, text: "Choose a category" },
+        !f.categories.length
+          ? { ok: false, text: "Choose a category" }
+          : { ok: true, text: `All Equipment${shownCats.length ? `, under ${shownCats.map((c) => c.label).join(", ")}` : ""}` },
+        ...(f.categories.length && !shownCats.length ? [{ ok: false, text: "Its category is hidden, so it is not in the menus" }] : []),
         { ok: true, text: "Its own product page" },
         ...(company
           ? []
@@ -685,8 +718,8 @@ function Editor({
         message: (
           <>
             <p>The product page will move to:</p>
-            <p className="adm-modal-code">/equipment/{toSlug(f.slug)}/</p>
-            <p>The old address /equipment/{product?.slug}/ will stop working, so links to it elsewhere will break.</p>
+            <p className="adm-modal-code">/all-equipment/{toSlug(f.slug)}/</p>
+            <p>The old address /all-equipment/{product?.slug}/ will stop working, so links to it elsewhere will break.</p>
           </>
         ),
         confirmLabel: "Change address",
@@ -715,6 +748,9 @@ function Editor({
       image_alts: f.photos.map((ph) => ph.alt),
       specs: f.specs.map((x) => ({ label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label && x.value),
     };
+    /* the Quantity box wins over a "Quantity" row typed in the specs */
+    const quantity = f.quantity.trim();
+    if (quantity) input.specs = [{ label: "Quantity", value: quantity }, ...input.specs.filter((x) => !QTY.test(x.label))];
     setBusy(true);
     try {
       const r = product ? await api.update(product.id, input) : await api.create(input);
@@ -747,7 +783,7 @@ function Editor({
             <span>Title *</span>
             <input value={f.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Cased Hole Truck – 2015 Kenworth T800" required />
           </label>
-          <div className="adm-row3">
+          <div className="adm-row2">
             <label className="adm-field">
               <span>Price</span>
               <input value={f.price} onChange={(e) => set("price", e.target.value)} placeholder="$225,000" />
@@ -760,13 +796,17 @@ function Editor({
               <span>SKU</span>
               <input value={f.sku} onChange={(e) => set("sku", e.target.value)} />
             </label>
+            <label className="adm-field">
+              <span>Quantity</span>
+              <input value={f.quantity} onChange={(e) => set("quantity", e.target.value)} placeholder="1" inputMode="numeric" maxLength={20} />
+            </label>
           </div>
           <label className="adm-field">
             <span>Summary — one per line. Until specs are entered below, lines written as “Name: value” are shown as spec rows.</span>
             <textarea rows={8} value={f.summary} onChange={(e) => set("summary", e.target.value)} placeholder={"Cased Hole Truck\nVIN: 1XKDD49X…\nMiles: 63,785\nHours: 8,128"} />
           </label>
           <div className="adm-field">
-            <span>Technical specs — shown as rows on the product page, in this order. The first five appear beside the photos.</span>
+            <span>Technical specs — shown as rows on the product page, in this order.</span>
             {f.specs.length ? (
               <ul className="adm-specs">
                 {f.specs.map((x, i) => (
@@ -814,12 +854,12 @@ function Editor({
             <label className="adm-field">
               <span>Page address (URL)</span>
               <span className="adm-url">
-                <em>/equipment/</em>
+                <em>/all-equipment/</em>
                 <input value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder={toSlug(f.title) || "made-from-the-title"} />
                 <em>/</em>
               </span>
               <small className="adm-hint">
-                Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/equipment/{slugNow}/</b>
+                Leave empty to make it from the title. Only letters, numbers and dashes: it will be <b>/all-equipment/{slugNow}/</b>
                 {slugChanged ? ". The old address will stop working." : ""}
               </small>
             </label>
@@ -834,12 +874,16 @@ function Editor({
           <section className="adm-panel">
             <fieldset className="adm-fieldset">
               <legend>Category * (choose one or more)</legend>
-              {ALL_CATEGORY_CHOICES.map((c) => (
+              {cats.map((c) => (
                 <label key={c.key} className="adm-check">
                   <input type="checkbox" checked={f.categories.includes(c.key)} onChange={() => toggleCat(c.key)} />
-                  <span>{c.label}</span>
+                  <span>
+                    {c.label}
+                    {c.published ? "" : " (hidden)"}
+                  </span>
                 </label>
               ))}
+              <small className="adm-hint">Add or rename categories in the Categories section.</small>
             </fieldset>
 
             <fieldset className="adm-fieldset">
@@ -967,7 +1011,7 @@ function Editor({
                   <span className="adm-label-row">
                     Meta description <Counter n={f.meta_description.length} max={160} />
                   </span>
-                  <textarea rows={3} value={f.meta_description} onChange={(e) => set("meta_description", e.target.value)} placeholder="Leave empty to use the start of the description" />
+                  <textarea rows={3} value={f.meta_description} onChange={(e) => set("meta_description", e.target.value)} placeholder="Leave empty to make it from the name, SKU and details" />
                 </label>
                 <label className="adm-field">
                   <span>Canonical URL (optional)</span>

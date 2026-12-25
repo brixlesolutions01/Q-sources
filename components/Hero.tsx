@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CATEGORIES } from "@/lib/data";
+import { preload } from "react-dom";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink, SectionLink } from "./ui";
+import { Figure, IntentLink, SectionLink } from "./ui";
+
+/* the poster is the video's own first frame, so the start of the video is not noticed */
+const POSTER = "/assets/images/oilfield-rig-hero.webp";
+/* the poster at 48px wide, inside the page itself: it shows (blurred) while the
+   poster downloads, instead of the dark background. Make a new one with a new
+   poster: ffmpeg -i poster.webp -vf scale=48:-2 -quality 50 tiny.webp, then base64 */
+const TINY = "data:image/webp;base64,UklGRmgBAABXRUJQVlA4IFwBAADQBwCdASowABwAPrlInUunJCKhurmYAOAXCWcAvOMwAHNaBF7Wyy0Z69GNxxwFp6GgxEKNTjz4zB/I7HVRwfV8I3dBDFuIAAD+uNVYVSMQFLRD6cSZ4ws6GeIN++2MCtDe3s73MY9HFAHEw3ag4rLINsVMVycMfe83KO1DZBeScHLvLfWmerz7WQ5233kuyGpHZse+nvJ7KDXL45LRgSJlLPu7gId1f3ecR+5RejssJez6GtKYODjXxXq0S7hzPXZ41l88SOIZBkef0PEicOmHSc2U2jaSBG6OG4SyzgKodUJI+SRd4+5HuknmY9UwxXF4VW9o6e+heeLxhAMpZFlsFoQSc3EA/McJaRB/Q/+/9Id/4aGjp5xPjxTdbpXcmj3Q9nsGoOQlrjLiv4RYmuF86iV8TdVH9RveDvmcSZwyuyrT+SNeQXPxlOpXvAldjrafqsMebuQ8D/qxgAA=";
+/* phones get a smaller file; .mp4 is for browsers that cannot play .webm */
+const VIDEO = "/assets/video/oilfield-rig-hero";
+const PHONE = "(max-width: 640px)";
+const MOTION = "(prefers-reduced-motion: no-preference)";
 
 export default function Hero() {
+  preload(POSTER, { as: "image", fetchPriority: "high" });
   const { t } = useSite();
-  const { forSale } = useCatalog();
+  const { categories, forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLElement>(null);
 
@@ -30,32 +42,65 @@ export default function Hero() {
     };
   }, []);
 
-  /* The poster shows with the page; the background video starts once it has
-     downloaded. It is fetched whole, without cookies so the browser gives it
-     its own connection: a <video src> pauses its download halfway, and that
-     froze every other request of the page (photos, product pages). */
+  /* The poster shows with the page and the video starts once it has
+     downloaded (its download already begins with the page, see the preload
+     links below). It is fetched whole: a <video src> pauses its download
+     halfway, and that froze every other request of the page (photos, product
+     pages). */
   useEffect(() => {
     const v = videoRef.current;
     if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const stop = new AbortController();
+    const { signal } = stop;
+    const base = VIDEO + (window.matchMedia(PHONE).matches ? "-phone" : "");
     let url = "";
-    const play = async () => {
-      try {
-        const res = await fetch("/assets/video/oilfield-hero.mp4", { credentials: "omit", priority: "low", signal: stop.signal });
-        if (!res.ok) return;
-        const file = await res.blob();
-        if (stop.signal.aborted) return;
-        url = URL.createObjectURL(file);
-        v.src = url;
-        await v.play();
-      } catch {
-        /* left the page, or no video: the poster stays */
+
+    const load = async (type: "webm" | "mp4") => {
+      const res = await fetch(`${base}.${type}`, { priority: "low", signal });
+      if (!res.ok) throw new Error(`video ${res.status}`);
+      const data = await res.arrayBuffer();
+      if (signal.aborted) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob([data], { type: `video/${type}` }));
+      v.src = url;
+      await v.play();
+    };
+
+    /* autoplay refused (Safari, low power mode): start on the visitor's first
+       click, tap or key */
+    const playOnTouch = () => {
+      const events = ["pointerup", "touchend", "click", "keydown"];
+      const go = () => {
+        v.play().then(
+          () => events.forEach((e) => window.removeEventListener(e, go)),
+          () => {},
+        );
+      };
+      events.forEach((e) => window.addEventListener(e, go, { passive: true, signal }));
+    };
+
+    /* a failed download or a format that does not play moves on to the next
+       try; after the last one the poster stays */
+    const start = async () => {
+      const webm = v.canPlayType('video/webm; codecs="vp9"') !== "";
+      const tries: ["webm" | "mp4", number][] = [...(webm ? [["webm", 0] as ["webm", number]] : []), ["mp4", 0], ["mp4", 4000]];
+      for (const [type, wait] of tries) {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        if (signal.aborted) return;
+        try {
+          await load(type);
+          return;
+        } catch (e) {
+          if (signal.aborted) return;
+          if (e instanceof DOMException && e.name === "NotAllowedError") {
+            playOnTouch();
+            return;
+          }
+        }
       }
     };
-    if (document.readyState === "complete") play();
-    else window.addEventListener("load", play, { once: true });
+    start();
     return () => {
-      window.removeEventListener("load", play);
       stop.abort();
       if (url) URL.revokeObjectURL(url);
     };
@@ -63,6 +108,8 @@ export default function Hero() {
 
   return (
     <section className="hero" ref={heroRef}>
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}-phone.webm`} media={`${PHONE} and ${MOTION}`} />
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}.webm`} media={`(min-width: 640.02px) and ${MOTION}`} />
       <video
         ref={videoRef}
         className="hero-bg"
@@ -70,7 +117,8 @@ export default function Hero() {
         loop
         playsInline
         preload="none"
-        poster="/assets/images/oilfield-truck-at-sunset.webp"
+        poster={POSTER}
+        style={{ background: `url(${TINY}) center / cover no-repeat` }}
         aria-hidden="true"
         tabIndex={-1}
       />
@@ -98,11 +146,11 @@ export default function Hero() {
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>{CATEGORIES.length + 1}</b>
+              <b>{categories.length}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>
-              <b>26</b>
+              <b><Figure n="25+" /></b>
               <span>{t("stat_years")}</span>
             </div>
           </div>

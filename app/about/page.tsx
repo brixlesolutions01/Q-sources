@@ -5,8 +5,14 @@ import StoryTimeline from "@/components/StoryTimeline";
 import VideoFacade from "@/components/VideoFacade";
 import Faq, { type FaqEntry } from "@/components/Faq";
 import { QCta } from "@/components/Services";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "About | Quantum Resource Facilius" };
+export const metadata: Metadata = pageMeta({
+  title: "About Us | Quantum Resource Facilius, Providence, Utah",
+  description:
+    "Meet Quantum Resource Facilius: 25+ years in the oilfield and over 40 years in manufacturing. Read our story and how we help buyers and sellers of equipment.",
+  path: "/about/",
+});
 
 /* Content of www.q-resources.com/about/ (imported into content/site.json).
    The live page shows its story as slide pictures; here each slide is a
@@ -25,7 +31,7 @@ export default function AboutPage() {
     },
     {
       q: "How much experience does the team have?",
-      a: "26 years in the oil & gas industry, over 40 years in manufacturing and over 20 years of project management. Offering quality above quantity is part of our foundation.",
+      a: "25+ years in the oil & gas industry, over 40 years in manufacturing and over 25 years of project management. Offering quality above quantity is part of our foundation.",
     },
     {
       q: "Who does Q work with?",

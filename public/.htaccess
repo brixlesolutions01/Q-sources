@@ -25,12 +25,13 @@ Options -Indexes
 
 # Fonts are served from this site (public/fonts)
 AddType font/woff2 .woff2
+AddType video/webm .webm
 
 # Speed: let browsers keep files instead of downloading them on every visit.
 # /_next/static/ file names change with every build, so they can be kept for
 # a year; pictures for a week; pages are always checked for a newer version.
 <IfModule mod_headers.c>
-    <FilesMatch "\.(jpe?g|png|webp|gif|svg|ico|mp4|woff2?)$">
+    <FilesMatch "\.(jpe?g|png|webp|gif|svg|ico|mp4|webm|woff2?)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
     <FilesMatch "\.(html|txt)$">
@@ -41,9 +42,9 @@ AddType font/woff2 .woff2
     </If>
 </IfModule>
 
-# CMS: a listing added in the admin panel after the last build has no
-# pre-built page, so /equipment/<slug>/ falls back to the page that loads
-# any listing from the CMS by its address.
+# CMS: a listing or category added in the admin panel after the last build has
+# no pre-built page, so /all-equipment/<slug>/ falls back to the page that loads
+# it from the CMS by its address.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -58,20 +59,23 @@ AddType font/woff2 .woff2
 
     # Addresses that were made simpler: the old ones forward to the new ones.
     # Products: keep this list the same as public/api/slug-names.json.
-    RewriteRule ^equipment/pf2008-508/?$ /equipment/cased-hole-truck-2008-peterbilt/ [R=301,L]
-    RewriteRule ^equipment/pf2009-169/?$ /equipment/cased-hole-truck-2009-peterbilt/ [R=301,L]
-    RewriteRule ^equipment/pf2013-817/?$ /equipment/cased-hole-truck-2013-peterbilt/ [R=301,L]
-    RewriteRule ^equipment/slickline-truck-with-crane-2/?$ /equipment/slickline-truck-2011-kenworth-t440/ [R=301,L]
-    RewriteRule ^equipment/slickline-truck-with-crane-3/?$ /equipment/slickline-truck-2012-kenworth-t440/ [R=301,L]
-    RewriteRule ^equipment/slickline-truck-with-crane-4/?$ /equipment/slickline-truck-2003-international-4400/ [R=301,L]
-    RewriteRule ^equipment/slickline-truck-with-crane-5/?$ /equipment/slickline-truck-2005-international-4400/ [R=301,L]
-    RewriteRule ^equipment/swab-rig-2/?$ /equipment/swab-rig-2014-kenworth-t800/ [R=301,L]
-    RewriteRule ^equipment/swab-rig-kenworth-2015-t800/?$ /equipment/swab-rig-2015-kenworth-t800/ [R=301,L]
-    RewriteRule ^equipment/warrior-sds-logging-panel/?$ /equipment/warrior-7-system-panels/ [R=301,L]
+    RewriteRule ^equipment/pf2008-508/?$ /all-equipment/cased-hole-truck-2008-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/pf2009-169/?$ /all-equipment/cased-hole-truck-2009-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/pf2013-817/?$ /all-equipment/cased-hole-truck-2013-peterbilt/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-2/?$ /all-equipment/slickline-truck-2011-kenworth-t440/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-3/?$ /all-equipment/slickline-truck-2012-kenworth-t440/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-4/?$ /all-equipment/slickline-truck-2003-international-4400/ [R=301,L]
+    RewriteRule ^equipment/slickline-truck-with-crane-5/?$ /all-equipment/slickline-truck-2005-international-4400/ [R=301,L]
+    RewriteRule ^equipment/swab-rig-2/?$ /all-equipment/swab-rig-2014-kenworth-t800/ [R=301,L]
+    RewriteRule ^equipment/swab-rig-kenworth-2015-t800/?$ /all-equipment/swab-rig-2015-kenworth-t800/ [R=301,L]
+    RewriteRule ^equipment/warrior-sds-logging-panel/?$ /all-equipment/warrior-7-system-panels/ [R=301,L]
     # the test entry that became the real 2010 Kenworth T800 (SLK-01)
-    RewriteRule ^equipment/slickline-truck-with-crane-2010-kenworth-t800/?$ /equipment/slickline-truck-with-mast-crane/ [R=301,L]
-    # Categories live at /all-equipment/<key>/. The three hidden while they have no
-    # listings (RESTING_CATEGORIES in lib/data.ts) open All Equipment.
+    RewriteRule ^equipment/slickline-truck-with-crane-2010-kenworth-t800/?$ /all-equipment/slickline-truck-with-mast-crane/ [R=301,L]
+    # Every other product moved from /equipment/<slug>/ to /all-equipment/<slug>/.
+    RewriteRule ^equipment/([^/.]+)/?$ /all-equipment/$1/ [R=301,L]
+    RewriteRule ^equipment/?$ /all-equipment/ [R=301,L]
+    # Categories live at /all-equipment/<key>/. The old addresses of three
+    # categories that started without listings open All Equipment.
     RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|companies-for-sale)(?:&|$)
     RewriteRule ^all-equipment/?$ /all-equipment/%1/? [R=301,L]
     RewriteCond %{QUERY_STRING} (?:^|&)cat=(?:downhole-tooling|coiled-tubing|pce)(?:&|$)
@@ -82,7 +86,7 @@ AddType font/woff2 .woff2
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^equipment/([^/]+)/?$ /equipment-view/index.html [L]
+    RewriteRule ^all-equipment/([^/.]+)/?$ /equipment-view/index.html [L]
 
     # Every other wrong page address shows the 404 page. The CMS API, uploads,
     # SSL checks and missing files (pictures, scripts) keep the server's short answer.

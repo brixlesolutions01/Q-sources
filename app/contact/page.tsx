@@ -4,8 +4,14 @@ import { RequestForm } from "@/components/Contact";
 import { MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import site from "@/content/site.json";
 import { CONTACT_PHONE } from "@/lib/data";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Contact | Quantum Resource Facilius" };
+export const metadata: Metadata = pageMeta({
+  title: "Contact Us to Buy or Sell Oilfield Equipment | Q-Resources",
+  description:
+    "Contact Quantum Resource Facilius in Providence, Utah to buy, sell or source used wireline and oilfield equipment. Call 435 BEAM-192 or send a request.",
+  path: "/contact/",
+});
 
 /* Content of www.q-resources.com/contact/ (imported into content/site.json),
    with lines from the site's About page, the request form and the site's FAQ. */
@@ -85,7 +91,7 @@ export default function ContactPage() {
               </div>
               <div className="cp">
                 <b>Experience that audits suppliers</b>
-                <span>20+ years of project management and ISO 9001, 14001, 45001 auditing.</span>
+                <span>25+ years of project management and ISO 9001, 14001, 45001 auditing.</span>
               </div>
             </div>
           </div>

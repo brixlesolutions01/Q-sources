@@ -17,7 +17,7 @@ const swap = (from, to, what) => {
 swap(/# Keep this site out of search engines[^\n]*\n<IfModule mod_headers\.c>\n[^\n]*X-Robots-Tag[^\n]*\n<\/IfModule>\n/, "", "the noindex header");
 // old WordPress product addresses go straight to the product's new name
 const names = JSON.parse(readFileSync("public/api/slug-names.json", "utf8"));
-const renamed = Object.entries(names).map(([from, to]) => `    RewriteRule ^product/${from}/?$ /equipment/${to}/ [R=301,L]\n`).join("");
+const renamed = Object.entries(names).map(([from, to]) => `    RewriteRule ^product/${from}/?$ /all-equipment/${to}/ [R=301,L]\n`).join("");
 const generic = "    RewriteRule ^product/([^/]+)/?$ ";
 const live = readFileSync("scripts/live/redirects.htaccess", "utf8").replace(/\r\n/g, "\n");
 if (!live.includes(generic)) throw new Error("scripts/live/redirects.htaccess: the product rule was not found");
@@ -31,7 +31,7 @@ writeFileSync("out/.htaccess", rules);
 
 // every page in the sitemap and every page an old address forwards to must exist
 const sitemap = readFileSync("scripts/live/sitemap.php", "utf8");
-const pages = [...sitemap.matchAll(/'(\/(?:[a-z-]+\/)*)'/g)].map((m) => m[1]).filter((p) => p !== "/equipment/");
+const pages = [...sitemap.matchAll(/'(\/(?:[a-z-]+\/)*)'/g)].map((m) => m[1]);
 const targets = [...rules.matchAll(/^\s*RewriteRule \S+ (\/[a-z0-9/-]*)\?? \[R=301/gm)].map((m) => m[1]);
 for (const page of new Set([...pages, ...targets])) {
   if (!existsSync(`out${page}index.html`)) throw new Error(`${page} is in the sitemap or forwards but is not a page`);

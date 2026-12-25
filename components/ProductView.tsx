@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, type Product } from "@/lib/data";
+import { COMPANIES_KEY, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, productUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { preloadSet } from "@/lib/preload";
 import { productSections } from "@/lib/productSections";
 import { cleanHtml } from "@/lib/sanitize";
+import { productMeta, setHead, showMeta } from "@/lib/seo";
 import Faq, { type FaqEntry } from "./Faq";
 import PhotoViewer from "./PhotoViewer";
 import RelatedSlider from "./RelatedSlider";
@@ -100,57 +101,33 @@ function unitFaqs(p: Product): FaqEntry[] {
 /* A product page: the listing as it is right now in the CMS. slug is
    given on pre-built pages; on /equipment-view/ (any listing added later)
    it is read from the address. */
-/* Sets one <meta> or <link> in <head>; returns how to put it back. */
-function setHead(kind: "name" | "property" | "link", key: string, value: string): () => void {
-  const sel = kind === "link" ? `link[rel="${key}"]` : `meta[${kind}="${key}"]`;
-  const attr = kind === "link" ? "href" : "content";
-  const found = document.head.querySelector(sel);
-  if (found) {
-    const old = found.getAttribute(attr);
-    found.setAttribute(attr, value);
-    return () => (old === null ? found.removeAttribute(attr) : found.setAttribute(attr, old));
-  }
-  const el = document.createElement(kind === "link" ? "link" : "meta");
-  el.setAttribute(kind === "link" ? "rel" : kind, key);
-  el.setAttribute(attr, value);
-  document.head.appendChild(el);
-  return () => el.remove();
-}
-
 export function ProductScreen({ slug }: { slug?: string }) {
-  const { getProduct, loaded } = useCatalog();
+  const { getProduct, products, loaded } = useCatalog();
   const [fromUrl, setFromUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/equipment\/([^/]+)/)?.[1] ?? ""));
+    if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/all-equipment\/([^/]+)/)?.[1] ?? ""));
   }, [slug]);
   const s = slug ?? fromUrl;
   const p = s ? getProduct(s) : undefined;
 
   useEffect(() => {
     if (!p) return;
-    /* the admin's SEO settings, only when "Set SEO for this product" is ticked.
-       Robots tags are never touched: the site-wide noindex stays. */
+    /* the title and description follow the CMS; the admin's own SEO settings are
+       used when "Set SEO for this product" is ticked. Robots tags are never touched. */
     const seo = p.seo?.enabled ? p.seo : null;
-    const title = (seo && p.meta_title?.trim()) || p.title;
-    const desc = (seo && p.meta_description?.trim()) || "";
-    document.title = `${title} | Quantum Resource Facilius`;
-    const undo: (() => void)[] = [];
-    if (seo) {
-      const abs = (u: string) => (u.startsWith("/") ? location.origin + u : u);
-      const img = seo.og_image || p.images[0] || "";
-      if (desc) undo.push(setHead("name", "description", desc));
-      if (seo.focus_keyword?.trim()) undo.push(setHead("name", "keywords", seo.focus_keyword.trim()));
-      if (seo.canonical?.trim()) undo.push(setHead("link", "canonical", seo.canonical.trim()));
-      undo.push(setHead("property", "og:type", "product"));
-      undo.push(setHead("property", "og:title", seo.og_title?.trim() || title));
-      undo.push(setHead("property", "og:url", seo.canonical?.trim() || location.href));
-      if (seo.og_description?.trim() || desc) undo.push(setHead("property", "og:description", seo.og_description?.trim() || desc));
-      if (img) undo.push(setHead("property", "og:image", abs(img)));
-      undo.push(setHead("name", "twitter:card", img ? "summary_large_image" : "summary"));
-    }
-    /* the next page sets its own title */
+    const undo = [
+      showMeta({
+        ...productMeta(p, products),
+        path: productUrl(p.slug),
+        canonical: seo?.canonical?.trim(),
+        image: seo?.og_image || p.images[0],
+        shareTitle: seo?.og_title?.trim(),
+        shareDescription: seo?.og_description?.trim(),
+      }),
+    ];
+    if (seo?.focus_keyword?.trim()) undo.push(setHead("name", "keywords", seo.focus_keyword.trim()));
     return () => undo.reverse().forEach((fn) => fn());
-  }, [p]);
+  }, [p, products]);
 
   if (!p) {
     /* still loading, or the listing was removed / hidden */
@@ -221,7 +198,8 @@ export default function ProductView({ p }: { p: Product }) {
   const [pinOn, setPinOn] = useState(false);
   const [pageUrl, setPageUrl] = useState("");
   const sec = useMemo(() => productSections(p), [p]);
-  const enquiryCat = p.categories.find((k) => CATEGORIES.some((c) => c.key === k));
+  const { categories } = useCatalog();
+  const enquiryCat = p.categories.find((k) => k !== COMPANIES_KEY && categories.some((c) => c.key === k));
   const gridRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -229,10 +207,11 @@ export default function ProductView({ p }: { p: Product }) {
   const swiped = useRef(false);
   const mainRef = useRef<HTMLDivElement>(null);
   usePinnedGallery(gridRef, p.images.join("|"));
-  const cats = [
-    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: categoryUrl(COMPANIES_KEY) }] : []),
-    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: categoryUrl(c.key) })),
-  ];
+  /* Companies for Sale first, then the others in menu order */
+  const cats = categories
+    .filter((c) => p.categories.includes(c.key))
+    .sort((a, b) => Number(b.key === COMPANIES_KEY) - Number(a.key === COMPANIES_KEY))
+    .map((c) => ({ key: c.key === COMPANIES_KEY ? "" : c.key, label: c.label, href: categoryUrl(c.key) }));
   /* photos can be removed in the admin while the page is open */
   const n = p.images.length;
   const idx = n ? rawIdx % n : 0;
@@ -373,7 +352,7 @@ export default function ProductView({ p }: { p: Product }) {
               <span aria-hidden="true"> / </span>
             </>
           ) : null}
-          <Link href={`/equipment/${p.slug}/`} aria-current="page" translate="no">
+          <Link href={productUrl(p.slug)} aria-current="page" translate="no">
             {p.title}
           </Link>
         </nav>
@@ -433,7 +412,7 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
           <div className={`pd-pin${pinOn ? " on" : ""}`} inert={!pinOn || undefined}>
             <div className="pd-pin-txt">
-              <b translate={p.price && !p.sold ? "no" : undefined}>{p.sold ? "This unit is sold" : p.price || sec.offer || "Ask for the price"}</b>
+              <b translate={p.price && !p.sold ? "no" : undefined}>{p.sold ? "This unit is sold" : p.price || "Ask for the price"}</b>
               <span>
                 Questions? Call <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.label}</a>
               </span>
@@ -446,36 +425,30 @@ export default function ProductView({ p }: { p: Product }) {
           <section className="pd-box pd-head">
           <h1 translate="no">{p.title}</h1>
           <p className="pd-sku">
-            <span className={`pill ${p.sold ? "sold" : "avail"}`}>{p.sold ? t("st_sold") : t("st_avail")}</span>
+            {p.sold ? <span className="pill sold">{t("st_sold")}</span> : null}
             {p.sku ? (
               <span>
-                SKU <b translate="no">{p.sku}</b>
+                SKU: <b translate="no">{p.sku}</b>
               </span>
             ) : null}
+            {p.sold ? null : (
+              <span>
+                Quantity: <b translate="no">{sec.quantity}</b>
+              </span>
+            )}
           </p>
-          {sec.lead ? <p className="pd-lead">{sec.lead}</p> : null}
+          {sec.intro ? <p className="pd-lead">{sec.intro}</p> : null}
           {p.price ? (
             <p className="pd-price" translate="no">
               {p.was ? <s>{p.was}</s> : null}
               {p.price}
             </p>
           ) : null}
-          {!p.price && sec.offer ? <p className="pd-price">{sec.offer}</p> : null}
           {sec.notes.map((note) => (
             <p key={note} className="pd-note">
               {note}
             </p>
           ))}
-          {sec.highlights.length ? (
-            <ul className="pd-key">
-              {sec.highlights.map((x) => (
-                <li key={x.label + x.value}>
-                  {x.label ? <span>{x.label}</span> : null}
-                  <b>{x.value}</b>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <div className="pd-actions" ref={actionsRef}>
             {enquire}
           </div>
@@ -506,7 +479,7 @@ export default function ProductView({ p }: { p: Product }) {
           ) : null}
 
           {sec.specs.length ? (
-            <Box id="pd-specs" title={sec.specsInTop ? "More Specs" : "Technical Specs"}>
+            <Box id="pd-specs" title="Specifications">
               <dl className="pd-spec-grid">
                 {sec.specs.map((x) => (
                   <div key={x.label + x.value}>

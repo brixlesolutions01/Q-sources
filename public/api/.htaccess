@@ -1,6 +1,6 @@
 # CMS API: only the endpoint scripts can be opened from a browser
 Options -Indexes
 
-<FilesMatch "^(_lib\.php|config\.php|config\.sample\.php|seed\.json|image-map\.json|image-names\.json|slug-names\.json|\.user\.ini|.*\.sqlite)$">
+<FilesMatch "^(_lib\.php|config\.php|config\.sample\.php|seed\.json|categories\.json|image-map\.json|image-names\.json|slug-names\.json|\.user\.ini|.*\.sqlite)$">
     Require all denied
 </FilesMatch>
