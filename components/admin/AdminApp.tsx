@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { ALL_CATEGORY_CHOICES, COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
 import { sized } from "@/lib/img";
-import { productSections } from "@/lib/productSections";
+import { productSections, QTY } from "@/lib/productSections";
 import { ApiError, api, type AdminProduct, type Message, type ProductInput, type Seo } from "./api";
 import { cleanHtml } from "@/lib/sanitize";
 import RichText from "./RichText";
@@ -564,7 +564,9 @@ function Editor({
     seo: { ...EMPTY.seo, ...start.seo },
     tags: start.tags.join(", "),
     photos: start.images.map((url, i) => ({ url, alt: start.image_alts[i] ?? "" })),
-    specs: (start.specs ?? []).map((x) => ({ ...x })),
+    /* saved as the "Quantity" spec, but edited in its own box beside the SKU */
+    quantity: productSections(start as unknown as Product).quantity,
+    specs: (start.specs ?? []).filter((x) => !QTY.test(x.label.trim())).map((x) => ({ ...x })),
   });
   /* the form as it was opened, to know if something changed */
   const [opened] = useState(() => JSON.stringify(f));
@@ -715,6 +717,9 @@ function Editor({
       image_alts: f.photos.map((ph) => ph.alt),
       specs: f.specs.map((x) => ({ label: x.label.trim(), value: x.value.trim() })).filter((x) => x.label && x.value),
     };
+    /* the Quantity box wins over a "Quantity" row typed in the specs */
+    const quantity = f.quantity.trim();
+    if (quantity) input.specs = [{ label: "Quantity", value: quantity }, ...input.specs.filter((x) => !QTY.test(x.label))];
     setBusy(true);
     try {
       const r = product ? await api.update(product.id, input) : await api.create(input);
@@ -747,7 +752,7 @@ function Editor({
             <span>Title *</span>
             <input value={f.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Cased Hole Truck – 2015 Kenworth T800" required />
           </label>
-          <div className="adm-row3">
+          <div className="adm-row2">
             <label className="adm-field">
               <span>Price</span>
               <input value={f.price} onChange={(e) => set("price", e.target.value)} placeholder="$225,000" />
@@ -760,13 +765,17 @@ function Editor({
               <span>SKU</span>
               <input value={f.sku} onChange={(e) => set("sku", e.target.value)} />
             </label>
+            <label className="adm-field">
+              <span>Quantity</span>
+              <input value={f.quantity} onChange={(e) => set("quantity", e.target.value)} placeholder="1" inputMode="numeric" maxLength={20} />
+            </label>
           </div>
           <label className="adm-field">
             <span>Summary — one per line. Until specs are entered below, lines written as “Name: value” are shown as spec rows.</span>
             <textarea rows={8} value={f.summary} onChange={(e) => set("summary", e.target.value)} placeholder={"Cased Hole Truck\nVIN: 1XKDD49X…\nMiles: 63,785\nHours: 8,128"} />
           </label>
           <div className="adm-field">
-            <span>Technical specs — shown as rows on the product page, in this order. A row named “Quantity” shows at the top, beside the SKU.</span>
+            <span>Technical specs — shown as rows on the product page, in this order.</span>
             {f.specs.length ? (
               <ul className="adm-specs">
                 {f.specs.map((x, i) => (

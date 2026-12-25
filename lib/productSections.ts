@@ -70,7 +70,7 @@ function toSpec(line: string): Spec | null {
   return null;
 }
 
-const QTY = /^(quantity|qty)\.?$/i;
+export const QTY = /^(quantity|qty)\.?$/i;
 
 /* "Quantity" typed as a spec, else the number the listing's own text gives
    ("there are 2 available", "QTY: 5 ..."), else one */
