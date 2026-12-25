@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import ServicesPage from "@/components/ServicesPage";
+import { breadcrumbData } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -10,5 +12,10 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function Page() {
-  return <ServicesPage />;
+  return (
+    <>
+      <ServicesPage />
+      <JsonLd data={breadcrumbData([{ label: "Services", href: "/services/" }])} />
+    </>
+  );
 }

@@ -43,19 +43,29 @@ AddType video/webm .webm
 </IfModule>
 
 # CMS: a listing or category added in the admin panel after the last build has
-# no pre-built page, so /all-equipment/<slug>/ falls back to the page that loads
-# it from the CMS by its address.
+# no pre-built page, so /all-equipment/<slug>/ falls back to page.php: the page that
+# loads it from the CMS by its address, or "Page Not Found" when there is no such listing.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
     # Staging has a Let's Encrypt certificate: send every http:// visit to
     # https://, so admin passwords never travel unencrypted. The SSL check
     # files (/.well-known/acme-challenge/) stay on http for the renewal.
+    # Its folder is inside the live website's folder: opened through the live
+    # address (q-resources.com/staging.q-resources.com/), it forwards here.
+    RewriteCond %{HTTP_HOST} ^(www\.)?q-resources\.com$ [NC]
+    RewriteRule ^(.*)$ https://staging.q-resources.com/$1 [R=301,L]
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteCond %{HTTP_HOST} ^staging\.q-resources\.com$ [NC]
     RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
     RewriteRule ^ https://staging.q-resources.com%{REQUEST_URI} [R=301,L]
+
+    # One address per page: /about/index.html is /about/, and the page behind
+    # listings added later (below) has no address of its own.
+    RewriteCond %{THE_REQUEST} \s/([^?\s]*/)?index\.html[?\s]
+    RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+    RewriteRule ^(equipment-view|404|_not-found)/?$ /404.php [L]
 
     # Addresses that were made simpler: the old ones forward to the new ones.
     # Products: keep this list the same as public/api/slug-names.json.
@@ -86,7 +96,7 @@ AddType video/webm .webm
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^all-equipment/([^/.]+)/?$ /equipment-view/index.html [L]
+    RewriteRule ^all-equipment/([^/.]+)/?$ /page.php [L]
 
     # Every other wrong page address shows the 404 page. The CMS API, uploads,
     # SSL checks and missing files (pictures, scripts) keep the server's short answer.

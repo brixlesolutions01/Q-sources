@@ -26,7 +26,7 @@ export default function Footer() {
             <p style={{ margin: "10px 0 0", maxWidth: "32ch" }}>Quantum Resource Facilius, LLC — {EQUIPMENT_DESCRIPTION}</p>
           </div>
           <div>
-            <h4>{t("foot_categories")}</h4>
+            <h3>{t("foot_categories")}</h3>
             <ul>
               {categories.map((c) => (
                 <li key={c.key}>
@@ -36,7 +36,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4>{t("foot_services")}</h4>
+            <h3>{t("foot_services")}</h3>
             <ul>
               <li>
                 <ServiceLink id="sell">Sell Your Equipment</ServiceLink>
@@ -53,7 +53,7 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4>{t("foot_contact")}</h4>
+            <h3>{t("foot_contact")}</h3>
             <div className="f-social" aria-label="Q-Resources on social media">
               <SocialLinks />
             </div>

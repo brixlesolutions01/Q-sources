@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import Gallery from "@/components/Gallery";
+import { breadcrumbData } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -13,8 +15,11 @@ export const metadata: Metadata = pageMeta({
    videos from Admin > Gallery are added to them. */
 export default function GalleryPage() {
   return (
-    <main>
-      <Gallery />
-    </main>
+    <>
+      <main>
+        <Gallery />
+      </main>
+      <JsonLd data={breadcrumbData([{ label: "Gallery", href: "/gallery/" }])} />
+    </>
   );
 }

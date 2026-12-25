@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import EquipmentPage from "@/components/EquipmentPage";
+import JsonLd from "@/components/JsonLd";
 import { ProductScreen } from "@/components/ProductView";
 import { DEFAULT_CATEGORIES, SEED_PRODUCTS, categoryUrl, productUrl } from "@/lib/data";
+import { breadcrumbData } from "@/lib/schema";
 import { categoryMeta, pageMeta, productMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,5 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EquipmentSlugPage({ params }: Props) {
   const { slug } = await params;
-  return categoryOf(slug) ? <EquipmentPage /> : <ProductScreen slug={slug} />;
+  const cat = categoryOf(slug);
+  if (!cat) return <ProductScreen slug={slug} />;
+  return (
+    <>
+      <EquipmentPage />
+      <JsonLd data={breadcrumbData([{ label: "All Equipment", href: "/all-equipment/" }, { label: cat.label, href: categoryUrl(slug) }])} />
+    </>
+  );
 }

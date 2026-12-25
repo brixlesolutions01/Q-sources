@@ -37,7 +37,7 @@ const HIDDEN_FROM_SEARCH: Metadata = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  ...(LIVE ? {} : HIDDEN_FROM_SEARCH),
+  ...(LIVE ? { robots: { index: true, follow: true, "max-image-preview": "large" } } : HIDDEN_FROM_SEARCH),
   icons: {
     /* square WebP icons (the old one was 64×60, so browsers squeezed the Q); the Q fills the square (1px edge). ?v=3 makes browsers fetch the new ones.
        The home-screen icon stays PNG: iPhones only accept PNG there, and it loads only when someone adds the site to a home screen. */

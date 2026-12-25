@@ -331,7 +331,7 @@
   /* ============ CTA + FOOTER ============ */
   footer.site{background:var(--matte-3);color:var(--grey-400);padding:52px 0 28px;font-size:1rem}
   footer.site .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
-  footer.site h4{font-family:var(--font-d);font-weight:400;color:var(--white);text-transform:uppercase;letter-spacing:.05em;font-size:1.1rem;margin:0 0 12px}
+  footer.site h3{line-height:inherit;font-family:var(--font-d);font-weight:400;color:var(--white);text-transform:uppercase;letter-spacing:.05em;font-size:1.1rem;margin:0 0 12px}
   footer.site ul{list-style:none;margin:0;padding:0}
   footer.site li{margin:3px 0}
   footer.site button,footer.site a{color:var(--grey-300);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:6px 0;display:inline-block;text-align:left;font-weight:600}

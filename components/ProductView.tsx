@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { COMPANIES_KEY, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, productUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
+import JsonLd from "./JsonLd";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { preloadSet } from "@/lib/preload";
 import { productSections } from "@/lib/productSections";
 import { cleanHtml } from "@/lib/sanitize";
+import { LIVE } from "@/lib/live";
+import { breadcrumbData, productData } from "@/lib/schema";
 import { productMeta, setHead, showMeta } from "@/lib/seo";
 import Faq, { type FaqEntry } from "./Faq";
 import PhotoViewer from "./PhotoViewer";
@@ -129,6 +132,11 @@ export function ProductScreen({ slug }: { slug?: string }) {
     return () => undo.reverse().forEach((fn) => fn());
   }, [p, products]);
 
+  /* live website: a listing removed after the last build still has its page;
+     tell search engines to drop it (staging is hidden from them already) */
+  const gone = LIVE && !!slug && loaded && !p;
+  useEffect(() => (gone ? setHead("name", "robots", "noindex") : undefined), [gone]);
+
   if (!p) {
     /* still loading, or the listing was removed / hidden */
     return (
@@ -139,18 +147,22 @@ export function ProductScreen({ slug }: { slug?: string }) {
     );
   }
   return (
-    <main>
-      <ProductView key={p.slug} p={p} />
-      <RelatedSlider key={`rel-${p.slug}`} p={p} />
-      <Faq
-        key={`faq-${p.slug}`}
-        id="unit-faq"
-        items={unitFaqs(p)}
-        title="About This Unit"
-        desc="Common questions about buying this equipment. For anything else, ask us directly."
-        cta={{ label: "Ask a Question", href: CONTACT_FORM_URL }}
-      />
-    </main>
+    <>
+      <main>
+        <ProductView key={p.slug} p={p} />
+        <RelatedSlider key={`rel-${p.slug}`} p={p} />
+        <Faq
+          key={`faq-${p.slug}`}
+          id="unit-faq"
+          items={unitFaqs(p)}
+          title="About This Unit"
+          desc="Common questions about buying this equipment. For anything else, ask us directly."
+          cta={{ label: "Ask a Question", href: CONTACT_FORM_URL }}
+        />
+      </main>
+      <JsonLd data={breadcrumbData([{ label: "All Equipment", href: "/all-equipment/" }, { label: p.title, href: productUrl(p.slug) }])} />
+      <JsonLd data={productData(p, productMeta(p, products).description)} />
+    </>
   );
 }
 

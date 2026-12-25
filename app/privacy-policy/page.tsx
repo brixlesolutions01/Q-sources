@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import PageHead from "@/components/PageHead";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
+import { breadcrumbData } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -48,26 +50,29 @@ const SECTIONS: { title: string; text: string[] }[] = [
 
 export default function PrivacyPage() {
   return (
-    <main>
-      <PageHead title="Privacy Policy" crumbs={[{ href: "/privacy-policy/", label: "Privacy Policy" }]} />
-      <section className="block privacy">
-        <div className="wrap">
-          {SECTIONS.map((s) => (
-            <div key={s.title}>
-              <h2>{s.title}</h2>
-              {s.text.map((t) => (
-                <p key={t}>{t}</p>
-              ))}
+    <>
+      <main>
+        <PageHead title="Privacy Policy" crumbs={[{ href: "/privacy-policy/", label: "Privacy Policy" }]} />
+        <section className="block privacy">
+          <div className="wrap">
+            {SECTIONS.map((s) => (
+              <div key={s.title}>
+                <h2>{s.title}</h2>
+                {s.text.map((t) => (
+                  <p key={t}>{t}</p>
+                ))}
+              </div>
+            ))}
+            <div>
+              <h2>Contact</h2>
+              <p>
+                Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or call <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.label}</a>.
+              </p>
             </div>
-          ))}
-          <div>
-            <h2>Contact</h2>
-            <p>
-              Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or call <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.label}</a>.
-            </p>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+      <JsonLd data={breadcrumbData([{ label: "Privacy Policy", href: "/privacy-policy/" }])} />
+    </>
   );
 }
