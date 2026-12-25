@@ -71,9 +71,9 @@ type Spot = {
 
 export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
-export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+export const CONTACT_PHONE = { label: "435 BEAM-192", href: "tel:+14352326192" };
 /* the WhatsApp button: country code and number, digits only */
-export const WHATSAPP_URL = "https://wa.me/14232326192";
+export const WHATSAPP_URL = "https://wa.me/14352326192";
 /* where every call to action on the site leads: the request form on the Contact page */
 export const CONTACT_FORM_URL = "/contact/";
 /* Categories are managed in the admin panel (Admin > Categories) and come with
