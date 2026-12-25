@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import { api, type GalleryInput, type GalleryItem } from "./api";
 import { useConfirm } from "./Dialog";
 import { titleFromFile } from "./photo";
-import { defaultVideoPoster } from "@/lib/img";
+import { YouTubeCover } from "../VideoFacade";
 
 /* ============ Admin: gallery photos and videos ============
    Photos are uploaded straight into the gallery (several at once); a video
@@ -24,7 +24,7 @@ const ytId = (url: string) => YT_RE.exec(url.trim())?.[1] ?? "";
 
 /* the picture shown for an item in the admin list */
 const thumbOf = (g: Pick<GalleryItem, "kind" | "src" | "poster" | "youtube">) =>
-  g.kind === "image" ? g.src : g.poster || (g.youtube ? defaultVideoPoster : "");
+  g.kind === "image" ? g.src : g.poster;
 
 const inputOf = (g: GalleryItem): GalleryInput => ({
   kind: g.kind,
@@ -264,7 +264,9 @@ export default function GalleryManager({ onError, onNotice, onDirty, leave }: Pr
                 <span className="adm-gal-media">
                   {thumb ? (
                     <img src={thumb} alt="" loading="lazy" />
-                  ) : g.kind === "video" && !g.youtube ? (
+                  ) : g.youtube ? (
+                    <YouTubeCover key={g.youtube} id={g.youtube} />
+                  ) : g.kind === "video" ? (
                     <video src={`${g.src}#t=0.5`} preload="metadata" muted playsInline />
                   ) : null}
                   {g.kind === "video" ? <span className="adm-gal-kind">▶ {g.youtube ? "YouTube" : "Video"}</span> : null}
@@ -444,7 +446,7 @@ function GalleryEditor({
               )}
               <div className="adm-gal-preview">
                 {source === "youtube" && yt ? (
-                  <img src={f.poster || defaultVideoPoster} alt="" />
+                  f.poster ? <img src={f.poster} alt="" /> : <YouTubeCover key={yt} id={yt} />
                 ) : source === "file" && isFile ? (
                   <video src={f.src} poster={f.poster || undefined} controls preload="metadata" playsInline />
                 ) : (

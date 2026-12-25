@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { COMPANIES_KEY, categoryUrl } from "@/lib/data";
+import { categoryUrl } from "@/lib/data";
 import { useCategory } from "./Listing";
 import { useSite } from "./SiteContext";
 
@@ -11,7 +11,7 @@ export default function EquipmentHero() {
   const { t, catLabel } = useSite();
   const cat = useCategory();
   const all = cat === "all";
-  const label = cat === COMPANIES_KEY ? t("nav_companies") : catLabel(cat);
+  const label = catLabel(cat);
   return (
     <header className="ae-head">
       <nav className="crumbs" aria-label="Breadcrumb">

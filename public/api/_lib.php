@@ -4,10 +4,8 @@
 
 declare(strict_types=1);
 
-const CATEGORY_KEYS = [
-  'e-line-cased-hole', 'slickline', 'support-equipment', 'swab-rigs',
-  'downhole-tooling', 'coiled-tubing', 'pce', 'companies-for-sale',
-];
+/* the one category with its own place on the website: always last, never deleted */
+const COMPANIES_KEY = 'companies-for-sale';
 
 /* any unexpected error: a short JSON message, the details only in the server log */
 set_exception_handler(function (Throwable $e) {
@@ -152,6 +150,109 @@ function product_slug(string $slug): string {
   return isset($names[$slug]) ? $names[$slug] : $slug;
 }
 
+/* ---------- categories ---------- */
+
+/* The starting categories (categories.json, also used by the website build). */
+function default_categories(): array {
+  static $list = null;
+  if ($list === null) {
+    $list = json_decode((string) @file_get_contents(__DIR__ . '/categories.json'), true);
+    if (!is_array($list)) $list = [];
+  }
+  return $list;
+}
+
+/* Every category, in display order. The table is made and filled with the
+   starting categories on first use, so an existing CMS needs no new setup.
+   It is never empty afterwards: Companies for Sale cannot be deleted. */
+function category_rows(): array {
+  $sql = "SELECT * FROM categories ORDER BY CASE WHEN slug = '" . COMPANIES_KEY . "' THEN 1 ELSE 0 END, sort ASC, id ASC";
+  try {
+    $rows = db()->query($sql)->fetchAll();
+    if ($rows) return $rows;
+  } catch (PDOException $e) {
+    /* no table yet */
+  }
+  $pdo = db();
+  if (is_sqlite()) {
+    $id = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $tail = '';
+  } else {
+    $id = 'INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY';
+    $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+  }
+  $pdo->exec("CREATE TABLE IF NOT EXISTS categories (
+    id $id,
+    slug VARCHAR(80) NOT NULL UNIQUE,
+    label VARCHAR(80) NOT NULL,
+    image VARCHAR(500) NOT NULL DEFAULT '',
+    alt VARCHAR(300) NOT NULL DEFAULT '',
+    published SMALLINT NOT NULL DEFAULT 1,
+    sort INT NOT NULL DEFAULT 0,
+    created_at VARCHAR(20) NOT NULL,
+    updated_at VARCHAR(20) NOT NULL
+  )$tail");
+  /* all of them or none; if another visitor's request filled it first, theirs stay */
+  $pdo->beginTransaction();
+  try {
+    $ins = $pdo->prepare('INSERT INTO categories (slug, label, image, alt, published, sort, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)');
+    foreach (default_categories() as $i => $c) $ins->execute([$c['key'], $c['label'], $c['image'], $c['alt'], $i + 1, now(), now()]);
+    $pdo->commit();
+  } catch (PDOException $e) {
+    $pdo->rollBack();
+  }
+  return $pdo->query($sql)->fetchAll();
+}
+
+function category_keys(): array {
+  return array_column(category_rows(), 'slug');
+}
+
+/* what the website gets */
+function category_public(array $r): array {
+  return ['key' => $r['slug'], 'label' => $r['label'], 'image' => $r['image'], 'alt' => $r['alt']];
+}
+
+function category_out(array $r): array {
+  return category_public($r) + ['id' => (int) $r['id'], 'published' => (bool) $r['published'], 'fixed' => $r['slug'] === COMPANIES_KEY];
+}
+
+/* how many products, shown or hidden, are in a category */
+function category_uses(string $key): int {
+  $q = db()->prepare('SELECT COUNT(*) FROM products WHERE categories LIKE ?');
+  $q->execute(['%"' . $key . '"%']);
+  return (int) $q->fetchColumn();
+}
+
+/* A new category's address, made from its name. Categories and products share
+   /all-equipment/<address>/, and a few words mean something else in the menus. */
+function category_slug(string $label): string {
+  $base = substr(slugify($label), 0, 70);
+  $base = trim($base, '-');
+  $used = array_merge(['all', 'item', 'live', 'hidden', 'featured'], category_keys(), array_map('strval', array_keys(slug_names())), array_values(slug_names()));
+  foreach (db()->query('SELECT slug FROM products')->fetchAll() as $r) $used[] = $r['slug'];
+  $slug = $base;
+  $n = 2;
+  while (in_array($slug, $used, true)) $slug = $base . '-' . $n++;
+  return $slug;
+}
+
+/* The admin's category form, checked. The picture is one of our own files. */
+function category_in(array $d, ?int $exceptId = null): array {
+  $clean = function ($v, int $max): string {
+    return cut(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $v)) ?? ''), 0, $max);
+  };
+  $label = $clean($d['label'] ?? '', 60);
+  if ($label === '') fail('Please enter a name.');
+  if (!preg_match('/[a-z0-9]/i', $label)) fail('Please use English letters or numbers in the name: the page address is made from it.');
+  foreach (category_rows() as $r) {
+    if ((int) $r['id'] !== $exceptId && strtolower($r['label']) === strtolower($label)) fail('There is already a category with this name.');
+  }
+  $image = trim((string) ($d['image'] ?? ''));
+  if ($image !== '' && !preg_match(UPLOAD_IMAGE_RE, $image) && !preg_match('#^/assets/images/cat/[a-z0-9-]+\.webp$#', $image)) fail('Please upload the photo again.');
+  return ['label' => $label, 'image' => $image, 'alt' => $clean($d['alt'] ?? '', 250), 'published' => empty($d['published']) ? 0 : 1];
+}
+
 function product_out(array $r): array {
   return [
     'id' => (int) $r['id'],
@@ -193,7 +294,9 @@ function clean_slug(string $s): string {
 
 function slug_taken(string $slug, ?int $exceptId = null): bool {
   /* products and categories share /all-equipment/<address>/ */
-  if (in_array($slug, CATEGORY_KEYS, true)) return true;
+  if (in_array($slug, category_keys(), true)) return true;
+  /* the starting ones keep their address: it has a pre-built page */
+  if (in_array($slug, array_column(default_categories(), 'key'), true)) return true;
   $names = slug_names();
   /* an old address forwards to its new one, so no product can use it again */
   if (isset($names[$slug])) return true;
@@ -337,7 +440,7 @@ function clean_html(string $html): string {
 function product_in(array $d): array {
   $title = trim((string) ($d['title'] ?? ''));
   if ($title === '') fail('Title is required.');
-  $cats = array_values(array_intersect(CATEGORY_KEYS, (array) ($d['categories'] ?? [])));
+  $cats = array_values(array_intersect(category_keys(), (array) ($d['categories'] ?? [])));
   /* photos and their alt texts stay paired */
   $images = [];
   $alts = [];

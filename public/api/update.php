@@ -3,12 +3,11 @@
    changes made later in the admin are kept. The old values are saved in the
    data_updates table. A new update replaces the old one here, with a new name.
 
-   This one: the "2" in "2 Warrior 7 System Panels" is the quantity, not part
-   of the name. */
+   This one: the sandline on the two swab rigs is 9/16", not 15/32". */
 
 require __DIR__ . '/_lib.php';
 
-const UPDATE_NAME = '2026-12-24-warrior-quantity';
+const UPDATE_NAME = '2026-12-25-swab-rig-sandline';
 
 /* the row of a product, saved under its new address or its old one */
 function row_of(string $slug): ?array {
@@ -48,13 +47,18 @@ try {
 
   $pdo->beginTransaction();
   $backup = [];
-  $r = row_of('warrior-7-system-panels');
-  if ($r && trim((string) $r['title']) === '2 Warrior 7 System Panels') {
+  foreach (['swab-rig-2014-kenworth-t800', 'swab-rig-2015-kenworth-t800'] as $slug) {
+    $r = row_of($slug);
+    if (!$r) continue;
+    $new = [];
+    foreach (['summary', 'description', 'description_html', 'specs', 'meta_title', 'meta_description'] as $c) {
+      /* JSON columns may hold the slash as \/ */
+      $v = str_replace(['15/32', '15\\/32'], ['9/16', '9\\/16'], (string) ($r[$c] ?? ''));
+      if ($v !== (string) ($r[$c] ?? '')) $new[$c] = $v;
+    }
+    if (!$new) continue;
     $backup[] = $r;
-    $specs = specs_out(json_decode((string) ($r['specs'] ?? ''), true));
-    $has = array_filter($specs, function ($x) { return preg_match('/^(quantity|qty)\.?$/i', $x['label']); });
-    if (!$has) $specs[] = ['label' => 'Quantity', 'value' => '2'];
-    save_row((int) $r['id'], ['title' => 'Warrior 7 System Panels', 'specs' => to_json($specs)]);
+    save_row((int) $r['id'], $new);
   }
 
   $pdo->prepare('INSERT INTO data_updates (name, backup, applied_at) VALUES (?, ?, ?)')

@@ -2,11 +2,14 @@
    is the starting list, used for the first paint and when the API is not
    reachable. Everything below works on whatever product list is passed in. */
 
+import categoryList from "@/public/api/categories.json";
 import seed from "@/public/api/seed.json";
 
 export type Category = {
   key: string; // address: /all-equipment/<key>/
   label: string; // name shown in the menu and on the page
+  image?: string; // photo of its home page card
+  alt?: string;
 };
 
 export type Product = {
@@ -68,86 +71,52 @@ type Spot = {
 
 export const EQUIPMENT_DESCRIPTION = "Used Wireline and Oilfield Equipment Worldwide.";
 export const CONTACT_EMAIL = "quantumresource@comcast.net";
-export const CONTACT_PHONE = { label: "423 BEAM-192", href: "tel:+14232326192" };
+export const CONTACT_PHONE = { label: "435 BEAM-192", href: "tel:+14352326192" };
 /* the WhatsApp button: country code and number, digits only */
-export const WHATSAPP_URL = "https://wa.me/14232326192";
+export const WHATSAPP_URL = "https://wa.me/14352326192";
 /* where every call to action on the site leads: the request form on the Contact page */
 export const CONTACT_FORM_URL = "/contact/";
-/* The Categories menu, in order. "All Equipment" and "Companies for Sale"
-   have their own pages and are not in this list. */
-export const CATEGORIES: Category[] = [
-  { key: "e-line-cased-hole", label: "E-Line & Cased Hole Equipment" },
-  { key: "slickline", label: "Slickline Equipment" },
-  { key: "swab-rigs", label: "Swab Rigs" },
-  { key: "support-equipment", label: "Support Equipment" },
-];
-
-/* categories with no listings yet: kept out of the menus, the home page and
-   All Equipment until they have some (move one back into CATEGORIES then).
-   The admin form still offers them. */
-export const RESTING_CATEGORIES: Category[] = [
-  { key: "downhole-tooling", label: "Downhole Tooling" },
-  { key: "coiled-tubing", label: "Coiled Tubing" },
-  { key: "pce", label: "PCE / Pressure Control Equipment" },
-];
-
+/* Categories are managed in the admin panel (Admin > Categories) and come with
+   the product list. These are the starting ones (public/api/categories.json,
+   also what the CMS starts from): used for the first paint, for the pre-built
+   pages and when the API is not reachable. */
+export const DEFAULT_CATEGORIES: Category[] = categoryList;
+/* the one category with its own place: always after the others */
 export const COMPANIES_KEY = "companies-for-sale";
-export const COMPANIES_LABEL = "Companies for Sale";
 
-/* every category with its own address, /all-equipment/<key>/ */
-export const AE_FILTERS: string[] = [...CATEGORIES.map((c) => c.key), COMPANIES_KEY];
-export const categoryUrl = (key: string) => (AE_FILTERS.includes(key) ? `/all-equipment/${key}/` : "/all-equipment/");
-
-/* every category a product can be put in (the admin form uses this) */
-export const ALL_CATEGORY_CHOICES: Category[] = [...CATEGORIES, ...RESTING_CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }];
-
-/* category card photos (local copies of q-resources.com listing photos);
-   a category without one shows its icon panel instead */
-export const CAT_IMGS: Record<string, string> = {
-  "e-line-cased-hole": "/assets/images/cat/cased-hole-wireline-truck.webp",
-  slickline: "/assets/images/cat/oilfield-truck-at-sunset.webp",
-  "support-equipment": "/assets/images/cat/warrior-logging-system.webp",
-  "swab-rigs": "/assets/images/cat/swab-rig-2015-kenworth-t800.webp",
-  "coiled-tubing": "/assets/images/cat/coiled-tubing-unit.webp",
-  "downhole-tooling": "/assets/images/cat/downhole-tooling-measuring-heads.webp",
-};
-
-export const CAT_ALTS: Record<string, string> = {
-  "e-line-cased-hole": "Cased hole wireline truck outdoors",
-  slickline: "Slickline truck with crane and mast at sunset",
-  "support-equipment": "Warrior logging system panel and power supply — support equipment",
-  "swab-rigs": "2015 Kenworth T800 swab rig",
-  "coiled-tubing": "Coiled tubing unit in the field",
-  "downhole-tooling": "BenchMark AM3K measuring heads on a workbench",
-};
+/* every category has its own address, /all-equipment/<key>/ */
+export const categoryUrl = (key: string) => (key === "all" ? "/all-equipment/" : `/all-equipment/${key}/`);
 
 /* the starting list: published seed products, in order */
 export const SEED_PRODUCTS: Product[] = seed.products.filter((p) => p.published).sort((a, b) => a.sort - b.sort);
 /* every seed slug (for the pre-built product pages) */
 export const SEED_SLUGS: string[] = seed.products.map((p) => p.slug);
 
-export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key);
 /* each service has its own address, /services/<address>/: it opens the one
    Services page at that section */
 export const SERVICE_PAGES: Record<string, string> = { sell: "sell-equipment", find: "find-equipment", "project-management": "project-management" };
 export const serviceUrl = (id: string) => `/services/${SERVICE_PAGES[id]}/`;
 export const productUrl = (slug: string) => `/all-equipment/${slug}/`;
 
-/* first menu category a product belongs to */
-const primaryCat = (p: Product) => CATEGORIES.find((c) => p.categories.includes(c.key))?.key ?? "";
+/* a product's category, named on its card: the first one in menu order */
+const primaryCat = (p: Product, cats: Category[]) => cats.find((c) => c.key !== COMPANIES_KEY && p.categories.includes(c.key))?.key ?? "";
 
-/* label shown on a listing row: every category the product is in */
-const catLabels = (p: Product) =>
-  [...(p.categories.includes(COMPANIES_KEY) ? [COMPANIES_LABEL] : []), ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => c.label)].join(" · ");
+/* label shown on a listing row: every category the product is in, Companies for Sale first */
+const catLabels = (p: Product, cats: Category[]) =>
+  cats
+    .filter((c) => p.categories.includes(c.key))
+    .sort((a, b) => Number(b.key === COMPANIES_KEY) - Number(a.key === COMPANIES_KEY))
+    .map((c) => c.label)
+    .join(" · ");
 
 /* summary lines that describe the unit (the first line repeats the type) */
 const specLines = (p: Product) => p.summary.filter((l, i) => !(i === 0 && p.summary.length > 1 && !l.includes(":")));
 
-const toItem = (p: Product): Item => ({
+const toItem = (p: Product, cats: Category[]): Item => ({
   slug: p.slug,
   t: p.title,
-  cat: primaryCat(p),
-  catLabel: catLabels(p),
+  cat: primaryCat(p, cats),
+  catLabel: catLabels(p, cats),
   status: p.sold ? "sold" : "available",
   price: p.price,
   was: p.was || undefined,
@@ -165,13 +134,13 @@ const specPairs = (p: Product): [string, string][] =>
     .filter((m): m is RegExpMatchArray => !!m)
     .map((m) => [m[1].trim(), m[2].trim()]);
 
-const toSpot = (p: Product): Spot => ({
+const toSpot = (p: Product, cats: Category[]): Spot => ({
   slug: p.slug,
   img: p.images[0] ?? "",
   alt: altFor(p, 0),
   badge: p.sold ? "Sold" : "Available",
   sku: p.sku ? `SKU: ${p.sku}` : "",
-  cat: catLabels(p),
+  cat: catLabels(p, cats),
   title: p.title,
   sub: specLines(p)
     .filter((l) => !l.includes(":") && !/make offer/i.test(l))
@@ -183,10 +152,11 @@ const toSpot = (p: Product): Spot => ({
   specs: specPairs(p),
 });
 
-function selectInventoryPreview(products: Product[]): Item[] {
+function selectInventoryPreview(products: Product[], cats: Category[]): Item[] {
   // Prefer listings specific to a category, while keeping catalog order for ties.
   const available = products.filter((p) => !p.sold).sort((a, b) => a.categories.length - b.categories.length);
-  const candidates = new Map(CATEGORIES.map(({ key }) => [key, available.filter((p) => p.categories.includes(key))]));
+  const menu = cats.filter((c) => c.key !== COMPANIES_KEY);
+  const candidates = new Map(menu.map(({ key }) => [key, available.filter((p) => p.categories.includes(key))]));
   const selected = new Map<string, Product>();
 
   function assign(category: string, visited: Set<string>): boolean {
@@ -202,11 +172,11 @@ function selectInventoryPreview(products: Product[]): Item[] {
     return false;
   }
 
-  for (const { key } of CATEGORIES) {
+  for (const { key } of menu) {
     assign(key, new Set());
     if (selected.size === 4) break;
   }
-  return Array.from(selected.values(), toItem);
+  return Array.from(selected.values(), (p) => toItem(p, cats));
 }
 
 /* a unit's model year: the "Year" spec, else a year in the title, else one
@@ -231,21 +201,34 @@ export const inListOrder = (products: Product[]) =>
     .sort((a, b) => Number(a.p.sold) - Number(b.p.sold) || b.year - a.year || a.i - b.i)
     .map(({ p }) => p);
 
-/* Everything the pages need, worked out from one product list. */
-export function buildCatalog(list: Product[]) {
+/* Everything the pages need, worked out from the product list and the
+   categories that are not hidden in the admin. */
+export function buildCatalog(list: Product[], cats: Category[]) {
   const products = inListOrder(list);
-  const ITEMS = products.map(toItem);
   const inCategory = (key: string) => products.filter((p) => p.categories.includes(key));
+  /* what the menus, filters and cards show: categories with at least one
+     listing, Companies for Sale last. One without a photo of its own borrows
+     one from a listing in it, a unit for sale before a sold one. */
+  const categories = cats
+    .filter((c) => inCategory(c.key).length > 0)
+    .sort((a, b) => Number(a.key === COMPANIES_KEY) - Number(b.key === COMPANIES_KEY))
+    .map((c) => {
+      const from = c.image ? undefined : inCategory(c.key).find((p) => p.images.length);
+      return from ? { ...c, image: from.images[0], alt: c.alt || altFor(from, 0) } : c;
+    });
+  const catLabel = (key: string) => (cats.find((c) => c.key === key) ?? DEFAULT_CATEGORIES.find((c) => c.key === key))?.label ?? key;
+  const item = (p: Product) => toItem(p, categories);
+  const ITEMS = products.map(item);
   const countFor = (key: string) => (key === "all" ? ITEMS.length : inCategory(key).length);
-  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(toItem));
+  const itemsIn = (key: string) => (key === "all" ? ITEMS : inCategory(key).map(item));
   /* the home page shows no sold unit: its counts are of units for sale */
   const forSale = ITEMS.filter((it) => it.status === "available");
   const forSaleIn = (key: string) => inCategory(key).filter((p) => !p.sold).length;
   const getProduct = (slug: string) => products.find((p) => p.slug === slug);
   /* home-page featured units: the products marked "featured" that have a
      photo and are not sold */
-  const SPOTLIGHT = products.filter((p) => p.featured && !p.sold && p.images.length).map(toSpot);
-  return { products, ITEMS, forSale, countFor, forSaleIn, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products) };
+  const SPOTLIGHT = products.filter((p) => p.featured && !p.sold && p.images.length).map((p) => toSpot(p, categories));
+  return { products, categories, catLabel, ITEMS, forSale, countFor, forSaleIn, itemsIn, getProduct, SPOTLIGHT, inventoryPreview: selectInventoryPreview(products, categories) };
 }
 
 export type Catalog = ReturnType<typeof buildCatalog>;

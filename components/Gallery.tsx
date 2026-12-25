@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, CATEGORIES, categoryUrl, COMPANIES_KEY, COMPANIES_LABEL, productUrl, serviceUrl, type Product } from "@/lib/data";
+import { altFor, categoryUrl, COMPANIES_KEY, DEFAULT_CATEGORIES, productUrl, type Category, serviceUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
@@ -39,6 +39,23 @@ const VIDEOS: Video[] = [
     text: "A plug and perf wireline truck with a Warrior logging system. Published November 2020.",
   },
 ];
+
+/* small videos beside the big one */
+const BESIDE = 2;
+
+function VideoCard({ v, feature, span = 0 }: { v: Video; feature?: boolean; span?: number }) {
+  return (
+    <article className={feature ? "gl-feature" : undefined} style={feature && span ? { gridRow: `span ${span}` } : undefined}>
+      {v.youtube ? (
+        <VideoFacade src={`https://www.youtube.com/embed/${v.youtube}`} title={v.title} poster={v.poster || undefined} />
+      ) : (
+        <video src={v.src} poster={v.poster || undefined} controls preload="none" playsInline aria-label={v.title} />
+      )}
+      <h3>{v.title}</h3>
+      {v.text ? <p>{v.text}</p> : null}
+    </article>
+  );
+}
 
 /* at most this many photos of units in each section; photos added in
    Admin > Gallery come on top */
@@ -254,14 +271,18 @@ const CHIP: Record<string, string> = {
   pce: "Pressure Control",
 };
 
+/* the short name, unless the category was renamed in the admin */
+const chipOf = (c: Category) => (CHIP[c.key] && DEFAULT_CATEGORIES.some((d) => d.key === c.key && d.label === c.label) ? CHIP[c.key] : c.label);
+
 /* the category shown on a photo in the viewer: slickline or E-Line first */
-const categoryOf = (cats: string[]) => {
-  const key = ["slickline", "e-line-cased-hole"].find((k) => cats.includes(k)) ?? cats.find((k) => CHIP[k]);
-  return key ? (CHIP[key] ?? CATEGORIES.find((c) => c.key === key)?.label) : undefined;
+const categoryOf = (keys: string[], all: Category[]) => {
+  const mine = all.filter((c) => c.key !== COMPANIES_KEY && keys.includes(c.key));
+  const c = mine.find((x) => x.key === "slickline") ?? mine.find((x) => x.key === "e-line-cased-hole") ?? mine[0];
+  return c && chipOf(c);
 };
 
 export default function Gallery() {
-  const { products } = useCatalog();
+  const { products, categories } = useCatalog();
   const [cms, setCms] = useState<CmsItem[]>([]);
   const [open, setOpen] = useState<{ items: Photo[]; i: number; label: string } | null>(null);
   const [filter, setFilter] = useState("all");
@@ -301,9 +322,9 @@ export default function Gallery() {
   /* the hero shows the first truck photos; "All" below starts after them */
   const hero = useMemo(() => focus.filter((x) => !x.detail).slice(0, HERO), [focus]);
   const chips = useMemo(() => {
-    const out = [...CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }].filter((c) => focus.some((x) => x.cats?.includes(c.key)));
-    return [{ key: "all", label: "All" }, ...out.map((c) => ({ key: c.key, label: CHIP[c.key] ?? c.label }))];
-  }, [focus]);
+    const out = categories.filter((c) => focus.some((x) => x.cats?.includes(c.key)));
+    return [{ key: "all", label: "All" }, ...out.map((c) => ({ key: c.key, label: chipOf(c) }))];
+  }, [focus, categories]);
   const shown = useMemo(() => {
     if (filter === "all") return focus.filter((x) => !hero.includes(x));
     return focus.filter((x) => x.cats?.includes(filter));
@@ -420,20 +441,19 @@ export default function Gallery() {
             <h2 id="gl-videos-title">Equipment Videos</h2>
             <p>Take a closer look at oilfield equipment through videos from the official <span className="gl-nb">Q-Resources</span> YouTube channel.</p>
           </Reveal>
-          {/* the first video big, the rest in a column beside it */}
-          <div className={`gl-video-grid${videos.length > 1 ? " has-feature" : ""}`}>
-            {videos.map((v, i) => (
-              <article key={v.id} className={i === 0 ? "gl-feature" : undefined} style={i === 0 && videos.length > 1 ? { gridRow: `span ${videos.length - 1}` } : undefined}>
-                {v.youtube ? (
-                  <VideoFacade src={`https://www.youtube.com/embed/${v.youtube}`} title={v.title} poster={v.poster || undefined} />
-                ) : (
-                  <video src={v.src} poster={v.poster || undefined} controls preload="none" playsInline aria-label={v.title} />
-                )}
-                <h3>{v.title}</h3>
-                {v.text ? <p>{v.text}</p> : null}
-              </article>
+          {/* the first video big with two beside it; more go in rows of small ones below */}
+          <div className={`gl-video-grid${videos.length > 1 ? " has-feature" : ""}${videos.length > BESIDE ? " is-level" : ""}`}>
+            {videos.slice(0, BESIDE + 1).map((v, i) => (
+              <VideoCard key={v.id} v={v} feature={i === 0} span={Math.min(videos.length - 1, BESIDE)} />
             ))}
           </div>
+          {videos.length > BESIDE + 1 ? (
+            <div className="gl-video-grid gl-video-more">
+              {videos.slice(BESIDE + 1).map((v) => (
+                <VideoCard key={v.id} v={v} />
+              ))}
+            </div>
+          ) : null}
           <div className="gl-channel">
             <p>Videos show equipment as it was when filmed. For units available now, see the current inventory.</p>
             <a className="btn-y" href={YOUTUBE} target="_blank" rel="noopener noreferrer">
@@ -473,7 +493,7 @@ export default function Gallery() {
             caption: x.caption,
             text: x.text,
             href: x.href,
-            tags: [open.label, ...(x.cats ? [categoryOf(x.cats)].filter((c): c is string => !!c) : [])],
+            tags: [open.label, ...(x.cats ? [categoryOf(x.cats, categories)].filter((c): c is string => !!c) : [])],
           }))}
           label={open.label}
           index={open.i}

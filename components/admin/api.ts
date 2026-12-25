@@ -56,6 +56,20 @@ export type GalleryItem = {
   updated_at: string;
 };
 
+/* an equipment category; key is its page address and never changes */
+export type AdminCategory = {
+  id: number;
+  key: string;
+  label: string;
+  image: string;
+  alt: string;
+  published: boolean;
+  /* Companies for Sale: always last, cannot be deleted */
+  fixed: boolean;
+};
+
+export type CategoryInput = Pick<AdminCategory, "label" | "image" | "alt" | "published">;
+
 /* a request sent with the contact form */
 export type Message = {
   id: number;
@@ -131,6 +145,13 @@ export const api = {
     update: (id: number, g: GalleryInput) => call<{ item: GalleryItem }>(`gallery.php?id=${id}`, { method: "PUT", body: JSON.stringify(g) }),
     remove: (id: number) => call(`gallery.php?id=${id}`, { method: "DELETE" }),
     order: (ids: number[]) => call("gallery.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
+  },
+  categories: {
+    list: () => call<{ categories: AdminCategory[] }>("categories.php"),
+    create: (c: CategoryInput) => call<{ category: AdminCategory }>("categories.php", { method: "POST", body: JSON.stringify(c) }),
+    update: (id: number, c: CategoryInput) => call<{ category: AdminCategory }>(`categories.php?id=${id}`, { method: "PUT", body: JSON.stringify(c) }),
+    remove: (id: number) => call(`categories.php?id=${id}`, { method: "DELETE" }),
+    order: (ids: number[]) => call("categories.php?action=order", { method: "POST", body: JSON.stringify({ ids }) }),
   },
   messages: {
     list: () => call<{ items: Message[] }>("messages.php"),
