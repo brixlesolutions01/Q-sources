@@ -85,6 +85,11 @@
      shows through across the middle of the hero */
   .hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--shade-rgb),.66) 0%,rgba(var(--shade-rgb),.3) 30%,rgba(var(--shade-rgb),0) 52%),linear-gradient(0deg,rgba(var(--shade-rgb),.8) 0%,rgba(var(--shade-rgb),.48) 26%,rgba(var(--shade-rgb),0) 54%)}
   .hero-inner{width:100%;padding:54px 22px 0;display:flex;flex-direction:column}
+  /* pause button of the background video: only for visitors who turned animations off */
+  .hero-pause{display:none;position:absolute;top:12px;right:12px;z-index:1;width:36px;height:36px;padding:0;border:1px solid rgba(var(--white-rgb),.35);background:rgba(var(--shade-rgb),.6);color:var(--white);cursor:pointer;place-items:center}
+  .hero-pause:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .hero-pause svg{width:18px;height:18px;fill:currentColor}
+  @media (prefers-reduced-motion:reduce){.hero-pause{display:grid}}
   /* headline + CTAs sit at the top-left, just under the navbar with proper
      breathing room; the stats live at the bottom-right as compact
      translucent cards, where the latest-update card used to stand */

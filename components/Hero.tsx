@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
@@ -15,7 +15,8 @@ const TINY = "data:image/webp;base64,UklGRmgBAABXRUJQVlA4IFwBAADQBwCdASowABwAPrl
 /* phones get a smaller file; .mp4 is for browsers that cannot play .webm */
 const VIDEO = "/assets/video/oilfield-rig-hero";
 const PHONE = "(max-width: 640px)";
-const MOTION = "(prefers-reduced-motion: no-preference)";
+/* a try that has not started playing by now moves on to the next one */
+const STUCK = 8000;
 
 export default function Hero() {
   preload(POSTER, { as: "image", fetchPriority: "high" });
@@ -23,6 +24,8 @@ export default function Hero() {
   const { categories, forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  /* null until the video first plays */
+  const [playing, setPlaying] = useState<boolean | null>(null);
 
   /* The hero fills the screen below the header on every screen size: it
      measures where it starts (top strip + header) and the CSS takes the rest
@@ -46,10 +49,11 @@ export default function Hero() {
      downloaded (its download already begins with the page, see the preload
      links below). It is fetched whole: a <video src> pauses its download
      halfway, and that froze every other request of the page (photos, product
-     pages). */
+     pages). It plays for everyone: many laptops have animations turned off
+     without their owner knowing. Those visitors also get a pause button. */
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!v) return;
     const stop = new AbortController();
     const { signal } = stop;
     const base = VIDEO + (window.matchMedia(PHONE).matches ? "-phone" : "");
@@ -63,19 +67,22 @@ export default function Hero() {
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(new Blob([data], { type: `video/${type}` }));
       v.src = url;
-      await v.play();
+      v.muted = true;
+      await Promise.race([
+        v.play(),
+        new Promise((_, stuck) => setTimeout(() => !document.hidden && v.paused === false && v.readyState < 3 && stuck(new Error("video stuck")), STUCK)),
+      ]);
     };
 
     /* autoplay refused (Safari, low power mode): start on the visitor's first
        click, tap or key */
     const playOnTouch = () => {
       const events = ["pointerup", "touchend", "click", "keydown"];
-      const go = () => {
-        v.play().then(
-          () => events.forEach((e) => window.removeEventListener(e, go)),
-          () => {},
-        );
+      const go = (e: Event) => {
+        if (e.target instanceof Element && e.target.closest(".hero-pause")) return;
+        v.play().catch(() => {});
       };
+      v.addEventListener("playing", () => events.forEach((e) => window.removeEventListener(e, go)), { once: true, signal });
       events.forEach((e) => window.addEventListener(e, go, { passive: true, signal }));
     };
 
@@ -108,8 +115,8 @@ export default function Hero() {
 
   return (
     <section className="hero" ref={heroRef}>
-      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}-phone.webm`} media={`${PHONE} and ${MOTION}`} />
-      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}.webm`} media={`(min-width: 640.02px) and ${MOTION}`} />
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}-phone.webm`} media={PHONE} />
+      <link rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={`${VIDEO}.webm`} media="(min-width: 640.02px)" />
       <video
         ref={videoRef}
         className="hero-bg"
@@ -121,8 +128,27 @@ export default function Hero() {
         style={{ background: `url(${TINY}) center / cover no-repeat` }}
         aria-hidden="true"
         tabIndex={-1}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
       />
       <div className="hero-shade" aria-hidden="true"></div>
+      {/* the CSS shows it only to visitors who turned animations off */}
+      {playing !== null && (
+        <button
+          type="button"
+          className="hero-pause"
+          aria-label={playing ? "Pause background video" : "Play background video"}
+          onClick={() => {
+            const v = videoRef.current;
+            if (v?.paused) v.play().catch(() => {});
+            else v?.pause();
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z"} />
+          </svg>
+        </button>
+      )}
       <div className="wrap hero-inner">
         <div className="hero-top">
           <h1>
