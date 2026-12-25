@@ -104,7 +104,7 @@ function MenuChevron() {
 
 export function Header() {
   const { t, mobileOpen, setMobileOpen, megaOpen, setMegaOpen } = useSite();
-  const { categories, countFor } = useCatalog();
+  const { categories } = useCatalog();
   const pathname = usePathname();
   /* mobile menu: which submenu (All Equipment or Services) is open under its arrow */
   const [mSub, setMSub] = useState<"" | "all" | "svc">("");
@@ -176,7 +176,6 @@ export function Header() {
               {categories.map((c) => (
                 <Link key={c.key} role="menuitem" className={`mega-cat${c.key === COMPANIES_KEY ? " mega-co" : ""}`} href={categoryUrl(c.key)} onClick={closeMenus}>
                   {c.label}
-                  <span className="cnt">{countFor(c.key)}</span>
                 </Link>
               ))}
             </div>
@@ -245,7 +244,7 @@ export function Header() {
           <div className="m-cats" id="mSubAll">
             {categories.map((c) => (
               <Link key={c.key} className={`m-cat${c.key === COMPANIES_KEY ? " m-co" : ""}`} href={categoryUrl(c.key)} onClick={closeMenus}>
-                {c.label} ({countFor(c.key)})
+                {c.label}
               </Link>
             ))}
           </div>

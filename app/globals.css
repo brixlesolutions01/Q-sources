@@ -2078,7 +2078,6 @@
   /* All Equipment dropdown: one item per line like Services, with the count on the right; Companies for Sale last */
   .mega.mega-sm .mega-cat{display:flex;line-height:normal;justify-content:space-between;align-items:center;gap:22px;width:100%;padding:12px 22px;background:none;border:0;border-bottom:1px solid var(--grey-870);color:var(--grey-100);font-family:var(--font-b);font-weight:700;font-size:.95rem;text-align:left;white-space:nowrap;cursor:pointer}
   .mega.mega-sm .mega-cat:hover,.mega.mega-sm a.active{color:var(--orange)}
-  .mega.mega-sm .cnt{font-family:var(--font-m);font-size:.68rem;font-weight:400;color:var(--orange)}
   .mega.mega-sm .mega-co{border-top:1px solid var(--grey-800)}
   .mobile-menu .m-cats .m-co.active{color:var(--orange)}
   /* both dropdowns (All Equipment, Services): smaller, lighter text */
