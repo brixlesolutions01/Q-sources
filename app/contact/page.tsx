@@ -85,7 +85,7 @@ export default function ContactPage() {
               </div>
               <div className="cp">
                 <b>Experience that audits suppliers</b>
-                <span>20+ years of project management and ISO 9001, 14001, 45001 auditing.</span>
+                <span>25+ years of project management and ISO 9001, 14001, 45001 auditing.</span>
               </div>
             </div>
           </div>

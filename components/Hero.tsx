@@ -145,7 +145,7 @@ export default function Hero() {
               <span>{t("stat_categories")}</span>
             </div>
             <div>
-              <b>26</b>
+              <b>25+</b>
               <span>{t("stat_years")}</span>
             </div>
           </div>

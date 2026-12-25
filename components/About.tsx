@@ -19,9 +19,9 @@ const STRATEGY = [
 ];
 
 const STATS = [
-  { n: "20+", label: "years of project management" },
-  { n: "26", label: "years in the oilfield" },
-  { n: "40+", label: "years of marketing and design" },
+  { n: "25+", label: "years of project management" },
+  { n: "25+", label: "years in the oilfield" },
+  { n: "25+", label: "years of marketing and design" },
   { n: "40+", label: "years of manufacturing management" },
 ];
 
