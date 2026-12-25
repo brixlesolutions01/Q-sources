@@ -8,6 +8,10 @@ import { IntentLink, SectionLink } from "./ui";
 
 /* the poster is the video's own first frame, so the start of the video is not noticed */
 const POSTER = "/assets/images/oilfield-rig-hero.webp";
+/* the poster at 48px wide, inside the page itself: it shows (blurred) while the
+   poster downloads, instead of the dark background. Make a new one with a new
+   poster: ffmpeg -i poster.webp -vf scale=48:-2 -quality 50 tiny.webp, then base64 */
+const TINY = "data:image/webp;base64,UklGRmgBAABXRUJQVlA4IFwBAADQBwCdASowABwAPrlInUunJCKhurmYAOAXCWcAvOMwAHNaBF7Wyy0Z69GNxxwFp6GgxEKNTjz4zB/I7HVRwfV8I3dBDFuIAAD+uNVYVSMQFLRD6cSZ4ws6GeIN++2MCtDe3s73MY9HFAHEw3ag4rLINsVMVycMfe83KO1DZBeScHLvLfWmerz7WQ5233kuyGpHZse+nvJ7KDXL45LRgSJlLPu7gId1f3ecR+5RejssJez6GtKYODjXxXq0S7hzPXZ41l88SOIZBkef0PEicOmHSc2U2jaSBG6OG4SyzgKodUJI+SRd4+5HuknmY9UwxXF4VW9o6e+heeLxhAMpZFlsFoQSc3EA/McJaRB/Q/+/9Id/4aGjp5xPjxTdbpXcmj3Q9nsGoOQlrjLiv4RYmuF86iV8TdVH9RveDvmcSZwyuyrT+SNeQXPxlOpXvAldjrafqsMebuQ8D/qxgAA=";
 /* phones get a smaller file; .mp4 is for browsers that cannot play .webm */
 const VIDEO = "/assets/video/oilfield-rig-hero";
 const PHONE = "(max-width: 640px)";
@@ -114,6 +118,7 @@ export default function Hero() {
         playsInline
         preload="none"
         poster={POSTER}
+        style={{ background: `url(${TINY}) center / cover no-repeat` }}
         aria-hidden="true"
         tabIndex={-1}
       />
