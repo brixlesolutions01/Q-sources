@@ -9,7 +9,15 @@ import { LIVE, LIVE_URL } from "./live";
 
 /* this website's own address: canonical tags and share pictures start with it */
 export const SITE_URL = LIVE ? LIVE_URL : "https://staging.q-resources.com";
-const SHARE_IMAGE = "/assets/images/oilfield-rig-hero.webp";
+/* the picture shown with a shared link, unless the page has its own (listings show their photo) */
+const SHARE_IMAGE = "/assets/images/q-resources-share.webp";
+const SHARE_CARD = {
+  url: SHARE_IMAGE,
+  width: 1200,
+  height: 630,
+  type: "image/webp",
+  alt: "Quantum Resource Facilius. Buying or selling? We handle it all. Sell equipment, find equipment, project management.",
+};
 const BRAND = "Q-Resources";
 const MAX = 160;
 
@@ -21,8 +29,8 @@ export function pageMeta({ title, description, path, image }: { title: string; d
     alternates: { canonical: path },
     ...(path
       ? {
-          openGraph: { type: "website", siteName: "Quantum Resource Facilius", title, description, url: path, images: [image || SHARE_IMAGE] },
-          twitter: { card: "summary_large_image", title, description, images: [image || SHARE_IMAGE] },
+          openGraph: { type: "website", siteName: "Quantum Resource Facilius", title, description, url: path, images: [image || SHARE_CARD] },
+          twitter: { card: "summary_large_image", title, description, images: [image || SHARE_CARD] },
         }
       : {}),
   };
