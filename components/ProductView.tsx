@@ -9,6 +9,7 @@ import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { preloadSet } from "@/lib/preload";
 import { productSections } from "@/lib/productSections";
 import { cleanHtml } from "@/lib/sanitize";
+import { productMeta, setHead, showMeta } from "@/lib/seo";
 import Faq, { type FaqEntry } from "./Faq";
 import PhotoViewer from "./PhotoViewer";
 import RelatedSlider from "./RelatedSlider";
@@ -100,25 +101,8 @@ function unitFaqs(p: Product): FaqEntry[] {
 /* A product page: the listing as it is right now in the CMS. slug is
    given on pre-built pages; on /equipment-view/ (any listing added later)
    it is read from the address. */
-/* Sets one <meta> or <link> in <head>; returns how to put it back. */
-function setHead(kind: "name" | "property" | "link", key: string, value: string): () => void {
-  const sel = kind === "link" ? `link[rel="${key}"]` : `meta[${kind}="${key}"]`;
-  const attr = kind === "link" ? "href" : "content";
-  const found = document.head.querySelector(sel);
-  if (found) {
-    const old = found.getAttribute(attr);
-    found.setAttribute(attr, value);
-    return () => (old === null ? found.removeAttribute(attr) : found.setAttribute(attr, old));
-  }
-  const el = document.createElement(kind === "link" ? "link" : "meta");
-  el.setAttribute(kind === "link" ? "rel" : kind, key);
-  el.setAttribute(attr, value);
-  document.head.appendChild(el);
-  return () => el.remove();
-}
-
 export function ProductScreen({ slug }: { slug?: string }) {
-  const { getProduct, loaded } = useCatalog();
+  const { getProduct, products, loaded } = useCatalog();
   const [fromUrl, setFromUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!slug) setFromUrl(decodeURIComponent(window.location.pathname.match(/\/all-equipment\/([^/]+)/)?.[1] ?? ""));
@@ -128,29 +112,22 @@ export function ProductScreen({ slug }: { slug?: string }) {
 
   useEffect(() => {
     if (!p) return;
-    /* the admin's SEO settings, only when "Set SEO for this product" is ticked.
-       Robots tags are never touched: the site-wide noindex stays. */
+    /* the title and description follow the CMS; the admin's own SEO settings are
+       used when "Set SEO for this product" is ticked. Robots tags are never touched. */
     const seo = p.seo?.enabled ? p.seo : null;
-    const title = (seo && p.meta_title?.trim()) || p.title;
-    const desc = (seo && p.meta_description?.trim()) || "";
-    document.title = `${title} | Quantum Resource Facilius`;
-    const undo: (() => void)[] = [];
-    if (seo) {
-      const abs = (u: string) => (u.startsWith("/") ? location.origin + u : u);
-      const img = seo.og_image || p.images[0] || "";
-      if (desc) undo.push(setHead("name", "description", desc));
-      if (seo.focus_keyword?.trim()) undo.push(setHead("name", "keywords", seo.focus_keyword.trim()));
-      if (seo.canonical?.trim()) undo.push(setHead("link", "canonical", seo.canonical.trim()));
-      undo.push(setHead("property", "og:type", "product"));
-      undo.push(setHead("property", "og:title", seo.og_title?.trim() || title));
-      undo.push(setHead("property", "og:url", seo.canonical?.trim() || location.href));
-      if (seo.og_description?.trim() || desc) undo.push(setHead("property", "og:description", seo.og_description?.trim() || desc));
-      if (img) undo.push(setHead("property", "og:image", abs(img)));
-      undo.push(setHead("name", "twitter:card", img ? "summary_large_image" : "summary"));
-    }
-    /* the next page sets its own title */
+    const undo = [
+      showMeta({
+        ...productMeta(p, products),
+        path: productUrl(p.slug),
+        canonical: seo?.canonical?.trim(),
+        image: seo?.og_image || p.images[0],
+        shareTitle: seo?.og_title?.trim(),
+        shareDescription: seo?.og_description?.trim(),
+      }),
+    ];
+    if (seo?.focus_keyword?.trim()) undo.push(setHead("name", "keywords", seo.focus_keyword.trim()));
     return () => undo.reverse().forEach((fn) => fn());
-  }, [p]);
+  }, [p, products]);
 
   if (!p) {
     /* still loading, or the listing was removed / hidden */

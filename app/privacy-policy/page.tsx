@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import PageHead from "@/components/PageHead";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy Policy | Quantum Resource Facilius" };
+export const metadata: Metadata = pageMeta({
+  title: "Privacy Policy | Quantum Resource Facilius",
+  description:
+    "How Quantum Resource Facilius handles your details: what our contact form collects, how we use it, the cookies and services on this website, and your choices.",
+  path: "/privacy-policy/",
+});
 
 /* What this website really does with visitors' data. Keep it true: change it
    together with the contact form, the translator or the videos. */

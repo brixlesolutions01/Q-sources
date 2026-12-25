@@ -7,13 +7,11 @@ import { preload } from "react-dom";
 import { CatalogProvider } from "@/components/CatalogContext";
 import SiteChrome from "@/components/SiteChrome";
 import { SiteProvider } from "@/components/SiteContext";
-
+import { SITE_URL } from "@/lib/seo";
 
 /* Staging site: it must never be indexed by search engines (see CLAUDE.md). */
 export const metadata: Metadata = {
-  title: "Quantum Resource Facilius | Oilfield Equipment",
-  description:
-    "Quantum Resource Facilius, LLC — Used Oilfield and Wireline Equipment. Sell, find, and project-manage energy equipment.",
+  metadataBase: new URL(SITE_URL),
   robots: {
     index: false,
     follow: false,

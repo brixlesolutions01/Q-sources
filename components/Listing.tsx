@@ -9,6 +9,7 @@ import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { IntentLink } from "./ui";
 import { sized } from "@/lib/img";
+import { categoryMeta, showMeta } from "@/lib/seo";
 
 /* A listing's two buttons: Enquire Now opens the request form on Contact with
    the listing named in it; Details opens the listing's page. Details also
@@ -181,11 +182,8 @@ export default function Listing() {
   const pickCat = (key: string) => {
     window.history.replaceState(null, "", categoryUrl(key));
   };
-  /* the browser tab names the category being shown */
-  useEffect(() => {
-    const name = cat === "all" ? t("ae_h1") : catLabel(cat);
-    document.title = `${name} | Quantum Resource Facilius`;
-  }, [cat, t, catLabel]);
+  /* the title, description and address follow the category being shown */
+  useEffect(() => showMeta({ ...categoryMeta(cat, catLabel(cat)), path: categoryUrl(cat) }), [cat, catLabel]);
   /* All Equipment search: suggestions while typing, as on the home page.
      A category filters this page to it; a product opens its own page. */
   const [sugActive, setSugActive] = useState(-1);

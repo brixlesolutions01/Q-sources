@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { COMPANIES_KEY, productUrl, type Product } from "@/lib/data";
+import { productMeta } from "@/lib/seo";
 import { sized } from "@/lib/img";
 import { productSections, QTY } from "@/lib/productSections";
 import { ApiError, api, type AdminCategory, type AdminProduct, type Message, type ProductInput, type Seo } from "./api";
@@ -658,8 +659,12 @@ function Editor({
 
   /* what the URL, title and description will be on the website */
   const slugNow = toSlug(f.slug) || toSlug(f.title) || "…";
-  const seoTitle = (f.meta_title.trim() || f.title.trim() || "Product title") + " | Quantum Resource Facilius";
-  const seoDesc = f.meta_description.trim() || plain(f.html).slice(0, 160) || f.summary.split("\n").filter(Boolean).join(" · ").slice(0, 160);
+  const seoNow = productMeta(
+    { slug: slugNow, title: f.title.trim() || "Product title", sku: f.sku, sold: f.sold, summary: f.summary.split("\n"), seo: { enabled: true }, meta_title: f.meta_title, meta_description: f.meta_description },
+    [],
+  );
+  const seoTitle = seoNow.title;
+  const seoDesc = seoNow.description;
   /* the SEO checklist */
   const kw = f.seo.focus_keyword.trim().toLowerCase();
   const has = (text: string) => !!kw && text.toLowerCase().includes(kw);
@@ -1006,7 +1011,7 @@ function Editor({
                   <span className="adm-label-row">
                     Meta description <Counter n={f.meta_description.length} max={160} />
                   </span>
-                  <textarea rows={3} value={f.meta_description} onChange={(e) => set("meta_description", e.target.value)} placeholder="Leave empty to use the start of the description" />
+                  <textarea rows={3} value={f.meta_description} onChange={(e) => set("meta_description", e.target.value)} placeholder="Leave empty to make it from the name, SKU and details" />
                 </label>
                 <label className="adm-field">
                   <span>Canonical URL (optional)</span>

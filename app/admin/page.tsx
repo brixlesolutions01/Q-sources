@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import AdminApp from "@/components/admin/AdminApp";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Admin | Quantum Resource Facilius" };
+export const metadata: Metadata = pageMeta({
+  title: "Admin | Quantum Resource Facilius",
+  description:
+    "Website management for Quantum Resource Facilius staff.",
+  path: null,
+});
 
 /* The CMS admin panel. Everything happens in the browser against the PHP
    API in /api/admin/; only a logged-in admin can see or change anything.

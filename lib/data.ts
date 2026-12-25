@@ -89,8 +89,6 @@ export const categoryUrl = (key: string) => (key === "all" ? "/all-equipment/" :
 
 /* the starting list: published seed products, in order */
 export const SEED_PRODUCTS: Product[] = seed.products.filter((p) => p.published).sort((a, b) => a.sort - b.sort);
-/* every seed slug (for the pre-built product pages) */
-export const SEED_SLUGS: string[] = seed.products.map((p) => p.slug);
 
 /* each service has its own address, /services/<address>/: it opens the one
    Services page at that section */
