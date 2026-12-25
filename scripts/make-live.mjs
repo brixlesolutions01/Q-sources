@@ -38,5 +38,10 @@ for (const page of new Set([...pages, ...targets])) {
 }
 
 copyFileSync("scripts/live/sitemap.php", "out/api/sitemap.php");
-writeFileSync("out/robots.txt", "User-agent: *\nDisallow: /admin/\nDisallow: /api/admin/\n\nSitemap: https://q-resources.com/sitemap.xml\n");
+// /admin/ and /login/ are kept out of search by their noindex tag. Don't block them
+// here: a crawler that may not open a page never sees its noindex.
+for (const page of ["admin", "login"]) {
+  if (!/name="robots" content="noindex/.test(readFileSync(`out/${page}/index.html`, "utf8"))) throw new Error(`/${page}/ has lost its noindex tag`);
+}
+writeFileSync("out/robots.txt", "User-agent: *\nDisallow: /api/admin/\n\nSitemap: https://q-resources.com/sitemap.xml\n");
 console.log("out/ is now the LIVE website for https://q-resources.com");
