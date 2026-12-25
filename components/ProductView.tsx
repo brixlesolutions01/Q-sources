@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { CATEGORIES, COMPANIES_KEY, COMPANIES_LABEL, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, productUrl, type Product } from "@/lib/data";
+import { COMPANIES_KEY, CONTACT_EMAIL, CONTACT_FORM_URL, CONTACT_PHONE, altFor, categoryUrl, productUrl, type Product } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import PageHead from "./PageHead";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
@@ -221,7 +221,8 @@ export default function ProductView({ p }: { p: Product }) {
   const [pinOn, setPinOn] = useState(false);
   const [pageUrl, setPageUrl] = useState("");
   const sec = useMemo(() => productSections(p), [p]);
-  const enquiryCat = p.categories.find((k) => CATEGORIES.some((c) => c.key === k));
+  const { categories } = useCatalog();
+  const enquiryCat = p.categories.find((k) => k !== COMPANIES_KEY && categories.some((c) => c.key === k));
   const gridRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -229,10 +230,11 @@ export default function ProductView({ p }: { p: Product }) {
   const swiped = useRef(false);
   const mainRef = useRef<HTMLDivElement>(null);
   usePinnedGallery(gridRef, p.images.join("|"));
-  const cats = [
-    ...(p.categories.includes(COMPANIES_KEY) ? [{ key: "", label: COMPANIES_LABEL, href: categoryUrl(COMPANIES_KEY) }] : []),
-    ...CATEGORIES.filter((c) => p.categories.includes(c.key)).map((c) => ({ key: c.key, label: c.label, href: categoryUrl(c.key) })),
-  ];
+  /* Companies for Sale first, then the others in menu order */
+  const cats = categories
+    .filter((c) => p.categories.includes(c.key))
+    .sort((a, b) => Number(b.key === COMPANIES_KEY) - Number(a.key === COMPANIES_KEY))
+    .map((c) => ({ key: c.key === COMPANIES_KEY ? "" : c.key, label: c.label, href: categoryUrl(c.key) }));
   /* photos can be removed in the admin while the page is open */
   const n = p.images.length;
   const idx = n ? rawIdx % n : 0;

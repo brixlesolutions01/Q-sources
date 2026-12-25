@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { AE_FILTERS, CATEGORIES, COMPANIES_KEY, categoryUrl, type Item } from "@/lib/data";
+import { COMPANIES_KEY, DEFAULT_CATEGORIES, categoryUrl, type Item } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
@@ -120,17 +120,20 @@ export function ListingCard({ it, i }: { it: Item; i: number }) {
   );
 }
 
-/* The category in the address, /all-equipment/<key>/, or "all" on /all-equipment/. */
+/* The category in the address, /all-equipment/<key>/, or "all" on /all-equipment/
+   and at a category that is hidden or has no listings now. */
 export function useCategory() {
   const key = (usePathname() ?? "").match(/^\/all-equipment\/([^/]+)/)?.[1] ?? "";
-  return AE_FILTERS.includes(key) ? key : "all";
+  const { categories, loaded } = useCatalog();
+  const known = categories.some((c) => c.key === key) || (!loaded && DEFAULT_CATEGORIES.some((c) => c.key === key));
+  return known ? key : "all";
 }
 
 /* All Equipment, and the same page opened on one category: search, filters on
    the left and the listings as upright cards on the right. */
 export default function Listing() {
   const { t, catLabel } = useSite();
-  const { itemsIn, countFor } = useCatalog();
+  const { categories, itemsIn, countFor } = useCatalog();
   const items = itemsIn("all");
   const cat = useCategory();
   const [q, setQ] = useState("");
@@ -180,7 +183,7 @@ export default function Listing() {
   };
   /* the browser tab names the category being shown */
   useEffect(() => {
-    const name = cat === "all" ? t("ae_h1") : cat === COMPANIES_KEY ? t("nav_companies") : catLabel(cat);
+    const name = cat === "all" ? t("ae_h1") : catLabel(cat);
     document.title = `${name} | Quantum Resource Facilius`;
   }, [cat, t, catLabel]);
   /* All Equipment search: suggestions while typing, as on the home page.
@@ -192,15 +195,15 @@ export default function Listing() {
     if (term.length < 1) return [] as { kind: "cat" | "product"; key: string; href: string; label: string; meta: string; img?: string | null }[];
     const words = term.split(/\s+/);
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
-    const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
+    const cats = categories.filter((c) => c.key !== COMPANIES_KEY && hit(c.label))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, key: c.key, href: categoryUrl(c.key), label: catLabel(c.key), meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
+      .map((c) => ({ kind: "cat" as const, key: c.key, href: categoryUrl(c.key), label: c.label, meta: `${countFor(c.key)} ${countFor(c.key) === 1 ? t("listing") : t("listings")}` }));
     const prods = items
       .filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)
       .map((it) => ({ kind: "product" as const, key: it.slug, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
     return [...cats, ...prods];
-  }, [q, items, catLabel, countFor, t]);
+  }, [q, items, categories, countFor, t]);
   const showSug = sugOpen && q.trim().length > 0;
   const chooseSug = (i: number) => {
     const s = suggestions[i];
@@ -402,8 +405,7 @@ export default function Listing() {
             setOpenCats,
             <>
               {catBtn("all", t("all_equipment"), items.length)}
-              {CATEGORIES.map((c) => catBtn(c.key, catLabel(c.key), countFor(c.key)))}
-              {catBtn(COMPANIES_KEY, t("nav_companies"), countFor(COMPANIES_KEY))}
+              {categories.map((c) => catBtn(c.key, c.label, countFor(c.key)))}
             </>,
           )}
           {group(

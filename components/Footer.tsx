@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { CATEGORIES, COMPANIES_KEY, CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
+import { CONTACT_EMAIL, CONTACT_PHONE, EQUIPMENT_DESCRIPTION, categoryUrl } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { MailIcon, PhoneIcon, SocialLinks } from "./icons";
 import { Reveal, SectionLink, ServiceLink } from "./ui";
 
 export default function Footer() {
-  const { t, catLabel } = useSite();
-  /* the same 5 categories as the home page and All Equipment, each opening
+  const { t } = useSite();
+  /* the same categories as the home page and All Equipment, each opening
      All Equipment at that category (/all-equipment/<key>/) */
-  const cats = [...CATEGORIES.map((c) => c.key), COMPANIES_KEY];
+  const { categories } = useCatalog();
   return (
     <footer className="site" id="dealers">
       <div className="wrap">
@@ -27,9 +28,9 @@ export default function Footer() {
           <div>
             <h4>{t("foot_categories")}</h4>
             <ul>
-              {cats.map((key) => (
-                <li key={key}>
-                  <Link href={categoryUrl(key)}>{key === COMPANIES_KEY ? t("nav_companies") : catLabel(key)}</Link>
+              {categories.map((c) => (
+                <li key={c.key}>
+                  <Link href={categoryUrl(c.key)}>{c.label}</Link>
                 </li>
               ))}
             </ul>

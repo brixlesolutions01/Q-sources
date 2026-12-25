@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { CATEGORIES, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
-import { API_BASE } from "./CatalogContext";
+import { COMPANIES_KEY, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
+import { API_BASE, useCatalog } from "./CatalogContext";
 import { useSite, type FormState } from "./SiteContext";
 import Dropdown from "./Dropdown";
 
@@ -20,7 +20,11 @@ function problemIn(f: FormState): { id: string; text: string } | null {
 
 /* The request form on /contact/: every call to action on the site leads to that page. */
 export function RequestForm() {
-  const { t, catLabel, form, setForm } = useSite();
+  const { t, form, setForm } = useSite();
+  /* the equipment categories; the chosen one falls back to the first when it is
+     not picked yet, or was renamed or removed in the admin meanwhile */
+  const cats = useCatalog().categories.filter((c) => c.key !== COMPANIES_KEY).map((c) => c.label);
+  const category = cats.includes(form.category) ? form.category : (cats[0] ?? "");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
   const notice = useRef<HTMLDivElement>(null);
@@ -46,7 +50,7 @@ export function RequestForm() {
       const res = await fetch(`${API_BASE}/contact.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, website }),
+        body: JSON.stringify({ ...form, category, website }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
@@ -101,8 +105,8 @@ export function RequestForm() {
           <Dropdown
             id="fCategory"
             name="category"
-            value={form.category}
-            options={CATEGORIES.map((c) => ({ value: c.label, label: catLabel(c.key) }))}
+            value={category}
+            options={cats.map((label) => ({ value: label, label }))}
             onChange={(v) => setForm({ category: v })}
           />
         </div>

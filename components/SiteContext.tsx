@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { translatePage } from "@/lib/translate";
-import { CATEGORIES } from "@/lib/data";
+import { useCatalog } from "./CatalogContext";
 import { I18N, RTL_LANGS, type Dict } from "@/lib/i18n";
 
 export type Status = "all" | "available" | "sold";
@@ -65,6 +65,7 @@ function detectLang() {
 }
 
 export function SiteProvider({ children }: { children: ReactNode }) {
+  const { categories, catLabel } = useCatalog();
   const [lang, setLangState] = useState("en");
   const [langReady, setLangReady] = useState(false);
   const [cat, setCatState] = useState("all");
@@ -75,7 +76,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const [megaOpen, setMegaOpen] = useState(false);
   const [form, setFormState] = useState<FormState>({
     intent: "Buy equipment",
-    category: CATEGORIES[0].label,
+    category: "",
     details: "",
     name: "",
     company: "",
@@ -107,10 +108,6 @@ export function SiteProvider({ children }: { children: ReactNode }) {
      already-translated words) */
   const dict: Dict = I18N.en;
   const t = useCallback((key: string) => dict[key] || I18N.en[key] || key, [dict]);
-  const catLabel = useCallback(
-    (key: string) => CATEGORIES.find((c) => c.key === key)?.label || key,
-    [],
-  );
 
   const setCat = useCallback((c: string) => {
     setCatState(c);
@@ -152,9 +149,9 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     const prev = lastPreset.current;
     lastPreset.current = details;
     /* a product's Enquire Now also picks its category in the form */
-    const category = CATEGORIES.find((c) => c.key === cat)?.label;
+    const category = categories.find((c) => c.key === cat)?.label;
     setFormState((f) => ({ ...f, intent, ...(category ? { category } : {}), details: !f.details || f.details === prev ? details : f.details }));
-  }, []);
+  }, [categories]);
 
   const value = useMemo<Site>(
     () => ({

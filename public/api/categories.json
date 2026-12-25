@@ -1,0 +1,10 @@
+[
+  { "key": "e-line-cased-hole", "label": "E-Line & Cased Hole Equipment", "image": "/assets/images/cat/cased-hole-wireline-truck.webp", "alt": "Cased hole wireline truck outdoors" },
+  { "key": "slickline", "label": "Slickline Equipment", "image": "/assets/images/cat/oilfield-truck-at-sunset.webp", "alt": "Slickline truck with crane and mast at sunset" },
+  { "key": "swab-rigs", "label": "Swab Rigs", "image": "/assets/images/cat/swab-rig-2015-kenworth-t800.webp", "alt": "2015 Kenworth T800 swab rig" },
+  { "key": "support-equipment", "label": "Support Equipment", "image": "/assets/images/cat/warrior-logging-system.webp", "alt": "Warrior logging system panel and power supply — support equipment" },
+  { "key": "downhole-tooling", "label": "Downhole Tooling", "image": "/assets/images/cat/downhole-tooling-measuring-heads.webp", "alt": "BenchMark AM3K measuring heads on a workbench" },
+  { "key": "coiled-tubing", "label": "Coiled Tubing", "image": "/assets/images/cat/coiled-tubing-unit.webp", "alt": "Coiled tubing unit in the field" },
+  { "key": "pce", "label": "PCE / Pressure Control Equipment", "image": "", "alt": "" },
+  { "key": "companies-for-sale", "label": "Companies for Sale", "image": "/assets/images/cat/slickline-company-trucks.webp", "alt": "Slickline company trucks, oilfield companies for sale" }
+]

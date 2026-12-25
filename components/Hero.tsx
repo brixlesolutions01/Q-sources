@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
-import { CATEGORIES } from "@/lib/data";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import { IntentLink, SectionLink } from "./ui";
@@ -17,7 +16,7 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
 export default function Hero() {
   preload(POSTER, { as: "image", fetchPriority: "high" });
   const { t } = useSite();
-  const { forSale } = useCatalog();
+  const { categories, forSale } = useCatalog();
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLElement>(null);
 
@@ -110,7 +109,7 @@ export default function Hero() {
               <span>{t("stat_listings")}</span>
             </div>
             <div>
-              <b>{CATEGORIES.length + 1}</b>
+              <b>{categories.length}</b>
               <span>{t("stat_categories")}</span>
             </div>
             <div>

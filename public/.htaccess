@@ -42,9 +42,9 @@ AddType video/webm .webm
     </If>
 </IfModule>
 
-# CMS: a listing added in the admin panel after the last build has no
-# pre-built page, so /all-equipment/<slug>/ falls back to the page that loads
-# any listing from the CMS by its address.
+# CMS: a listing or category added in the admin panel after the last build has
+# no pre-built page, so /all-equipment/<slug>/ falls back to the page that loads
+# it from the CMS by its address.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -74,8 +74,8 @@ AddType video/webm .webm
     # Every other product moved from /equipment/<slug>/ to /all-equipment/<slug>/.
     RewriteRule ^equipment/([^/.]+)/?$ /all-equipment/$1/ [R=301,L]
     RewriteRule ^equipment/?$ /all-equipment/ [R=301,L]
-    # Categories live at /all-equipment/<key>/. The three hidden while they have no
-    # listings (RESTING_CATEGORIES in lib/data.ts) open All Equipment.
+    # Categories live at /all-equipment/<key>/. The old addresses of three
+    # categories that started without listings open All Equipment.
     RewriteCond %{QUERY_STRING} (?:^|&)cat=(e-line-cased-hole|slickline|support-equipment|swab-rigs|companies-for-sale)(?:&|$)
     RewriteRule ^all-equipment/?$ /all-equipment/%1/? [R=301,L]
     RewriteCond %{QUERY_STRING} (?:^|&)cat=(?:downhole-tooling|coiled-tubing|pce)(?:&|$)

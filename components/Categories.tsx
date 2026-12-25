@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CAT_ALTS, CAT_IMGS, CATEGORIES, COMPANIES_KEY, categoryUrl } from "@/lib/data";
+import { COMPANIES_KEY, categoryUrl } from "@/lib/data";
 import { usePreloadNear } from "@/lib/preload";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
 import CatIcon from "./CatIcon";
 import { Arrow, Reveal, rvClass, useReveal } from "./ui";
-import { sized } from "@/lib/img";
+import { noCopies, sized, srcSetFor } from "@/lib/img";
+
+/* a card is about this wide: the browser picks a copy of an uploaded photo to match */
+const CARD_SIZES = "(max-width:760px) 50vw, 400px";
 
 /* Horizontal category cards; clicking one opens that category page. Prev / next
    scroll about a page of cards and disable at the ends. On phones the
    cards become a grid of 6 with "View All Categories" for the rest. */
 export default function Categories() {
-  const { t, catLabel } = useSite();
-  const { forSaleIn, forSale } = useCatalog();
+  const { t } = useSite();
+  const { categories, forSaleIn, forSale } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   /* carousel cards off to the side are fetched before the arrows reach them */
   const secRef = useRef<HTMLElement>(null);
-  usePreloadNear(secRef, [...CATEGORIES.map((c) => CAT_IMGS[c.key]).filter(Boolean), "/assets/images/cat/slickline-company-trucks.webp"]);
+  usePreloadNear(secRef, categories.map((c) => c.image ?? "").filter((src) => src.startsWith("/assets/images/cat/")));
   const [rvRef, shown] = useReveal();
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -42,15 +45,15 @@ export default function Categories() {
     if (term.length < 1) return [] as { kind: "cat" | "product"; href: string; label: string; meta: string; img?: string | null }[];
     const words = term.split(/\s+/);
     const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
-    const cats = CATEGORIES.filter((c) => hit(`${c.label} ${catLabel(c.key)}`))
+    const cats = categories.filter((c) => c.key !== COMPANIES_KEY && hit(c.label))
       .slice(0, 3)
-      .map((c) => ({ kind: "cat" as const, href: categoryUrl(c.key), label: catLabel(c.key), meta: `${forSaleIn(c.key)} ${forSaleIn(c.key) === 1 ? t("listing") : t("listings")}` }));
+      .map((c) => ({ kind: "cat" as const, href: categoryUrl(c.key), label: c.label, meta: `${forSaleIn(c.key)} ${forSaleIn(c.key) === 1 ? t("listing") : t("listings")}` }));
     const prods = forSale.filter((it) => hit(`${it.t} ${it.spec}`))
       .slice(0, 6)
       .map((it) => ({ kind: "product" as const, href: it.url, label: it.t, meta: it.price || it.catLabel, img: it.img }));
     return [...cats, ...prods];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, forSale, catLabel, forSaleIn, t]);
+  }, [q, forSale, categories, forSaleIn, t]);
   const showList = searchOpen && listOpen && q.trim().length > 0;
   /* Enter: the highlighted suggestion, otherwise every match on All Equipment */
   const submit = (e: FormEvent) => {
@@ -156,7 +159,7 @@ export default function Categories() {
                     >
                       {s.kind === "cat" ? (
                         <span className="cs-thumb cs-cat-ico">
-                          <CatIcon cat={CATEGORIES.find((c) => categoryUrl(c.key) === s.href)?.key || ""} />
+                          <CatIcon cat={categories.find((c) => categoryUrl(c.key) === s.href)?.key || ""} />
                         </span>
                       ) : s.img ? (
                         <img className="cs-thumb" src={sized(s.img, 120)} alt="" loading="lazy" />
@@ -217,14 +220,14 @@ export default function Categories() {
           className={rvClass(`cat-track${showAll ? " show-all" : ""}`, shown)}
           aria-label="Equipment categories"
         >
-          {CATEGORIES.map((c) => {
-            const img = CAT_IMGS[c.key];
-            const n = forSaleIn(c.key);
+          {/* Companies for Sale sits after the equipment categories */}
+          {categories.map((c) => {
+            const n = plural(forSaleIn(c.key));
             return (
-              <Link key={c.key} className="ccard" aria-label={`See ${c.label}`} href={categoryUrl(c.key)}>
-                {img ? (
+              <Link key={c.key} className={`ccard${c.key === COMPANIES_KEY ? " ccard-co" : ""}`} aria-label={`See ${c.label}`} href={categoryUrl(c.key)}>
+                {c.image ? (
                   <span className="cc-media">
-                    <img src={img} alt={CAT_ALTS[c.key] || c.label} loading="lazy" />
+                    <img src={c.image} srcSet={srcSetFor(c.image)} sizes={CARD_SIZES} data-src={c.image} onError={noCopies} alt={c.alt || c.label} loading="lazy" />
                   </span>
                 ) : (
                   <span className="cc-media cc-panel">
@@ -233,11 +236,11 @@ export default function Categories() {
                   </span>
                 )}
                 <span className="cc-badge" aria-hidden="true">
-                  {plural(n)}
+                  {n}
                 </span>
                 <span className="cc-body">
-                  <span className="cc-name">{catLabel(c.key)}</span>
-                  <span className="cc-count">{plural(n)}</span>
+                  <span className="cc-name">{c.label}</span>
+                  <span className="cc-count">{n}</span>
                 </span>
                 <span className="cc-arrow arrow-plain" aria-hidden="true">
                   <Arrow />
@@ -245,27 +248,11 @@ export default function Categories() {
               </Link>
             );
           })}
-          {/* Companies for Sale sits after the equipment categories */}
-          <Link className="ccard ccard-co" aria-label={`See ${t("nav_companies")}`} href={categoryUrl(COMPANIES_KEY)}>
-            <span className="cc-media">
-              <img src="/assets/images/cat/slickline-company-trucks.webp" alt="Slickline company trucks, oilfield companies for sale" loading="lazy" />
-            </span>
-            <span className="cc-badge" aria-hidden="true">
-              {plural(forSaleIn(COMPANIES_KEY))}
-            </span>
-            <span className="cc-body">
-              <span className="cc-name">{t("nav_companies")}</span>
-              <span className="cc-count">{plural(forSaleIn(COMPANIES_KEY))}</span>
-            </span>
-            <span className="cc-arrow arrow-plain" aria-hidden="true">
-              <Arrow />
-            </span>
-          </Link>
         </div>
         </div>
         <button
           type="button"
-          className={`cat-all-btn${CATEGORIES.length + 1 > 6 ? " has-extra" : ""}`}
+          className={`cat-all-btn${categories.length > 6 ? " has-extra" : ""}`}
           aria-expanded={showAll ? "true" : "false"}
           onClick={() => setShowAll((s) => !s)}
         >

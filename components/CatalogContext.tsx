@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { SEED_PRODUCTS, buildCatalog, type Catalog, type Product } from "@/lib/data";
+import { DEFAULT_CATEGORIES, SEED_PRODUCTS, buildCatalog, type Catalog, type Category, type Product } from "@/lib/data";
 
 /* Where the CMS API lives. Same site by default; NEXT_PUBLIC_API_BASE can
    point `next dev` at a separately running PHP server. */
@@ -16,6 +16,7 @@ const Ctx = createContext<CatalogState | null>(null);
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [loaded, setLoaded] = useState(false);
   const [live, setLive] = useState(false);
 
@@ -36,12 +37,13 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         }
         if (!res.ok) throw new Error(String(res.status));
         const text = await res.text();
-        const data = JSON.parse(text) as { products?: Product[] };
+        const data = JSON.parse(text) as { products?: Product[]; categories?: Category[] };
         /* only after the list was read whole: a cut-off reply must be asked for again */
         tag = res.headers.get("ETag") ?? "";
         if (!stop && Array.isArray(data.products) && text !== last) {
           last = text;
           setProducts(data.products);
+          if (Array.isArray(data.categories)) setCategories(data.categories);
         }
         if (!stop) setLive(true);
       } catch {
@@ -65,7 +67,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ ...buildCatalog(products), loaded, live }), [products, loaded, live]);
+  const value = useMemo(() => ({ ...buildCatalog(products, categories), loaded, live }), [products, categories, loaded, live]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

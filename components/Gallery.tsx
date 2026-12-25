@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { altFor, CATEGORIES, categoryUrl, COMPANIES_KEY, COMPANIES_LABEL, productUrl, serviceUrl, type Product } from "@/lib/data";
+import { altFor, categoryUrl, COMPANIES_KEY, DEFAULT_CATEGORIES, productUrl, type Category, serviceUrl, type Product } from "@/lib/data";
 import { PICKS } from "@/lib/galleryPicks";
 import { noCopies, sized, srcSetFor } from "@/lib/img";
 import { API_BASE, useCatalog } from "./CatalogContext";
@@ -254,14 +254,18 @@ const CHIP: Record<string, string> = {
   pce: "Pressure Control",
 };
 
+/* the short name, unless the category was renamed in the admin */
+const chipOf = (c: Category) => (CHIP[c.key] && DEFAULT_CATEGORIES.some((d) => d.key === c.key && d.label === c.label) ? CHIP[c.key] : c.label);
+
 /* the category shown on a photo in the viewer: slickline or E-Line first */
-const categoryOf = (cats: string[]) => {
-  const key = ["slickline", "e-line-cased-hole"].find((k) => cats.includes(k)) ?? cats.find((k) => CHIP[k]);
-  return key ? (CHIP[key] ?? CATEGORIES.find((c) => c.key === key)?.label) : undefined;
+const categoryOf = (keys: string[], all: Category[]) => {
+  const mine = all.filter((c) => c.key !== COMPANIES_KEY && keys.includes(c.key));
+  const c = mine.find((x) => x.key === "slickline") ?? mine.find((x) => x.key === "e-line-cased-hole") ?? mine[0];
+  return c && chipOf(c);
 };
 
 export default function Gallery() {
-  const { products } = useCatalog();
+  const { products, categories } = useCatalog();
   const [cms, setCms] = useState<CmsItem[]>([]);
   const [open, setOpen] = useState<{ items: Photo[]; i: number; label: string } | null>(null);
   const [filter, setFilter] = useState("all");
@@ -301,9 +305,9 @@ export default function Gallery() {
   /* the hero shows the first truck photos; "All" below starts after them */
   const hero = useMemo(() => focus.filter((x) => !x.detail).slice(0, HERO), [focus]);
   const chips = useMemo(() => {
-    const out = [...CATEGORIES, { key: COMPANIES_KEY, label: COMPANIES_LABEL }].filter((c) => focus.some((x) => x.cats?.includes(c.key)));
-    return [{ key: "all", label: "All" }, ...out.map((c) => ({ key: c.key, label: CHIP[c.key] ?? c.label }))];
-  }, [focus]);
+    const out = categories.filter((c) => focus.some((x) => x.cats?.includes(c.key)));
+    return [{ key: "all", label: "All" }, ...out.map((c) => ({ key: c.key, label: chipOf(c) }))];
+  }, [focus, categories]);
   const shown = useMemo(() => {
     if (filter === "all") return focus.filter((x) => !hero.includes(x));
     return focus.filter((x) => x.cats?.includes(filter));
@@ -473,7 +477,7 @@ export default function Gallery() {
             caption: x.caption,
             text: x.text,
             href: x.href,
-            tags: [open.label, ...(x.cats ? [categoryOf(x.cats)].filter((c): c is string => !!c) : [])],
+            tags: [open.label, ...(x.cats ? [categoryOf(x.cats, categories)].filter((c): c is string => !!c) : [])],
           }))}
           label={open.label}
           index={open.i}
