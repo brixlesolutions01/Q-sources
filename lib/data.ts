@@ -182,7 +182,7 @@ function selectInventoryPreview(products: Product[], cats: Category[]): Item[] {
 /* a unit's model year: the "Year" spec, else a year in the title, else one
    in the summary lines (#107: "2008 Peterbilt 340"); 0 when there is none */
 const YEAR = /\b(19[5-9]\d|20\d\d)\b/;
-export function modelYear(p: Product): number {
+function modelYear(p: Product): number {
   const spec = p.specs?.find((s) => /^\s*year\b/i.test(s.label))?.value;
   const line = p.summary.find((l) => /^\s*year\s*:/i.test(l));
   for (const text of [spec, line, p.title, ...p.summary]) {
@@ -195,7 +195,7 @@ export function modelYear(p: Product): number {
 /* the order of every list: available units first, sold units after them;
    in each group the newest model year first, units with no year after the
    dated ones, and ties keep the CMS order */
-export const inListOrder = (products: Product[]) =>
+const inListOrder = (products: Product[]) =>
   products
     .map((p, i) => ({ p, i, year: modelYear(p) }))
     .sort((a, b) => Number(a.p.sold) - Number(b.p.sold) || b.year - a.year || a.i - b.i)

@@ -71,10 +71,9 @@ repository and are not part of the deploy.
 
 ## New catalog photos
 
-`scripts/localize-images.mjs` (run by `npm run import`) now makes the
-240, 600 and 1000px copies for any photo it imports. If a photo is added
-to `public/assets/images/catalog/` by hand, it needs the three copies
-too, or that photo will be missing at those sizes.
+New product photos are uploaded in the admin panel, which makes its own
+copies. If a photo is added to `public/assets/images/catalog/` by hand, it
+needs 240, 600 and 1000px copies too, or it will be missing at those sizes.
 
 ## To undo
 

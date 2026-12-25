@@ -166,15 +166,6 @@
   }
 
   /* ============ YARD / MANIFEST ============ */
-  .yard-tools{display:grid;grid-template-columns:250px 1fr auto;gap:12px;align-items:end;margin-bottom:8px}
-  .yt-field{display:block}
-  .yt-field>span{display:block;font-family:var(--font-m);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--matte);font-weight:700;margin-bottom:6px}
-  .yt-field select,.yt-field input{width:100%;background:var(--matte);color:var(--paper);border:1px solid var(--matte-3);font-family:var(--font-b);font-size:.98rem;font-weight:600;padding:0 14px;min-height:50px;border-radius:0;outline:none}
-  .yt-field input::placeholder{color:var(--grey-600);font-weight:500}
-  .yt-field select:focus,.yt-field input:focus{border-color:var(--orange)}
-  .yt-status{display:flex;background:var(--matte);padding:4px;gap:4px}
-  .yt-status button{border:0;background:none;color:var(--grey-400);font-family:var(--font-b);font-weight:700;font-size:.9rem;padding:0 16px;min-height:42px;cursor:pointer}
-  .yt-status button[aria-pressed="true"]{background:var(--orange);color:var(--matte)}
   .manifest{border:1px solid rgba(var(--matte-rgb),.28);border-top:4px solid var(--matte);margin-top:14px;background:var(--white);box-shadow:0 18px 40px rgba(var(--matte-rgb),.1);padding:2px 16px}
   .mrow{display:grid;grid-template-columns:52px 168px 1fr auto;gap:18px;align-items:center;padding:16px 6px;border-bottom:1px solid rgba(var(--matte-rgb),.16);text-decoration:none;transition:background .15s}
   .mrow:last-child{border-bottom:0}
@@ -215,9 +206,6 @@
   .mrow:hover .mdetail,.mrow:focus-within .mdetail{max-height:48px;opacity:1;transform:none;margin-top:9px}
   .mrow .mdetail b{color:var(--matte)}
   @media (hover:none){.mrow .mdetail{max-height:none;opacity:1;transform:none;margin-top:9px}}
-  .yt-status button{transition:background .15s ease,color .15s ease}
-  .yt-field select,.yt-field input{transition:border-color .15s ease,box-shadow .15s ease}
-  .yt-field select:focus,.yt-field input:focus{box-shadow:0 0 0 3px rgba(var(--orange-rgb),.25)}
 
   /* ============ SPOTLIGHT — scaled down: details ~38% left, image ~62% right, thumbs under the image ============ */
   section.block.spotlight{padding:55px 0}
@@ -371,8 +359,6 @@
     .contact-grid{grid-template-columns:1fr;gap:30px}
     .svc-card{grid-template-columns:1fr}
     .svc-card .svc-media{min-height:230px;height:230px}
-    .yard-tools{grid-template-columns:220px 1fr}
-    .yt-status{grid-column:1/-1;justify-self:start}
   }
   @media (max-width:760px){
     .navlinks{display:none}
@@ -393,9 +379,6 @@
        is a real scrollport driven by a slow script loop (see the ticker
        script at the end of the body), so a swipe scrolls it natively and
        every category stays reachable */
-    .yard-tools{grid-template-columns:1fr}
-    .yt-status{width:100%}
-    .yt-status button{flex:1}
     .mrow{grid-template-columns:1fr auto;grid-template-areas:"thumb right" "main main";row-gap:8px}
     .mrow .idx{display:none}
     .mrow .mthumb,.mrow .thumb-panel{grid-area:thumb;width:132px;height:78px}
@@ -448,23 +431,7 @@
     .cats-sec{padding-bottom:78px}
     .cat-track{padding-bottom:8px}
   }
-  /* --- Inventory: search is an icon on mobile/tablet; tapping it expands
-     the bar full-width and shrinks the result line beside the heading --- */
-  .yt-search-btn{display:none}
   @media (max-width:1020px){
-    .yt-search-btn{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;flex:none;background:var(--matte);border:1px solid var(--matte-3);cursor:pointer;padding:0}
-    .yt-search-btn svg{width:21px;height:21px;fill:none;stroke:var(--orange);stroke-width:2.2;stroke-linecap:round}
-    .yt-search-btn[aria-expanded="true"]{background:var(--orange)}
-    .yt-search-btn[aria-expanded="true"] svg{stroke:var(--matte)}
-    .yard-tools{grid-template-columns:1fr auto;grid-template-areas:"cat searchbtn" "status status"}
-    .yt-cat{grid-area:cat}
-    .yt-search-btn{grid-area:searchbtn;align-self:end}
-    .yt-status{grid-area:status}
-    .yt-search{display:none;grid-area:auto}
-    .yard-tools.search-open{grid-template-areas:"cat searchbtn" "search search" "status status"}
-    .yard-tools.search-open .yt-search{display:block;grid-area:search}
-    .yt-status{width:100%}
-    .yt-status button{flex:1;padding:0 8px;font-size:.85rem;min-height:40px}
     /* grid view: listings become cards — photo on top, details below */
     .manifest{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:transparent;border:0;box-shadow:none;padding:0;margin-top:16px}
     .mrow{display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--white);border:1px solid rgba(var(--matte-rgb),.22);border-top:4px solid var(--matte);padding:0;animation:rowIn .4s ease both}
@@ -637,24 +604,6 @@
   .lang-btn .lflag{font-size:1rem}
   .lang-menu button .lflag{flex:none}
   [dir="rtl"] .lang-menu button .lcode{margin-left:0;margin-right:auto}
-  /* mobile/tablet search: tapping the icon no longer opens a bar on the
-     row below — the bar slides in leftwards from the icon on the SAME row
-     while the category bar shrinks, so both fit side by side; the status
-     pills keep their own full-width row underneath. Desktop untouched. */
-  @media (max-width:1020px){
-    .yard-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-    .yt-cat{order:1;flex:1 1 0;min-width:0;transition:flex-grow .35s ease,flex-basis .35s ease}
-    .yt-search{order:2}
-    .yt-search-btn{order:3}
-    .yt-status{order:4;flex:1 1 100%}
-    .yard-tools.search-open .yt-cat{flex:0 1 116px}
-    .yard-tools.search-open .yt-search{display:block;flex:1 1 0;min-width:0;animation:searchIn .35s ease}
-    @keyframes searchIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .yard-tools.search-open .yt-search{animation:none}
-    .yt-cat{transition:none}
-  }
 
   /* ============ V35 — real flag images + featured: slider is mobile/tablet only ============ */
   /* flags are local WebP images (assets/flags/), so they render on every
@@ -737,7 +686,6 @@
   .crumbs a:hover,.crumbs a[aria-current="page"]{color:var(--orange)}
   .list-page{background:var(--storm-pale);padding-top:40px;min-height:220px}
   .list-count{margin:14px 0 0;color:var(--grey-900);font-weight:700;font-size:.95rem}
-  .yard-tools.no-cat{grid-template-columns:1fr auto}
 
   /* product page */
   .pd{background:var(--storm-pale);padding-top:40px}

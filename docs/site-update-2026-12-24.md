@@ -18,13 +18,11 @@ Inventory". When the sheet and anything else disagree, the sheet is right.
 
 ### Listings and status
 
-- These units are now sold, as the sheet says (in `scripts/make-seed.mjs`,
-  `SOLD`):
+- These units are now sold, as the sheet says:
   - Cased Hole Truck – 2008 Peterbilt
   - Cased Hole Truck – 2009 Peterbilt
   - Slickline truck with Crane, 2012 Kenworth T440 (SLK-04)
-- 4 listings now sit in the category the sheet gives them
-  (`SHEET_CATEGORIES` in `make-seed.mjs`):
+- 4 listings now sit in the category the sheet gives them:
   - Warrior panels, BenchMark AM3K and BenchMark winchman panels: Support
     Equipment only.
   - Slickline Company Assets: Companies for Sale only.
