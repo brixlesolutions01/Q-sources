@@ -2573,3 +2573,7 @@
   .privacy p{margin:0 0 12px;color:var(--ink-soft);line-height:1.65}
   .privacy p:last-child{margin-bottom:0}
   .privacy a{color:var(--matte);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+
+  /* 25+ and 40+: a little space before the plus */
+  .plus{font-style:normal;margin-left:.12em}
+  .hero-statsbar .plus{margin-left:.22em}

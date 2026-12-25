@@ -4,7 +4,7 @@ import { categoryUrl, COMPANIES_KEY, CONTACT_FORM_URL } from "@/lib/data";
 import Faq, { type FaqEntry } from "./Faq";
 import ServicesNav from "./ServicesNav";
 import SourcingList from "./SourcingList";
-import { Arrow, IntentLink, Reveal, ServiceLink } from "./ui";
+import { Arrow, Figure, IntentLink, Reveal, ServiceLink } from "./ui";
 
 /* /services/: brokerage, sourcing and project management on one page.
    The sections sell, find and project-management have their own addresses
@@ -421,7 +421,7 @@ export default function ServicesPage({ section }: { section?: string } = {}) {
           <Reveal className="svp-proof">
             {PROOF.map((p) => (
               <div key={p.label}>
-                <b>{p.n}</b>
+                <b><Figure n={p.n} /></b>
                 <span>{p.label}</span>
               </div>
             ))}

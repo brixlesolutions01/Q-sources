@@ -1,7 +1,7 @@
 "use client";
 
 import { useSite } from "./SiteContext";
-import { Arrow, Reveal } from "./ui";
+import { Arrow, Figure, Reveal } from "./ui";
 
 const STEPS = [
   { no: "1", title: "Tell us", text: "Send what you want to sell, or what you need to find." },
@@ -79,7 +79,7 @@ export function WhyQ() {
             <div className="stat-grid">
               {STATS.map((s) => (
                 <Reveal key={s.label} className="stat-card">
-                  <b>{s.n}</b>
+                  <b><Figure n={s.n} /></b>
                   <span>{s.label}</span>
                 </Reveal>
               ))}

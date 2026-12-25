@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import { useCatalog } from "./CatalogContext";
 import { useSite } from "./SiteContext";
-import { IntentLink, SectionLink } from "./ui";
+import { Figure, IntentLink, SectionLink } from "./ui";
 
 /* the poster is the video's own first frame, so the start of the video is not noticed */
 const POSTER = "/assets/images/oilfield-rig-hero.webp";
@@ -150,7 +150,7 @@ export default function Hero() {
               <span>{t("stat_categories")}</span>
             </div>
             <div>
-              <b>25+</b>
+              <b><Figure n="25+" /></b>
               <span>{t("stat_years")}</span>
             </div>
           </div>
