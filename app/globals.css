@@ -116,7 +116,9 @@
 
   /* ============ CATEGORIES SLIDER — horizontal cards before the yard ============ */
   .cats-sec{padding-bottom:64px}
-  .cat-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  /* no padding before the first card: the snap would scroll past it on load,
+     and a scroll stops the browser's (and PageSpeed's) loading measurement */
+  .cat-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-block:6px 18px;padding-inline:0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cat-track::-webkit-scrollbar{display:none}
   @media (prefers-reduced-motion: reduce){.cat-track{scroll-behavior:auto}}
   .ccard{flex:0 0 272px;scroll-snap-align:start;background:var(--white);border:1px solid rgba(var(--matte-rgb),.18);border-top:4px solid var(--matte);padding:0;text-align:left;cursor:pointer;font-family:var(--font-b);color:var(--matte);display:flex;flex-direction:column;position:relative;transition:transform .22s ease,box-shadow .22s ease,border-top-color .22s ease}
