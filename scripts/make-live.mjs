@@ -32,7 +32,10 @@ const SITE = "https://q-resources.com";
 rules = rules.replace(/^(\s*RewriteRule \S+ )(\/\S*)( \[R=301,L\])$/gm, `$1${SITE}$2$3`);
 const pageRule = "    RewriteCond %{REQUEST_FILENAME} !-f\n    RewriteCond %{REQUEST_FILENAME} !-d\n    RewriteRule ^all-equipment/";
 const address = readFileSync("scripts/live/address.htaccess", "utf8").replace(/\r\n/g, "\n");
-swap(pageRule, `${address}\n${pageRule}`, "the page.php rule");
+// this one is answered here, not forwarded, so it belongs after the www rule too
+const hidden = "    RewriteRule ^(equipment-view|404|_not-found)/?$ /404.php [L]\n";
+swap(hidden, "", "the equipment-view rule");
+swap(pageRule, `${address}${hidden}\n${pageRule}`, "the page.php rule");
 if (rules.lastIndexOf("[R=301,L]") > rules.indexOf(pageRule)) throw new Error("A forward comes after the www rule in .htaccess");
 if (/staging|X-Robots-Tag/i.test(rules)) throw new Error("Staging rules are still in .htaccess");
 writeFileSync("out/.htaccess", rules);
