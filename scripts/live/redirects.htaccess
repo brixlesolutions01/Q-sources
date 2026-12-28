@@ -1,16 +1,3 @@
-    # One address for the live website: https://q-resources.com (www forwards to it)
-    RewriteCond %{HTTPS} off
-    RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    RewriteCond %{HTTP_HOST} ^(www\.)?q-resources\.com$ [NC]
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
-    RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
-    RewriteCond %{HTTP_HOST} ^www\.q-resources\.com$ [NC]
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
-    RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
-
-    RewriteRule ^sitemap\.xml$ /api/sitemap.php [L]
-    RewriteRule ^(sitemap_index|wp-sitemap|(post|page|product|category|product_cat|product_tag)-sitemap)\.xml$ /sitemap.xml [R=301,L]
-
     # Addresses of the old WordPress website: visitors, saved links and Google
     # go to the same thing here. Listings that are not shown any more go to
     # All Equipment. Renamed products are added here by scripts/make-live.mjs.
@@ -20,7 +7,16 @@
     RewriteRule ^product-category/tooling(/.*)?$ /all-equipment/ [R=301,L]
     RewriteRule ^product-category/(slickline|support-equipment|swab-rigs)(/.*)?$ /all-equipment/$1/ [R=301,L]
     RewriteRule ^product-category/companies-for-sale(/.*)?$ /all-equipment/companies-for-sale/ [R=301,L]
+    # Tags go to the category or listing that has the tagged products now. The
+    # other tags (tooling, or products of several categories) go to All Equipment.
+    RewriteRule ^product-tag/(slickline|crane|mast|kenworth|international-4400|single-axle)(/.*)?$ /all-equipment/slickline/ [R=301,L]
+    RewriteRule ^product-tag/(e-line|cased-hole|warrior-system)(/.*)?$ /all-equipment/e-line-cased-hole/ [R=301,L]
+    RewriteRule ^product-tag/swab-rig(/.*)?$ /all-equipment/swab-rigs/ [R=301,L]
+    RewriteRule ^product-tag/(quick-rig|crane-truck)(/.*)?$ /all-equipment/slickline-company-assets/ [R=301,L]
+    RewriteRule ^product-tag/(am3k|benchmark-measuring-head)(/.*)?$ /all-equipment/benchmark-am3k-measuring-head/ [R=301,L]
+    RewriteRule ^product-tag/ams4a047-1-winchman-panels(/.*)?$ /all-equipment/benchmark-ams4a047-1-winchman-panels/ [R=301,L]
     RewriteRule ^(product-category|product-tag|shop|contact/available-assets|home-1)(/.*)?$ /all-equipment/ [R=301,L]
     RewriteRule ^marketing-resources/?$ /services/ [R=301,L]
     RewriteRule ^employment-opportunities/?$ /contact/ [R=301,L]
     RewriteRule ^(my-account|cart|checkout)(/.*)?$ / [R=301,L]
+    RewriteRule ^(sitemap_index|wp-sitemap|(post|page|product|category|product_cat|product_tag)-sitemap)\.xml$ /sitemap.xml [R=301,L]

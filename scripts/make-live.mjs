@@ -1,5 +1,5 @@
 /* Turns a finished build in ./out into the LIVE website: visible to search
-   engines, one https://www address, a sitemap, and the old WordPress
+   engines, one https:// address, a sitemap, and the old WordPress
    addresses forwarded. Runs only through `npm run build:live`; a normal
    build (staging) never gets any of this. */
 
@@ -26,13 +26,21 @@ swap(
   live.replace(generic, () => renamed + generic),
   "the staging https rule",
 );
+// Every forward names the full address, and the www/http rule comes after all of
+// them: an old link reaches its page in one step, whatever address it starts from.
+const SITE = "https://q-resources.com";
+rules = rules.replace(/^(\s*RewriteRule \S+ )(\/\S*)( \[R=301,L\])$/gm, `$1${SITE}$2$3`);
+const pageRule = "    RewriteCond %{REQUEST_FILENAME} !-f\n    RewriteCond %{REQUEST_FILENAME} !-d\n    RewriteRule ^all-equipment/";
+const address = readFileSync("scripts/live/address.htaccess", "utf8").replace(/\r\n/g, "\n");
+swap(pageRule, `${address}\n${pageRule}`, "the page.php rule");
+if (rules.lastIndexOf("[R=301,L]") > rules.indexOf(pageRule)) throw new Error("A forward comes after the www rule in .htaccess");
 if (/staging|X-Robots-Tag/i.test(rules)) throw new Error("Staging rules are still in .htaccess");
 writeFileSync("out/.htaccess", rules);
 
 // every page in the sitemap and every page an old address forwards to must exist
 const sitemap = readFileSync("scripts/live/sitemap.php", "utf8");
 const pages = [...sitemap.matchAll(/'(\/(?:[a-z-]+\/)*)'/g)].map((m) => m[1]);
-const targets = [...rules.matchAll(/^\s*RewriteRule \S+ (\/[a-z0-9/-]*)\?? \[R=301/gm)].map((m) => m[1]);
+const targets = [...rules.matchAll(/^\s*RewriteRule \S+ https:\/\/q-resources\.com(\/[a-z0-9/-]*)\?? \[R=301/gm)].map((m) => m[1]);
 for (const page of new Set([...pages, ...targets])) {
   if (!existsSync(`out${page}index.html`)) throw new Error(`${page} is in the sitemap or forwards but is not a page`);
 }
