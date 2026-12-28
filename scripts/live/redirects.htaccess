@@ -1,14 +1,20 @@
+    # Pages of the old WordPress website that are gone for good and have nothing like
+    # them here: "410 Gone" with the site's own Page Not Found page, so search engines
+    # drop them. If one comes back, take it out of this list.
+    RewriteRule ^product/(tooling-perforating-guns|tooling-for-sale-2-used-probe-40-arm-calipers|tooling-2-3-4-probe-radials-and-gamma-ray|tooling-2-3-4-teckco-bond-tools|probe-radial-gamma-ray-ccls|probe-2-3-4-6-magnet-collar-locator-big-pipe)/?$ /404.php?gone=1 [L]
+    RewriteRule ^product-tag/(tooling|logging-tools|perf-guns|perforating-guns|probe-40-arm-calipers|probe-2-3-4-6-magnet-collar-locator|2-3-4-teckco-bond-tool|2-3-4-probe-radials-and-gamma-ccl|2-3-4-3x5-bond-tools-with-gamma-ray)(/.*)?$ /404.php?gone=1 [L]
+    RewriteRule ^(marketing-resources|employment-opportunities)/?$ /404.php?gone=1 [L]
+
     # Addresses of the old WordPress website: visitors, saved links and Google
-    # go to the same thing here. Listings that are not shown any more go to
-    # All Equipment. Renamed products are added here by scripts/make-live.mjs.
-    RewriteRule ^product/(tooling-perforating-guns|tooling-for-sale-2-used-probe-40-arm-calipers|tooling-2-3-4-probe-radials-and-gamma-ray|tooling-2-3-4-teckco-bond-tools|probe-radial-gamma-ray-ccls|probe-2-3-4-6-magnet-collar-locator-big-pipe)/?$ /all-equipment/ [R=301,L]
+    # go to the same thing here. Renamed products are added here by scripts/make-live.mjs.
     RewriteRule ^product/([^/]+)/?$ /all-equipment/$1/ [R=301,L]
     RewriteRule ^product-category/e-line(/.*)?$ /all-equipment/e-line-cased-hole/ [R=301,L]
-    RewriteRule ^product-category/tooling(/.*)?$ /all-equipment/ [R=301,L]
+    # its three listings that are still here are all in Support Equipment
+    RewriteRule ^product-category/tooling(/.*)?$ /all-equipment/support-equipment/ [R=301,L]
     RewriteRule ^product-category/(slickline|support-equipment|swab-rigs)(/.*)?$ /all-equipment/$1/ [R=301,L]
     RewriteRule ^product-category/companies-for-sale(/.*)?$ /all-equipment/companies-for-sale/ [R=301,L]
     # Tags go to the category or listing that has the tagged products now. The
-    # other tags (tooling, or products of several categories) go to All Equipment.
+    # other tags (products of several categories, or never used) go to All Equipment.
     RewriteRule ^product-tag/(slickline|crane|mast|kenworth|international-4400|single-axle)(/.*)?$ /all-equipment/slickline/ [R=301,L]
     RewriteRule ^product-tag/(e-line|cased-hole|warrior-system)(/.*)?$ /all-equipment/e-line-cased-hole/ [R=301,L]
     RewriteRule ^product-tag/swab-rig(/.*)?$ /all-equipment/swab-rigs/ [R=301,L]
@@ -16,7 +22,6 @@
     RewriteRule ^product-tag/(am3k|benchmark-measuring-head)(/.*)?$ /all-equipment/benchmark-am3k-measuring-head/ [R=301,L]
     RewriteRule ^product-tag/ams4a047-1-winchman-panels(/.*)?$ /all-equipment/benchmark-ams4a047-1-winchman-panels/ [R=301,L]
     RewriteRule ^(product-category|product-tag|shop|contact/available-assets|home-1)(/.*)?$ /all-equipment/ [R=301,L]
-    RewriteRule ^marketing-resources/?$ /services/ [R=301,L]
-    RewriteRule ^employment-opportunities/?$ /contact/ [R=301,L]
+    RewriteRule ^complete-swabbing-company-for-sale/?$ /all-equipment/companies-for-sale/ [R=301,L]
     RewriteRule ^(my-account|cart|checkout)(/.*)?$ / [R=301,L]
     RewriteRule ^(sitemap_index|wp-sitemap|(post|page|product|category|product_cat|product_tag)-sitemap)\.xml$ /sitemap.xml [R=301,L]

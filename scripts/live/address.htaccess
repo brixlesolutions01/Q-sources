@@ -1,13 +1,14 @@
     # One address for the live website: https://q-resources.com (www forwards to it).
     # This comes after every rule for an old address: those already forward to
     # the full new address, so an old www link takes one step, not two.
+    # 404.php is left alone: Apache runs these rules again after a page that is gone.
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteCond %{HTTP_HOST} ^(www\.)?q-resources\.com$ [NC]
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REQUEST_URI} !^/(\.well-known/|404\.php$)
     RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
     RewriteCond %{HTTP_HOST} ^www\.q-resources\.com$ [NC]
-    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REQUEST_URI} !^/(\.well-known/|404\.php$)
     RewriteRule ^ https://q-resources.com%{REQUEST_URI} [R=301,L]
 
     RewriteRule ^sitemap\.xml$ /api/sitemap.php [L]
