@@ -333,6 +333,18 @@ function migrate(): void {
   foreach ($add as $name => $type) {
     if (!in_array($name, $cols, true)) $pdo->exec("ALTER TABLE products ADD COLUMN $name $type");
   }
+  fix_slickline_spelling();
+}
+
+/* The starting product list had "slickline" misspelled as "slickine":
+   corrects the saved product texts. Does nothing once they are right. */
+function fix_slickline_spelling(): void {
+  $pdo = db();
+  foreach (['title', 'summary', 'description', 'description_html', 'meta_title', 'meta_description', 'image_alts', 'seo', 'specs', 'tags'] as $col) {
+    $pdo->exec("UPDATE products
+      SET $col = REPLACE(REPLACE(REPLACE($col, 'slickine', 'slickline'), 'Slickine', 'Slickline'), 'SLICKINE', 'SLICKLINE')
+      WHERE $col LIKE '%slickine%'");
+  }
 }
 
 function unique_slug(string $base, ?int $exceptId = null): string {
