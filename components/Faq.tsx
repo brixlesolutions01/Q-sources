@@ -38,9 +38,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
 ];
 
-function FaqItem({ q, a }: { q: string; a: ReactNode }) {
+function FaqItem({ q, a, startOpen }: { q: string; a: ReactNode; startOpen: boolean }) {
   const { t } = useSite();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   return (
     <div className={`faq-item${open ? " open" : ""}`}>
       <button type="button" aria-expanded={open ? "true" : "false"} onClick={() => setOpen((o) => !o)}>
@@ -58,7 +58,7 @@ function FaqItem({ q, a }: { q: string; a: ReactNode }) {
 
 export type FaqEntry = { q: string; a: ReactNode };
 
-/* Home uses the default questions. Other pages (About) pass their own
+/* The first question starts open on every page. Home uses the default questions. Other pages (About) pass their own
    questions, title, line and button (cta={null}: no button, when the page
    already ends with a call to action); the look stays the same. */
 export default function Faq({
@@ -93,8 +93,8 @@ export default function Faq({
             )}
           </Reveal>
           <Reveal className="faq-list">
-            {items.map((f) => (
-              <FaqItem key={f.q} q={f.q} a={f.a} />
+            {items.map((f, i) => (
+              <FaqItem key={f.q} q={f.q} a={f.a} startOpen={i === 0} />
             ))}
           </Reveal>
         </div>

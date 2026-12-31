@@ -7,6 +7,7 @@ import { preload } from "react-dom";
 import { CatalogProvider } from "@/components/CatalogContext";
 import SiteChrome from "@/components/SiteChrome";
 import { SiteProvider } from "@/components/SiteContext";
+import { GA_ID, GA_SCRIPT } from "@/lib/analytics";
 import { LIVE } from "@/lib/live";
 import { SITE_URL } from "@/lib/seo";
 
@@ -62,6 +63,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   preload("/fonts/manrope-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
     <html lang="en" suppressHydrationWarning>
+      {/* Google Analytics 4: live website only (lib/analytics.ts) */}
+      {GA_ID && (
+        <head>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+          <script dangerouslySetInnerHTML={{ __html: GA_SCRIPT }} />
+        </head>
+      )}
       <body>
         <CatalogProvider>
           <SiteProvider>
