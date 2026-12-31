@@ -1253,6 +1253,10 @@
   .ccard .cc-count{color:var(--orange)}
   .ccard .cc-arrow{z-index:2;bottom:18px;right:16px;color:rgba(var(--white-rgb),.75)}
   .ccard:hover .cc-arrow{color:var(--orange)}
+  /* Fill the card behind the full-width Kenworth photo, as on the product gallery. */
+  .ccard:has(img[src="/assets/images/cat/cased-hole-wireline-truck.webp"]) .cc-media{position:relative;display:flex;align-items:center;justify-content:center}
+  .ccard:has(img[src="/assets/images/cat/cased-hole-wireline-truck.webp"]) .cc-media::before{content:"";position:absolute;inset:-18px;background:url("/assets/images/cat/cased-hole-wireline-truck.webp") center/cover;filter:blur(18px)}
+  .ccard .cc-media img[src="/assets/images/cat/cased-hole-wireline-truck.webp"]{position:relative;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,var(--black) 10%,var(--black) 90%,transparent)}
   @media (max-width:1020px){.ccard .cc-media{height:250px}}
   @media (max-width:760px){
     .ccard .cc-media{height:170px}
