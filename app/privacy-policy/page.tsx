@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import PageHead from "@/components/PageHead";
-import { GA_ID } from "@/lib/analytics";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { breadcrumbData } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
@@ -14,7 +13,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 /* What this website really does with visitors' data. Keep it true: change it
-   together with the contact form, the translator, the videos or Google Analytics. */
+   together with the contact form, the translator or the videos. */
 const SECTIONS: { title: string; text: string[] }[] = [
   {
     title: "Who we are",
@@ -38,12 +37,7 @@ const SECTIONS: { title: string; text: string[] }[] = [
   {
     title: "Cookies and other services",
     text: [
-      ...(GA_ID
-        ? [
-            "We use Google Analytics to see how visitors use this website, such as which pages they open. It sets its own cookies and sends usage data to Google. We do not use advertising cookies.",
-            "If you choose another language, your browser remembers that choice.",
-          ]
-        : ["We do not use advertising or tracking cookies. If you choose another language, your browser remembers that choice."]),
+      "We do not use advertising or tracking cookies. If you choose another language, your browser remembers that choice.",
       "Translations are made by Google Translate. When you use another language, the text of the page is sent to Google, and Google may set its own cookies.",
       "Some videos come from YouTube. YouTube receives your IP address when its cover picture loads or you play the video, and it may set its own cookies when you play one.",
     ],
